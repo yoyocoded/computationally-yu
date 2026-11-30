@@ -16,7 +16,7 @@
 
 **Coordinates moved.** From a person using money to the money that represents the economy. From the restaurant table to behind the register to back at the restaurant table, until one day it reaches a bank counter instead.
 
-**Where it stands.** Wherever it goes. In a box at the tapri at Bagalur Cross. Locked inside a DMart register. In the wallet of a bright-eyed first year. Some places it stays for weeks, in others it's gone just as quickly as it came. At every stop, it comes a little closer to the line.
+**Where it stands.** Wherever it goes. In the cash box at a tea stall. Locked inside a supermarket till. In the wallet of a bright-eyed student. Some places it stays for weeks, in others it's gone just as quickly as it came. At every stop, it comes a little closer to the line.
 
 **What can be seen from there.** How many hands a note changes, and what each one costs it. A person spends a 20-rupee note once, on one thing, from one seller; Patina passes through many people, and each one leaves a fold, a stain or a tear. From there it can see how close it is to the line where it stops being money. The RBI counts how many notes are printed, sorted and destroyed, but nobody counts how many hands it took to wear one out.
 
