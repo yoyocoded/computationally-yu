@@ -43,3 +43,10 @@ One entry a day: Did, Decided, Image, Stuck.
 **Decided:** Wear reveals the story: every hand-over adds a layer, and wear cuts through to older ones, so the most worn note shows the most. Renamed the note Patina, and made its places neutral.
 **Image:** log/day-06.png, one note after 1, 5 and 20 hand-overs
 **Stuck:** For most of the day I couldn't find a visual. I swapped the note for money, then a coin, before seeing the object wasn't the problem.
+
+## Day 07 · Tue 1 Dec
+
+**Did:** Dropped Patina after a crit and started again with the transmission tower. Rewrote identity.md, manifesto.md, the choice in candidates.md, metaphors.md and references.md.
+**Decided:** The condition is the tower's load across the whole day, not just the busy hour it is judged at. Named it Atlas. Kept stress with the human figure: the busier the hour, the more human the tower looks.
+**Image:** none
+**Stuck:** The name: Gopura, Daitya and Mahakaya before Atlas. And two rounds of metaphors that looked around the tower instead of at it.
