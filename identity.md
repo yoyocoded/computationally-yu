@@ -1,73 +1,76 @@
-# Identity · Patina, a 20-rupee note
+# Identity · Mahakaya, a transmission tower
 
 ## A · The condition
 
-**The condition.** ₹20 notes wear out quietly and gradually after years of being handled. They have value until it's switched off at a seemingly abrupt line. Bank officers under the Note Refund Rules and sorting machines are what decide this line: if more than half of the note is in one piece, it's worth ₹20, less is worth nothing, folds over 5 mm make a sorting machine take it out of circulation. For ₹50 notes and above, on the other hand, a damaged note can still be worth half its value.
+**The condition.** A tower carries a different weight every hour. Its load rises and falls all day and night, nearly empty at 4 a.m. and heaviest between 9 p.m. and midnight, and it carries more every year. The regulator judges it only at its busiest hour, by how many calls it drops. Nobody looks at the rest of its day.
 
-**Who lives inside it.** Whoever handles the note: customers, vendors (those who decide to accept or refuse damaged notes), bank officers, even bus conductors.
+**Who lives inside it.** Everyone whose data passes through it, the engineers who maintain it, and the owner whose land it's built on.
 
 **Three pieces of evidence.**
 
-- Small notes are all or nothing: a note under ₹50 is paid in full only if its largest single piece is more than 50% of the note; otherwise the claim is rejected. Notes of ₹50 and above get half value when 40–80% survives. Sources: [Note Refund Rules, Rule 8 (under ₹50)](https://future.indiankanoon.org/doc/147839181/) · [Note Refund Rules (₹50 and above)](https://future.indiankanoon.org/doc/104691704/) · [Note Refund Amendment Rules, 2018](https://website.rbi.org.in/documents/87730/39016390/GNRR070918_AN.pdf)
-- Machines judge wear: banks check notes with sorting machines that grade soiling, limpness, dog-ears, tears, holes, stains, graffiti, crumples and folds, and decolouration. A note is unfit if folds shrink its length or width by more than 5 mm. Sources: [RBI Master Direction on Note Sorting Machines, 2 Oct 2026](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13723) · [RBI circular, 24 Apr 2025](https://rbi.org.in/SCRIPTS/BS_CircularIndexDisplay.aspx?Id=12841)
-- A promise with no fixed value: the RBI explains that the "I promise to pay" clause on every note means that, under Section 26 of the RBI Act, 1934, the Bank is liable to pay the value of the note, payable on demand. But the laws that govern notes and coins "do not refer to any standard value of rupee/coin". Source: [RBI FAQ: Indian Currency](https://rbi.org.in/Scripts/FAQView.aspx?Id=136)
+- It carries more every year: Indian mobile networks carried 84,424 PB of data in the three months to June 2026, and the average subscriber now uses 25.51 GB a month, up from 21.53 GB a year earlier. It all passes through 8.40 lakh mobile towers. Sources: [TRAI Performance Indicator press release, quarter ending June 2026](https://trai.gov.in/sites/default/files/2026-10/PR_No135of2026.pdf) · [TRAI yearly performance indicators 2025-26, via TelecomTalk](https://telecomtalk.info/revenue-per-gb-data-drops-fy26-trai/1012551/) · [DoT, Telecom at a Glance](https://www.dot.gov.in/static/uploads/2026/02/78586fc2712d7d231370ddb7d133b3ce.pdf)
+- Its load swings across the day: at 4 a.m., 4G downloads in 20 Indian cities averaged 16.8 Mbps against a daily average of 6.5 Mbps, and the same connection can be three to seven times faster at a different hour. The heaviest hours are 9 p.m. to midnight. Sources: [Opensignal, India's 4G download speeds are up to 4.5 times faster at night (2019)](https://opensignal.com/2019/01/23/indias-4g-download-speeds-are-up-to-45-times-faster-at-night) · [Opensignal, India 5G download speeds are down (2024)](https://opensignal.com/2024/06/18/india-5g-download-speeds-are-down-5g-availability-is-up)
+- It is judged at its heaviest hour: TRAI measures each cell during its "Cell Bouncing Busy Hour", the one hour of the day when it carries the most traffic, and allows a drop call rate of no more than 2%. Sources: [TRAI, revised Quality of Service regulations, 2024](https://trai.gov.in/sites/default/files/PR_No.47of2024.pdf) · [TRAI draft amendment, definitions (2026)](https://www.trai.gov.in/sites/default/files/2026-09/SIDTM_03092026.pdf) · [Rajya Sabha, unstarred question 1131, 5 Dec 2024](https://rsdebate.nic.in/bitstream/123456789/754688/1/PQ_266_05122024_U1131_p92_p93.pdf)
 
 ## B · The displacement
 
-**Coordinates moved.** From a person using money to the money that represents the economy. From the restaurant table to behind the register to back at the restaurant table, until one day it reaches a bank counter instead.
+**Coordinates moved.** Only role.
 
-**Where it stands.** Wherever it goes. In the cash box at a tea stall. Locked inside a supermarket till. In the wallet of a bright-eyed student. Some places it stays for weeks, in others it's gone just as quickly as it came. At every stop, it comes a little closer to the line.
+**Where it stands.** Whitefield, in east Bengaluru, beside the high-tension line that runs out of the Hoody substation, between tech parks and apartment blocks. In a dense Indian city a tower's signal reaches only 200–300 m, so its nearest neighbour is a few hundred metres away, one of about 8,000 towers in the city. Sources: [IISc Journal, on macro cell radius in Indian cities](https://journal.iisc.ac.in/index.php/iisc/article/download/4847/5125) · [Communications Today, towers in BBMP limits](https://www.communicationstoday.co.in/?p=264866)
 
-**What can be seen from there.** How many hands a note changes, and what each one costs it. A person spends a 20-rupee note once, on one thing, from one seller; Patina passes through many people, and each one leaves a fold, a stain or a tear. From there it can see how close it is to the line where it stops being money. The RBI counts how many notes are printed, sorted and destroyed, but nobody counts how many hands it took to wear one out.
+**What can be seen from there.** Every conversation in its range, all at once, the whole day's rise and fall. Nobody on the ground sees more than their own.
 
 ## C · The facts
 
-**Name, and why.** Patina, the wear that makes old things more valuable rather than less, like the shine on a brass lamp or the softness of an old leather bag. Every fold, stain and tear is part of its patina, even though, in the law's eyes, enough of them can turn it from money into paper.
+**Name, and why.** Mahakaya, Sanskrit for "great-bodied". It stands like a giant, watching over and transmitting people's everyday actions.
 
-**Origin.** Patina was printed in 2025 in Mysuru. It bears innumerable folds and creases, a pen mark or two, and a barely visible food stain. Despite this, people accept the note without a second thought. Perhaps in places where twenty rupees carried more room for scrutiny, Patina would have been rejected. But for now, more than half of it is still in one piece, and it does the job.
+**Origin.** Put up in 2009 to carry a 220 kV line through Whitefield as the tech parks grew. Antennas for mobile signal were bolted onto it in 2016, when 4G arrived, and a 5G panel in 2023.
 
-**Practice.** Travelling between hands, pockets and lockboxes. Having a value. Defining something else with its value. Most importantly, keeping track of every exchange, because every transaction leaves a mark, and every mark brings it a little closer to the line.
+**Practice.** Standing still and carrying. It holds up power lines and passes on calls, messages and data, every hour of every day.
 
-**Tools and materials.** 63 × 129 mm of soft paper bearing clusters of formalities like a watermark, a security thread, and lines of micro-lettering. It uses folds, stains, tears, creases and warmth as tools to keep track of its journey. The law measures its worth by its surface, more than half in one piece; Patina measures it by the hands it has passed through.
+**Tools and materials.** Galvanised steel lattice, about 40 to 50 metres tall, with four legs, arms holding the lines, and antennas and fibre-optic cable for data. In India, the same steel tower often carries both electricity and signal.
 
 **Lineage.**
 
-- [J.S.G. Boggs](https://en.wikipedia.org/wiki/J._S._G._Boggs), who spent openly hand-drawn banknotes, so a note's value existed only in the moment two people knowingly agreed to it.
-- [Fabrizio Di Muro and Theodore Noseworthy, "Money Isn't Everything, but It Helps If It Doesn't Look Used" (*Journal of Consumer Research*, 2013)](https://econpapers.repec.org/RePEc:oup:jconrs:doi:10.1086/668406), a study showing that people spend worn notes faster to be rid of them, while holding on to crisp ones.
-- [Cildo Meireles, *Insertions into Ideological Circuits: Banknote Project* (1970)](https://www.moma.org/collection/works/62006), visibly stamped notes that people kept accepting and passing on.
+- Choi+Shine, Land of Giants (2008): pylons designed as human figures.
+- Bernd and Hilla Becher, Typologies: industrial structures photographed side by side, so you compare them as one family.
 
 ## D · Attention
 
-**What it attends to.** The moment a receiver flips it over, checks it, and decides to accept it anyway. Keeping its colour and shape so that no matter how many stains or tears, people still know it's money.
+**What it attends to.** The transmission of data, as far as it can reach.
 
-**What it refuses.** It refuses to see money as glamour and the pristine. It doesn't subscribe to fixed limits like the 50% line, and relies on mutual trust instead. It refuses to be seen as pitiful or dying. It demands to have value until every last shred of its body is torn off.
+**What it refuses.** To leave everything stagnant. It won't let things stop even if to keep them with itself.
 
-**What it would build.** A record of how many people have put their trust in it. A kind of map of its marks, one that would convince its next owner of its value.
+**What it would build.** Bigger networks. The flow of more data.
 
 ## E · Beliefs and rules
 
 **Three beliefs.**
 
-- Money is worth what two people agree it's worth, not necessarily what the law says.
-- Every mark on a note is a record of someone who put their trust in it, not something that removes value from it.
-- Digital payments can never have memories like banknotes do.
+- Data must always be moving. The inability to transmit would be fatal.
+- The structure itself must stand still. It serves as a quiet pillar.
+- People depend on the relay of information, no matter the cost.
 
 **Three rules.**
 
-- Because value is a mutual agreement, the work must never depict a note as worthless.
-- Because marks are records of trust, the work must make marks heavier than the note itself.
-- Because digital payments remember nothing, the work must draw nothing that a hand did not leave.
+- Because data is always moving, the work must never be empty.
+- Because the structure is stationary, the work must always be from the same viewpoint.
+- Because people depend on it, the work must never show the tower as broken.
 
 ## F · The distance
 
-**What is shared.** The knowledge that this piece of paper carries some worth.
+**What is shared.** Both of us carry things without being noticed. Some people might need these things. Some might not.
 
-**Where we differ.** Patina sees hundreds of people every day and aids in countless transactions, while the author can count the number of people he meets each day on his fingers.
+**Where we differ.** Mahakaya carries thousands of conversations at once and can never stop. The author has the choice to put the phone down.
 
-**What has to be found out.** How many hands a note passes through. How often torn notes are accepted. How often they aren't. How the value of a 20-rupee note isn't limited to just twenty rupees.
+**What has to be found out.**
+
+- How much one tower in Whitefield carries, hour by hour, in a single day.
+- How many people are connected to it at its busiest and its quietest.
+- What a transmission tower looks like up close: how many antennas, where they sit, and how the lines attach.
 
 ## G · Pair interview
 
 ## H · Interlocutor
 
-The coding agent proposed computational metaphors for Patina over three rounds. What it proposed, what was kept and what it got wrong are in [metaphors.md](metaphors.md).
+What the coding agent proposed, what was kept and what it got wrong are in [metaphors.md](metaphors.md).
