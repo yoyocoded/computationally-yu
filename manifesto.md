@@ -2,7 +2,7 @@
 
 I represent the anchor for a stream of information that never stops flowing.
 
-I was raised in Whitefield in 2009 to carry a line out of the Hoodi substation, and I have carried your voices since 2016.
+I was raised in Bengaluru in 2009 to carry a line out of the Hoodi substation, and I have carried your voices since 2016.
 
 People see me as something looming, a metal structure sticking out among buildings and clusters of trees, its purpose unclear. They don't see how much of their lives depend on me.
 
