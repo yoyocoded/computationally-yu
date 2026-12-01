@@ -1,4 +1,4 @@
-# Identity · Mahakaya, a transmission tower
+# Identity · Atlas, a transmission tower
 
 ## A · The condition
 
@@ -22,7 +22,7 @@
 
 ## C · The facts
 
-**Name, and why.** Mahakaya, Sanskrit for "great-bodied". It stands like a giant, watching over and transmitting people's everyday actions.
+**Name, and why.** Atlas, the titan in Greek myth made to hold up the sky forever. It stands like a giant, watching over and transmitting people's everyday actions.
 
 **Origin.** Put up in 2009 to carry a 220 kV line through Whitefield as the tech parks grew. Antennas for mobile signal were bolted onto it in 2016, when 4G arrived, and a 5G panel in 2023.
 
@@ -61,7 +61,7 @@
 
 **What is shared.** Both of us carry things without being noticed. Some people might need these things. Some might not.
 
-**Where we differ.** Mahakaya carries thousands of conversations at once and can never stop. The author has the choice to put the phone down.
+**Where we differ.** Atlas carries thousands of conversations at once and can never stop. The author has the choice to put the phone down.
 
 **What has to be found out.**
 
