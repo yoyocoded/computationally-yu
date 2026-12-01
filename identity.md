@@ -16,7 +16,7 @@
 
 **Coordinates moved.** Only role.
 
-**Where it stands.** Whitefield, in east Bengaluru, beside the high-tension line that runs out of the Hoodi substation, between tech parks and apartment blocks. In a dense Indian city a tower's signal reaches only 200–300 m, so its nearest neighbour is a few hundred metres away, one of about 8,000 towers in the city. Sources: [IISc Journal, on macro cell radius in Indian cities](https://journal.iisc.ac.in/index.php/iisc/article/download/4847/5125) · [Communications Today, towers in BBMP limits](https://www.communicationstoday.co.in/?p=264866)
+**Where it stands.** Somewhere in Bengaluru, beside one of the high-tension lines that run through the city. Each drawing stands it in one of the city's 198 wards, from the crowded old core to the thinning outskirts, and the seed decides which. In a dense Indian city a tower's signal reaches only 200–300 m, so its nearest neighbour is a few hundred metres away, one of about 8,000 towers in the city. Sources: [IISc Journal, on macro cell radius in Indian cities](https://journal.iisc.ac.in/index.php/iisc/article/download/4847/5125) · [Communications Today, towers in BBMP limits](https://www.communicationstoday.co.in/?p=264866)
 
 **What can be seen from there.** Every conversation in its range, all at once, the whole day's rise and fall. Nobody on the ground sees more than their own.
 
@@ -24,7 +24,7 @@
 
 **Name, and why.** Atlas, the titan in Greek myth made to hold up the sky forever. It stands like a giant, watching over and transmitting people's everyday actions.
 
-**Origin.** Put up in 2009 to carry a 220 kV line through Whitefield as the tech parks grew. Antennas for mobile signal were bolted onto it in 2016, when 4G arrived, and a 5G panel in 2023.
+**Origin.** Put up in 2009 to carry a 220 kV line through Bengaluru as the city grew. Antennas for mobile signal were bolted onto it in 2016, when 4G arrived, and a 5G panel in 2023.
 
 **Practice.** Standing still and carrying. It holds up power lines and passes on calls, messages and data, every hour of every day.
 
@@ -65,7 +65,7 @@
 
 **What has to be found out.**
 
-- How much one tower in Whitefield carries, hour by hour, in a single day.
+- How much one tower in Bengaluru carries, hour by hour, in a single day, and how that changes from ward to ward.
 - How many people are connected to it at its busiest and its quietest.
 - What a transmission tower looks like up close: how many antennas, where they sit, and how the lines attach.
 

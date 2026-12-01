@@ -1,0 +1,199 @@
+ward,name,area_km2,population_2011,density_per_km2
+1,Kempegowda Ward,10.9,34783,3182
+2,Chowdeshwari Ward,6.5,36602,5635
+3,Attur,8.8,58129,6606
+4,Yelahanka Satellite Town,4.6,41986,9224
+5,Jakkur,23.5,52025,2215
+6,Thanisandra,10.0,71855,7161
+7,Byatarayanapura,10.0,72154,7198
+8,Kodigehalli,3.8,47546,12369
+9,Vidyaranyapura,9.9,57195,5753
+10,Doddabommasandra,4.2,36396,8673
+11,Kuvempunagar,7.1,37128,5207
+12,Shettyhalli,8.1,61071,7521
+13,Mallasandra,1.3,41482,31753
+14,Bagalagunte,4.3,65113,15203
+15,T. Dasarahalli,0.9,33042,37474
+16,Jalahalli,5.2,37959,7354
+17,J. P. Park,2.0,49610,24203
+18,Radhakrishna Temple,1.9,35122,18014
+19,Sanjaynagar,1.5,32491,21096
+20,Ganganagar,2.3,27361,12096
+21,Hebbala,1.2,32516,26455
+22,Vishwanatha Nagenahalli,1.5,51592,34772
+23,Nagavara,2.1,60483,29205
+24,HBR Layout,4.6,58967,12717
+25,Horamavu,17.5,95368,5437
+26,Ramamurthynagar,7.3,47358,6523
+27,Banaswadi,3.4,51268,14940
+28,Kammanahalli,1.0,47074,45494
+29,Kacharakanahalli,1.7,33588,19916
+30,Kadugondanahalli,0.7,45748,65514
+31,Kushalnagar,0.6,41936,65065
+32,Kavalbyrasandra,1.6,39334,24771
+33,Manorayanapalya,0.8,47926,59123
+34,Gangenahalli,1.1,24308,22226
+35,Aramanenagar,7.5,36738,4919
+36,Mathikere,0.9,37036,41069
+37,Yeshwanthpura,0.8,41107,53039
+38,H. M. T.,5.2,36879,7053
+39,Chokkasandra,3.8,59289,15752
+40,Dodda Bidarkallu,12.9,72794,5649
+41,Peenya Industrial Area,5.5,57814,10423
+42,Lakshmidevinagar,1.5,41352,27235
+43,Nandini Layout,1.4,51200,36191
+44,Marappana Palya,2.0,40212,19785
+45,Malleshwaram,1.8,34196,18939
+46,Jayachamarajendranagar,0.9,31449,35246
+47,Devarajeevanahalli,1.4,42135,30833
+48,Muneshwaranagar,0.5,35814,74511
+49,Lingarajapuram,0.9,37955,43274
+50,Benniganahalli,4.9,49094,9980
+51,Vijinapura,2.1,46159,22464
+52,Krishnarajapuram,4.8,35168,7308
+53,Basavanapura,6.3,48585,7740
+54,Hoodi,15,50191,3349
+55,Devasandra,3.5,33946,9754
+56,A. Narayanapura,2.1,43443,20286
+57,C. V. Raman Nagar,3.6,58815,16379
+58,Hosathippasandra,3.4,43983,13085
+59,Maruthisevanagar,2.4,40362,16942
+60,Sagayarapuram,0.8,35334,45792
+61,S. K. Garden,1.3,38050,29129
+62,Ramaswamypalya,0.8,34394,41334
+63,Jayamahal,1.4,21728,14986
+64,Rajamahal,0.7,31118,43530
+65,Kadumalleshwara,1.4,35609,26086
+66,Subrahmanyanagar,0.9,35709,37919
+67,Nagapura,1.8,34575,19260
+68,Mahalakshmipuram,0.9,44615,47275
+69,Laggere,1.6,57077,36245
+70,Rajagopalanagar,2.2,61479,28249
+71,Hegganahalli,1.8,66314,37639
+72,Herohalli,7.8,62272,8035
+73,Kottigepalya,5.8,68922,11784
+74,Shakthiganapathinagar,0.7,43844,62588
+75,Shankara Matha,1.1,48734,44963
+76,Gayathrinagar,0.6,33236,51465
+77,Dattathreya Temple,0.7,33388,46485
+78,Pulakeshinagar,1.7,28835,16761
+79,Sarvagnanagar,3.6,37291,10218
+80,Hoysalanagar,2.1,35228,17131
+81,Vignananagar,5.7,57062,9935
+82,Garudacharpalya,6.8,49631,7316
+83,Kadugudi,11.2,43942,3934
+84,Hagadooru,12.6,50556,4003
+85,Doddanekkundi,12.0,63083,5270
+86,Marathahalli,3.1,39768,12679
+87,HAL Airport,6.8,39926,5888
+88,Jeevanabima Nagar,1.9,38251,20286
+89,Jogupalya,0.9,33793,37452
+90,Ulsoor,1.7,35090,20803
+91,Bharathinagar,0.8,32689,41815
+92,Shivajinagar,0.4,37506,87856
+93,Vasanthnagar,3.1,22815,7286
+94,Gandhinagar,1.9,31208,16334
+95,Subhashnagar,1.3,37693,28599
+96,Okalipuram,0.8,38110,46279
+97,Dayanandanagar,0.4,35721,80035
+98,Prakashnagar,0.6,32913,57730
+99,Rajajinagar,0.9,33084,38388
+100,Basaveshwaranagar,0.8,30333,36191
+101,Kamakshipalya,0.9,30051,33135
+102,Vrishabhavathi,1.0,50893,51187
+103,Kaveripura,1.7,53532,32357
+104,Govindarajanagar,0.8,26873,34956
+105,Agrahara Dasarahalli,0.8,28355,35597
+106,Dr. Rajkumar,1.0,24181,24492
+107,Shivanagar,0.8,36461,46943
+108,Srirama Mandir,1.1,33866,31973
+109,Chickpete,0.7,33292,46929
+110,Sampangiramanagar,4.4,27504,6185
+111,Shanthalanagar,4.0,22995,5745
+112,Domlur,1.7,30638,17557
+113,Konena Agrahara,2.1,38108,17919
+114,Agaram,11.0,36916,3345
+115,Vannarpet,0.8,37060,48898
+116,Neelasandra,0.5,48534,94287
+117,Shanthinagar,2.7,42095,15494
+118,Sudhamanagar,1.0,28784,28586
+119,Dharmarayaswamy Temple,1.1,27076,24561
+120,Cottonpet,0.8,37344,49463
+121,Binnipete,0.8,37354,48081
+122,Kempapura Agrahara,0.4,40032,113291
+123,Vijaynagar,0.7,40331,55298
+124,Hosahalli,0.9,37347,55298
+125,Marenahalli,0.7,21171,30709
+126,Maruthi Mandira,0.8,29319,37155
+127,Moodalapalya,1.0,43729,45077
+128,Nagarabhavi,1.6,35780,22406
+129,Jnanabharathi,11.9,68132,5743
+130,Ullalu,8.7,58199,6688
+131,Nayandahalli,2.1,42785,20860
+132,Attiguppe,1.4,41487,29971
+133,Hampinagar,1.1,35113,31659
+134,Bapujinagar,0.7,49484,72549
+135,Padarayanapura,0.3,37599,118059
+136,Jagjivanram Nagar,0.6,38639,60762
+137,Rayapuram,0.4,36039,81770
+138,Chalavadipalya,0.4,24801,62762
+139,Krishnarajendra Market,0.8,29344,36068
+140,Chamarajapet,1.0,32213,30976
+141,Azadnagar,0.7,38825,57539
+142,Sunkenahalli,1.5,34666,23137
+143,Visvesvarapuram,2.5,32462,13186
+144,Siddapura,0.7,34879,52299
+145,Hombegowdanagar,1.4,38309,27202
+146,Lakkasandra,1.3,30667,23689
+147,Adugodi,1.6,34299,21559
+148,Ejipura,1.9,47004,25093
+149,Varthur,28.3,54625,1929
+150,Bellandur,26.4,80180,3041
+151,Koramangala,3.7,38316,10323
+152,Suddaguntepalya,1.7,39997,23063
+153,Jayanagar,2.5,38151,15288
+154,Basavanagudi,1.2,32640,28071
+155,Hanumanthanagar,1.0,36982,37440
+156,Srinagar,0.8,41379,51685
+157,Gali Anjaneya Temple,1.1,34653,30439
+158,Deepanjalinagar,2.1,45928,21980
+159,Kengeri,5.1,40771,7980
+160,Rajarajeshwarinagar,11.1,56897,5112
+161,Hosakerehalli,1.3,46805,34776
+162,Girinagar,1.8,43195,24537
+163,Kathriguppe,1.1,45572,41071
+164,Vidyapeetha,1.2,43483,35279
+165,Ganesh Mandira,1.6,25998,15979
+166,Karisandra,1.1,27040,24444
+167,Yediyur,1.2,32756,26683
+168,Pattabhiramnagar,1.7,28353,16438
+169,Byrasandra,0.9,32066,36971
+170,Jayanagar East,1.0,33927,32869
+171,Gurappanapalya,0.7,42624,72068
+172,Madiwala,1.2,42694,36612
+173,Jakkasandra,1.5,33521,22020
+174,HSR Layout,7.1,63033,8879
+175,Bommanahalli,1.8,43585,23819
+176,BTM Layout,2.1,52250,24688
+177,J. P. Nagar,1.8,28846,15915
+178,Sarakki,1.3,31034,23305
+179,Shakambarinagar,1.9,25871,13946
+180,Banashankari Temple,0.7,42171,61696
+181,Kumaraswamy Layout,1.8,47182,25514
+182,Padmanabhanagar,1.7,41037,24311
+183,Chikkalasandra,1.1,43364,39948
+184,Uttarahalli,9.9,57209,5759
+185,Yelachenahalli,1.6,46943,29234
+186,Jaraganahalli,1.3,38294,29756
+187,Puttenahalli,2.9,49207,17137
+188,Bilekahalli,4.3,49884,11721
+189,Hongasandra,2.1,68554,32066
+190,Mangammanapalya,3.5,65890,18956
+191,Singasandra,9.7,71004,7283
+192,Begur,19.0,80037,4216
+193,Arakere,6.6,58355,8810
+194,Gottigere,7.4,51911,7049
+195,Konanakunte,3.4,57335,16761
+196,Anjanapura,11.4,45608,3997
+197,Vasanthapura,5.7,62057,10852
+198,Hemmigepura,30.5,50440,1652

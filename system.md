@@ -1,3 +1,84 @@
-# System
+# System · Atlas under load
 
-Week 2. Fill in from the system worksheet.
+## A · Metaphor to rules
+
+**The metaphor.** Stress, with the human figure. Atlas is drawn as the same lattice tower, from the same viewpoint, every time. Every member is drawn in the same fine pen, and the more load it carries, the more strands it is drawn with, so it looks heavier without any line getting thicker. Some strands stray from the steel, and every stray bends towards a person standing hidden inside the tower, unevenly, the way people stand: weight on the right leg, the head tipped to the right. The tower's top cross-arm is the weight it holds up: it stands beneath it with both arms raised and bent, hands gripping its tips, like Atlas holding up the sky. The hard horizontal of the steel reads as the beam, and the top wires fall away from its hands. What people use Atlas for bends this person: the larger the share of media (video, music, games), the heavier the traffic, and the further it goes from standing upright to slumped over like the Atlas of the myth: knees giving, hips sinking, the body leaning over, the head bowing down between the shoulders. The beam never moves, so as the body sinks the hands can't let go: the arms stretch long and straight to keep hold of it. Slumped over, the middle wires at its shoulders grow heavier. Where it stands matters: the more people are connected in its ward, the more strands stray and the closer they hold the figure; the further its signal covers, the further the arms run out along the wires; and the more calls drop, the more strokes break away. In a quiet hour it is only a tower. The busier the hour, the more strands stray and the further they go, until a figure carrying the wires gathers out of the steel.
+
+**The process, plainly.** Draw the tower's lattice, with four wires sagging out to the edge of the page from the top and middle pairs of arms, each side hanging a little differently. The figure's hands hold the tips of the top cross-arm, so the top wires fall from its hands. Take how much traffic Atlas carries in a given hour. Give each member a share of that load (the legs the most, then the body, then the shoulders and arms, the bracing very little) and draw it with that many strands. Steel that runs through the hidden body takes on extra weight, so even the bracing in the middle thickens in the shape of the pose, and the pattern of heavy steel changes as the figure slumps. Let some of those strands drift a little off their path. Then send stray strands along the tower's long lines (each foot up to the peak, each foot up to the waist, the body out along an arm and its wire) and bend them towards the hidden figure. Most strays only lean away from the steel; a few go all the way. The head is always the same shape, so it reads as a head however far it bows. The right side is in shadow, so more strands gather there. When the network is congested, strokes come away altogether: a stretch of the figure's outline that carries on past its end and shoots off in a straight line, like a signal that has lost its tower. These are the outages, drawn in amber. On the ground around Atlas's feet, with only a few scattered back along the line, are the ward's people: one dot for every 25 residents (2011 Census). Yellow dots are the people connected to Atlas at this moment, which rises and falls through the day; muted dots are everyone else. Each drawing shows how much of its ward is leaning on Atlas right now. They hold nothing up, so the tower itself is never broken. At 4 a.m. every member is one strand and nothing strays. At 10 p.m. the figure is there.
+
+**Manifesto lines that must become rules.**
+
+- "I refuse to let anything stay still" → because data is always moving, the work must never be empty: even at 4 a.m. every member carries something and is drawn.
+- "I have carried your voices since 2016" → because the structure is stationary, the work must always be from the same viewpoint, and the tower's outline never changes.
+- "They don't see how much of their lives depend on me" → because people depend on it, the work must never show the tower as broken: however heavy the load, every member holds.
+
+**What it must never do.** Change the tower's shape or move its legs. Change the viewpoint. Draw the tower empty or broken: every strand, however far it strays, starts and ends on a joint of the tower. Add or remove steel. Draw the human figure itself, instead of letting it come out of the strays.
+
+## B · The diagram
+
+To be drawn by hand on A3 and photographed into `diagram/`.
+
+- **Inputs:** a 24-hour load curve for Atlas, built from Opensignal's published speeds for 20 Indian cities: fastest at 4 a.m. (16.8 Mbps), slowest at 10 p.m. (about 3.7 Mbps, 2.8 Mbps under the 6.5 Mbps daily average), falling through the day and rising again overnight. The slower the network, the heavier the load. Hours between these points are filled in smoothly, and the minutes between hours are eased from one hour's value to the next; both are said openly in `data/SOURCES.md`
+- **Place:** the seed stands Atlas in one of Bengaluru's 198 BBMP wards (seed 1 is ward 1, seed 2 ward 2, and so on). The ward's 2011 population density sets how many people are connected and how far the signal covers: about 370 people and 1.7 km on the outskirts, about 3,100 people and 200 m in the densest ward. A simplified model, said openly in `data/SOURCES.md`
+- **Rules:** one fixed lattice and four wires; each member drawn with as many strands as its share of the hour's load; some strands drift off their path; stray strands bend towards a hidden figure, more and further the busier the hour; every strand starts and ends on a joint; loose strokes (outages) come away at busy hours but are never part of the structure
+- **Parameters:** five dials, each in a real unit, plus two figures set by the place, in `config/params.json` (see E)
+- **Chance:** which strands stray, how far each one goes, where along its length it strays most, and where the outages fall. Never the load, never the tower's shape
+- **Outputs:** Atlas in each of the 198 wards, seeds 1 to 198, at the time on the dial; the time dial moves in fifteen-minute steps, so the figure gathers gradually through the day
+
+## C · Technique
+
+- [x] Data as material (the hourly traffic is the load)
+- [x] Structure and load paths (the force in each member of a truss)
+
+**Why, for this identity.** Atlas's whole life is carrying. A truss really does pass weight through its members down to the ground, so drawing the force in each member shows exactly what the tower is doing, hour by hour, without changing what it is.
+
+**Avoiding the default.** The default for showing load is an engineering diagram in heat-map colours, red for stressed and blue for relaxed. Here there is no colour scale and no line gets thicker: one ink, one 0.25 mm pen (fine enough to keep the lattice crisp, thick enough that close strands merge into tone), and only the number of strands and how far they stray changes. The figure is never drawn; it only appears where enough strands have strayed towards it. The wires follow a real conductor, ACSR "Zebra", the kind strung on 220 kV lines in India: a twisted steel core wrapped in three twisted layers of aluminium. Towards the edge of the page the outer layers let go first, each strand unwinding as it ends, until only the steel core runs out, so the wire tapers instead of stopping. The stray strands and outages taper too, thinning at both ends as if the pen were set down and lifted. Atlas stands a little left of centre, seen face on from below; the line it carries runs away to a vanishing point near the right edge, with the next towers along it drawn small and plain, one strand each. They are spaced by the ward's coverage: crowded together in dense wards, few and far apart on the outskirts.
+
+## D · Architecture
+
+**What the agent proposed.** A six-step build: the dials and the hourly data first; then the tower alone at one fixed thickness; then the load thickening each member by its share; then the wires; then a seeded hand-wobble; then rendering the day. One fixed lattice in `src/system.js`, every member labelled with a role (leg, spine, brace, strut, arm, peak) so the load could follow the paths a body would use.
+
+**What changed, and why.**
+- The thickening read as a heavier tower, not a person. Thick lines became bundles of fine strands, and a hidden figure was added for stray strands to bend towards.
+- A figure built from the tower's own parts looked forced and symmetrical, like it was dancing. It became an uneven stance under the top cross-arm, holding it up like Atlas, with both arms on the same level.
+- The hand-wobble dial became the strays themselves; outages became breakaway strokes, then their own dial (dropped calls).
+- Abstract 0–100 dials were replaced with real units: steel thickness, share of media, dropped calls, data per person, and time.
+- The seed stopped meaning the hour and started meaning the place: one of Bengaluru's 198 wards, whose density sets the people connected and the tower's coverage.
+- Hours became a time dial in 15-minute steps, so the figure gathers gradually.
+- The view moved from straight on to face on from below, with the line crossing through and running away to a vanishing point, and the next towers along it.
+- The wires became a real ACSR Zebra conductor that tapers; strays and outages taper too.
+- White on black, a 0.25 mm pen so strands merge into tone, amber outages, and the ward's people as dots on the ground: yellow if connected, muted if not.
+
+**First run.** The first render (step 2) was the plain tower at 0.35 mm: 66 lines, recognisably a double-circuit lattice tower, nothing else. The first load test showed 9 a.m., 2 p.m. and 10 p.m. looking almost the same, because the data is flat through the day, and none of them looked like a person.
+
+## E · Parameter table
+
+| Dial | Type | What it does | Reason |
+|---|---|---|---|
+| Time | slider, 0 to 1439 minutes after midnight, in steps of 15 | which moment of the day is drawn | The regulator judges Atlas at one busy hour, but it carries something in every minute of the day. Starts at 10 p.m., the busiest. |
+| Steel thickness | slider, 0.5 to 8 mm | how thick the most heavily loaded steel is drawn, built up from fine strands | How thick the most heavily loaded steel is drawn, built up from fine strands. The more Atlas carries, the more of it is steel holding on. |
+| People connected | set by the ward, about 370 to 3,100 | more stray strands, and more of them reach the figure | 1,400 people lean on an average tower in India (1,170 million mobile subscribers over 840,167 towers, DoT); denser wards have more, the outskirts fewer. |
+| Coverage | set by the ward, 200 m to about 1.7 km | how far the figure's arms run out along the wires | In a dense Indian city a tower's signal reaches only 200–300 m; where the city thins, it reaches further, and so do its arms. |
+| Share of media | slider, 0 to 100% | bends the hidden figure from upright to slumped over | Calls and messages are light; media (video, music, games) is heavy, and video alone is about three quarters of all mobile data (Ericsson, end of 2025). A day of texting leaves Atlas upright under the beam; a day of streaming bends it over. |
+| Dropped calls | slider, 0 to 5% | how many strokes break away as outages | The regulator allows no more than 2% of calls to drop (TRAI). Each dropped call breaks a stroke away from the figure. Past 2%, Atlas is failing. Starts at 1.2%, Airtel's average reported in the Rajya Sabha. |
+| Data per person | slider, 0.5× to 3× the average | how large each connected person's dot is | An average Indian smartphone uses about 36 GB a month (Ericsson). At 1× each connected person is drawn at normal size; at 2× they use twice the data and their dot covers twice the area. People who aren't connected stay as they are. |
+
+## F · Twenty-four variations
+
+**Where it stays itself.** [Day 10]
+
+**Where it breaks.** [Day 9]
+
+**The three strongest.** [Day 10]
+
+## G · The agent as critic
+
+**Suggested.** [Day 9]
+
+**Kept.** [Day 9]
+
+**Rejected.** [Day 9]
+
+## H · Toward a material
+
+[Day 10: pigment print or pen plot, still to decide]

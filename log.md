@@ -50,3 +50,10 @@ One entry a day: Did, Decided, Image, Stuck.
 **Decided:** The condition is the tower's load across the whole day, not just the busy hour it is judged at. Named it Atlas. Kept stress with the human figure: the busier the hour, the more human the tower looks.
 **Image:** none
 **Stuck:** The name: Gopura, Daitya and Mahakaya before Atlas. And two rounds of metaphors that looked around the tower instead of at it.
+
+## Day 07 · Tue 1 Dec (afternoon): the code
+
+**Did:** Built `src/system.js` and the dials for Atlas, step by step, with a test bench to try them. Collected the 198 BBMP wards with their 2011 population.
+**Decided:** The seed is the place, one ward of Bengaluru; time is a dial. The figure is made of stray strands bending towards a hidden person holding up the top cross-arm, never drawn itself. Dials in real units. White on black, 0.25 mm pen, amber outages, the ward's people as yellow and muted dots.
+**Image:** none
+**Stuck:** Making it look like a person without looking forced: the shrugging shoulders, the dancing pose, the torso, the head. It looked best small, where the strands merge.

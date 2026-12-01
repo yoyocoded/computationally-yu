@@ -1,0 +1,25 @@
+hour,speed_mbps,load,source
+0,5.6,0.565,filled in to fit the shape and the 6.5 Mbps average
+1,7.5,0.35,filled in to fit the shape and the 6.5 Mbps average
+2,11,0.149,filled in to fit the shape and the 6.5 Mbps average
+3,14.5,0.045,filled in to fit the shape and the 6.5 Mbps average
+4,16.8,0.0,"Opensignal 2019: fastest hour, 16.8 Mbps"
+5,13,0.083,filled in to fit the shape and the 6.5 Mbps average
+6,8.5,0.276,filled in to fit the shape and the 6.5 Mbps average
+7,6.5,0.448,filled in to fit the shape and the 6.5 Mbps average
+8,5.6,0.565,filled in to fit the shape and the 6.5 Mbps average
+9,5.1,0.648,filled in to fit the shape and the 6.5 Mbps average
+10,4.9,0.686,filled in to fit the shape and the 6.5 Mbps average
+11,4.8,0.706,filled in to fit the shape and the 6.5 Mbps average
+12,4.7,0.727,filled in to fit the shape and the 6.5 Mbps average
+13,4.7,0.727,filled in to fit the shape and the 6.5 Mbps average
+14,4.6,0.749,filled in to fit the shape and the 6.5 Mbps average
+15,4.5,0.772,filled in to fit the shape and the 6.5 Mbps average
+16,4.4,0.796,filled in to fit the shape and the 6.5 Mbps average
+17,4.3,0.821,filled in to fit the shape and the 6.5 Mbps average
+18,4.2,0.847,filled in to fit the shape and the 6.5 Mbps average
+19,4.1,0.875,filled in to fit the shape and the 6.5 Mbps average
+20,4.0,0.904,filled in to fit the shape and the 6.5 Mbps average
+21,3.8,0.966,filled in to fit the shape and the 6.5 Mbps average
+22,3.7,1.0,"Opensignal 2019: slowest hour, about 3.7 Mbps (2.8 below the 6.5 daily average)"
+23,4.5,0.772,filled in to fit the shape and the 6.5 Mbps average

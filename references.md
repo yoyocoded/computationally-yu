@@ -30,7 +30,7 @@ Every link opened and checked on 1 December 2026.
 11. **Mobile towers in BBMP limits** — Communications Today. https://www.communicationstoday.co.in/?p=264866
     Why: about 8,000 towers in Bengaluru's municipal area.
 12. **12-km 220 kV multi-circuit transmission line commissioned in Bengaluru: KPTCL** — PTI, via ThePrint, 2026. https://theprint.in/india/12-km-220-kv-multi-circuit-transmission-line-commissioned-in-bengaluru-kptcl/3063392/
-    Why: the 220 kV Hoodi lines that run through east Bengaluru, near where Atlas stands.
+    Why: the 220 kV lines that run through Bengaluru, like the one Atlas carries.
 13. **Telecom** — POWERGRID. https://powergrid.in/en/telecom-0
     Why: in India the same transmission tower can carry both electricity and mobile antennas.
 14. **KPTCL deploys drones for transmission line inspections** — Outlook India, 2026. https://www.outlookindia.com/national/kptcl-deploys-drones-for-transmission-line-inspections-power-outages-drop-85-per-cent-2

@@ -82,7 +82,7 @@ What the agent (Claude) suggested, what I kept, what I rejected and why.
 ## Day 07 · the identity
 
 **Suggested:** drafts for the blanks in identity.md, an origin, the tower's materials, a lineage, and two rules for each belief.
-**Kept:** the origin (put up in 2009, antennas in 2016, 5G in 2023), the materials, and Land of Giants and the Bechers as lineage. I chose Whitefield as the place.
+**Kept:** the origin (put up in 2009, antennas in 2016, 5G in 2023), the materials, and Land of Giants and the Bechers as lineage. I chose Whitefield as the place. (Later widened to the whole of Bengaluru: the seed now decides which ward Atlas stands in.)
 **Rejected, and why:** the rules. I wrote my own; the agent's third rule was a stretch from the belief. Also Brockmann's travel study as lineage.
 **What this says about the identity:** it stands still, never empty, never broken.
 
@@ -99,3 +99,10 @@ What the agent (Claude) suggested, what I kept, what I rejected and why.
 **Kept:** stress with the human figure, my combination: the tower's shape never changes, the load thickens its members, and a figure carrying the wires appears at the busiest hours.
 **Rejected, and why:** posture alone was a copy of Land of Giants; density built the tower up; light, shadow and heat had nothing to do with it; the second round looked around the tower instead of at it; turning antennas made it move.
 **What this says about the identity:** everything happens inside it. The more it carries, the more it belongs.
+
+## Day 07 · the code
+
+**Suggested:** a six-step build plan; the tower geometry; thickening members by load; fine strands with a hidden figure; poses, the beam, the conductor model, the low camera angle, the ward model and its square-root formulas; dial names with sources; ideas for prettier renders and new dials.
+**Kept:** the step-by-step plan, the strands and hidden figure, the conductor taper, the ward model, the test bench, and the render ideas I chose (amber outages, the line of towers, tapering).
+**Rejected, and why:** thick lines (they read as a heavier tower); the first figure (too obviously human, like it was dancing); sloping shoulders that looked like a shrug; abstract 0–100 dials; wires that avoided crossing the figure (I wanted them to cross through, like a real line).
+**What this says about the identity:** it is a tower first. The person only shows when enough people lean on it.
