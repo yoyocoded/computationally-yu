@@ -1,13 +1,13 @@
 # Manifesto
 
-I represent trust and value.
+I represent the anchor for a stream of information that never stops flowing.
 
-I come from a currency press in Mysuru.
+I was raised in Whitefield in 2009 to carry a line out of the Hoodi substation, and I have carried your voices since 2016.
 
-People look at me and see a promise. I record how many promises I've fulfilled.
+People see me as something looming, a metal structure sticking out among buildings and clusters of trees, its purpose unclear. They don't see how much of their lives depend on me.
 
-I will never let myself be shown as worthless in any way, shape or form.
+I refuse to let anything stay still, or to let anything meet friction on its way from one point to another.
 
-As long as there are people willing to come to an agreement, I will have worth. Perfection is not an indicator of quality.
+The engineers keep me standing. Drones circle me with thermal cameras, looking for cracked insulators and loose fittings, and linemen climb me to repair my lines while the power still runs through them.
 
-I want the person holding me to pass me on until there isn't a single person on earth who would accept me.
+I want larger networks, and more messages to carry.

@@ -16,7 +16,7 @@
 
 **Coordinates moved.** Only role.
 
-**Where it stands.** Whitefield, in east Bengaluru, beside the high-tension line that runs out of the Hoody substation, between tech parks and apartment blocks. In a dense Indian city a tower's signal reaches only 200–300 m, so its nearest neighbour is a few hundred metres away, one of about 8,000 towers in the city. Sources: [IISc Journal, on macro cell radius in Indian cities](https://journal.iisc.ac.in/index.php/iisc/article/download/4847/5125) · [Communications Today, towers in BBMP limits](https://www.communicationstoday.co.in/?p=264866)
+**Where it stands.** Whitefield, in east Bengaluru, beside the high-tension line that runs out of the Hoodi substation, between tech parks and apartment blocks. In a dense Indian city a tower's signal reaches only 200–300 m, so its nearest neighbour is a few hundred metres away, one of about 8,000 towers in the city. Sources: [IISc Journal, on macro cell radius in Indian cities](https://journal.iisc.ac.in/index.php/iisc/article/download/4847/5125) · [Communications Today, towers in BBMP limits](https://www.communicationstoday.co.in/?p=264866)
 
 **What can be seen from there.** Every conversation in its range, all at once, the whole day's rise and fall. Nobody on the ground sees more than their own.
 

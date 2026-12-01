@@ -2,9 +2,9 @@
 
 Day 2. One paragraph each, each tied to a real condition.
 
-## 1 · Patina, a 20-rupee note
+## 1 · 20, a 20-rupee note
 
-Patina is a 20-rupee note that has changed countless hands. It's set in the future, when the shift from paper money to electronic systems is more prominent and people find less and less reasons to use a 20 note. Where does all the paper money end up going when we shift? When does it lose value? As 20 meets less and less people, it folds, crumples, tears, comes undone. Much like the economy now.
+20 is a 20-rupee note that has changed countless hands. It's set in the future, when the shift from paper money to electronic systems is more prominent and people find less and less reasons to use a 20 note. Where does all the paper money end up going when we shift? When does it lose value? As 20 meets less and less people, it folds, crumples, tears, comes undone. Much like the economy now.
 
 ## 2 · Masami, a cell tower
 
@@ -16,4 +16,4 @@ Sirohi, a high-ranking soldier's sword from the past. The hilt was polished bras
 
 ## The choice
 
-I chose a regular 20-rupee note and named it Patina, the wear that makes old things more valuable rather than less. Money is a kind of mirror of the world here. I chose this over the other two candidates because the cell tower idea was technically backwards and the sword was too vaguely rooted in history.
+I chose the cell tower, widened it to a transmission tower, and named it Atlas. Transmission towers are often compared to giant human figures, standing with their arms held out over the city, and the comparison fits, because they carry lives. What drew me to it is the contrast between the two: every call, message and video passing through it is warm and personal, and the thing carrying them is a cold steel frame that nobody looks at twice. I had first set it aside because my idea of it was technically backwards: towers don't drift further apart as signals improve, they crowd closer together as people use more data. I chose this over the note, which was harder to turn into a generative art piece, and the sword, which was too vaguely rooted in history.
