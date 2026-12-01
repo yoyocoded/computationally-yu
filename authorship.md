@@ -65,7 +65,7 @@ What the agent (Claude) suggested, what I kept, what I rejected and why.
 **Rejected, and why:** the first list was stereotypical and the second was outdated and formal. Most of the people answering are college students: chai, late-night snacks, COD orders, splitting the bill, lending money to friends.
 **What this says about the identity:** a note lives where its people spend, so its places have to be theirs.
 
-## Day 07 · the condition
+## Day 07 · the condition: new candidate
 
 **Suggested:** three conditions for the tower: it stands on one person's land while carrying everyone's lives; it carries lives and can take them; a giant nobody looks at. Then the amount of data it carries, and that each gigabyte is worth less every year.
 **Kept:** the amount of data, and that it is judged only at its busiest hour.
