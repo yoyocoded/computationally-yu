@@ -14,6 +14,10 @@
 //   chance seeded randomness (never Math.random)
 //   page   { width, height, margin } in millimetres
 
+// Nothing here is fixed. These are the middle values; makeScene() (below)
+// moves every one of them a little, differently for every seed, so no two
+// renders share a paper colour, a pen, a viewpoint or a light.
+var BG = "#111110";    // the paper
 var INK = "#f2efe6";   // white ink on black paper
 var WARN = "#d9863a";  // amber: outages while dropped calls stay within the regulator's 2%
 var FAIL = "#d23c32";  // red: outages past the 2% limit, when Atlas is failing
@@ -147,6 +151,66 @@ function loadAt(minute) {
 
 export { placeFor };
 
+// ---------- the scene: nothing stays the same ----------
+// Every render moves everything that could have stayed fixed: the colour of the
+// paper and of every ink, the width of the pen and the gaps in a bundle, how
+// far strands may stray and how many, which side the light falls from, how
+// much the steel wobbles, how the conductor is twisted, the size of the people
+// dots and how they scatter, the viewpoint (how high and wide Atlas stands on
+// the page, how much it narrows overhead, which way the line runs away,
+// whether the whole scene is mirrored) and the proportions of the hidden body.
+// Only the paper size, the dials and the data behind them (the hourly load,
+// the wards, one dot per 25 people) stay as they are, because they are the
+// measurements the drawing is made from.
+
+var MIRROR = false;
+var Z = { head: 1, limb: 1, shoulder: 47, armLen: 124, wobble: 2.2, taper: 0.12, dot: 1, spread: 85, behind: 0.06, far: 1, towers: 7 };
+
+function hsl(h, s, l) {
+  s /= 100; l /= 100;
+  var a = s * Math.min(l, 1 - l);
+  function f(n) {
+    var k = (n + h / 30) % 12, c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return ("0" + Math.round(255 * c).toString(16)).slice(-2);
+  }
+  return "#" + f(0) + f(8) + f(4);
+}
+
+function makeScene(chance, page) {
+  function R(a, b) { return chance.range(a, b); }
+  // paper and inks
+  BG = hsl(R(0, 360), R(0, 14), R(4, 8));
+  INK = hsl(R(0, 360), R(0, 12), R(88, 96));
+  LIVE = hsl(R(38, 54), R(80, 96), R(50, 60));
+  IDLE = hsl(R(0, 360), R(3, 14), R(34, 46));
+  WARN = hsl(R(20, 34), R(60, 74), R(50, 58));
+  FAIL = hsl(R(0, 9), R(62, 76), R(46, 54));
+  // the pen and its bundles
+  STRAND = R(0.21, 0.29);
+  GAP = R(0.3, 0.42);
+  HAIRLINE = R(0.15, 0.24);
+  REACH = R(65, 100);
+  STRAYS = { outer: 30 * R(0.8, 1.25), inner: 18 * R(0.8, 1.25), arm: 20 * R(0.8, 1.25), head: 11 * R(0.8, 1.3) };
+  var heavy = chance.random() < 0.5 ? -1 : 1;                 // the side the light leaves in shadow
+  SHADE = {}; SHADE[heavy] = R(1.2, 1.65); SHADE[-heavy] = R(0.6, 0.85);
+  BODY = R(0.8, 1.4);
+  OUTAGES = R(14, 24);
+  LAY = R(12, 22);
+  LAYERS.forEach(function (l, i) { l.r = LAYER_R0[i] * R(0.85, 1.2); });
+  Z.wobble = R(1.5, 3); Z.taper = R(0.08, 0.18);
+  Z.dot = R(0.8, 1.3); Z.spread = R(70, 110); Z.behind = R(0.03, 0.1);
+  Z.far = R(0.6, 1.3); Z.towers = chance.int(4, 9);
+  // the hidden body
+  Z.head = R(0.9, 1.12); Z.limb = R(0.88, 1.18); Z.shoulder = R(42, 54); Z.armLen = R(108, 140);
+  // the viewpoint
+  MIRROR = chance.random() < 0.5;
+  var by = R(540, 572), ty = R(50, 86), cxp = R(140, 235);
+  var bw = Math.min(R(190, 250), 2 * (cxp - 34)), tw = bw * R(0.6, 0.95), skew = R(-24, 24);
+  CAM_TO = [[cxp + skew - tw / 2, ty], [cxp + skew + tw / 2, ty], [cxp + bw / 2, by], [cxp - bw / 2, by]];
+  TOWARDS = [-R(380, 480), R(0, 90)];
+  VANISH = [R(335, 412), R(300, 445)];
+}
+
 export function draw(pen, p, chance, page) {
   // where Atlas stands comes from the seed; the time of day is a dial
   var place = placeFor(chance.seed);
@@ -154,18 +218,23 @@ export function draw(pen, p, chance, page) {
   var minute = p.minute;
   if (!(minute >= 0)) minute = 0;
   var load = loadAt(minute);
-  var tower = buildTower(page);
+  var tower = buildTower(page, chance);
   var slump = p.media / 100;          // the more of the traffic is media (video, music, games), the heavier it sits
+  if (POSES) makePose(tower, chance, slump);   // which way the hidden figure stands, kneels, reaches or folds
+  makeScene(chance, page);                      // paper, inks, pen, light and viewpoint, all new
+  pen.layer("paper").stroke(BG).fill(BG).weight(0).rect(0, 0, page.width, page.height);
+  pen.layer("ink").fill(null);
   var reveal = Math.pow(load, 1.5);                   // how far the figure has gathered
   var body = bodyShape(tower.cx, slump);
 
-  if (ANGLE) pen = camera(pen, homography(CAM_FROM, CAM_TO));
+  if (ANGLE) pen = camera(pen, homography(CAM_FROM, CAM_TO), MIRROR);
   pen.stroke(INK).weight(STRAND);
   drawPeople(pen, place, load, chance, page, tower, p);
   if (ANGLE) drawTheLine(pen, tower, p, page);
   tower.members.forEach(function (m) {
     var share = SHARE[m.role] * (m.lift == null ? 1 : m.lift);
-    if (m.role === "leg") share *= m.a[0] > tower.cx ? 1.15 : 0.8; // the figure stands on its right leg
+    if (m.role === "leg") share *= leaning(m.a[0] > tower.cx ? 1 : -1);   // the figure puts its weight on one leg
+    if (m.level != null && POSES) share *= holding(m.side, m.level);     // a cross-arm a hand grips takes more of the load
     // steel that lies inside the hidden body takes on its weight, so even the
     // bracing in the middle thickens in the shape of the pose
     share = Math.min(1, share + BODY * insideBody(body, m) * reveal);
@@ -180,7 +249,7 @@ export function draw(pen, p, chance, page) {
       var off = (k - (n - 1) / 2) * GAP;
       var a = [m.a[0] + nx * off, m.a[1] + ny * off], b = [m.b[0] + nx * off, m.b[1] + ny * off];
       if (chance.random() < carried * 0.5) {
-        pen.polyline(waver(a, b, nx, ny, 2.2 * load, chance));      // drifts a little off its path
+        pen.polyline(waver(a, b, nx, ny, Z.wobble * load, chance));      // drifts a little off its path
       } else {
         pen.line(a[0], a[1], b[0], b[1]);
       }
@@ -189,12 +258,22 @@ export function draw(pen, p, chance, page) {
 
   var wires = buildWires(tower, page);
   wires.forEach(function (w) {
+    if (w.earth) {                                                 // the earth wire: a single plain strand
+      drawConductor(pen, w.line, 1, chance);
+      if (w.back) drawConductor(pen, w.back, 1, chance);
+      return;
+    }
     pen.line(w.tip[0], w.tip[1], w.hang[0], w.hang[1]);           // the insulator
     // wires thicken with the load; slumped over, both hands drag on the lower wires
     var weight = w.low ? 1 + 2 * slump : 1;
     var n = Math.max(1, Math.round((1 + 3 * load) * weight));
-    drawConductor(pen, w.line, n, chance);
-    if (w.back) drawConductor(pen, w.back, n, chance);   // the span on the other side of the tower
+    // a twin or triple bundle: the same span drawn again a few mm below
+    for (var b = 0; b < SHAPE.bundle; b++) {
+      var off = b * 3.2, nb = b ? Math.max(1, Math.round(n * 0.6)) : n;
+      function shift(line) { return line.map(function (q, k) { return [q[0], q[1] + off * Math.min(1, k / 4)]; }); }
+      drawConductor(pen, shift(w.line), nb, chance);
+      if (w.back) drawConductor(pen, shift(w.back), nb, chance);   // the span on the other side of the tower
+    }
   });
 
   drawStrays(pen, tower, wires, load, p, chance);
@@ -237,15 +316,15 @@ function drawPeople(pen, place, load, chance, page, tower, p) {
   for (var i = 0; i < total; i++) {
     // depth along the line: most people close to Atlas, fewer as it runs away
     // nearly everyone stands around Atlas's feet; only a few are scattered back along the line
-    var behind = chance.random() < 0.06;
+    var behind = chance.random() < Z.behind;
     var k = behind ? chance.range(0.3, 0.9) : chance.range(0.97, 1.12);   // 1 is Atlas's feet; above 1 is nearer to us
-    var across = behind ? chance.gauss(0, 60) : chance.gauss(0, 85);   // spread either side of Atlas
+    var across = behind ? chance.gauss(0, 60) : chance.gauss(0, Z.spread);   // spread either side of Atlas
     var near = [tower.cx + across, tower.ground + (behind ? chance.range(-4, 8) : chance.gauss(4, 9))];
     var q = [V[0] + (near[0] - V[0]) * k, V[1] + (near[1] - V[1]) * k];
     if (!onPage(q)) continue;
     var colour = i < live ? LIVE : IDLE;
     pen.stroke(colour).fill(colour).weight(0.05);
-    var r = 0.25 + 0.55 * Math.min(1.1, k);                     // nearer dots are larger
+    var r = (0.25 + 0.55 * Math.min(1.1, k)) * Z.dot;                     // nearer dots are larger
     if (i < live) r *= Math.sqrt(p.usage);                       // connected people grow with their data: 2× the data, 2× the area
     pen.circle(q[0], q[1], r);
   }
@@ -268,20 +347,22 @@ function drawTheLine(pen, tower, p, page) {
   // equal steps on the ground shrink towards the vanishing point:
   // the nth tower sits at 1 / (1 + n·gap) of Atlas's size
   var V = away();
+  pen.weight(STRAND * Z.far);                    // the far towers are drawn with a lighter or heavier hand each time
   var gap = 0.6 + 1.0 * Math.max(0, Math.min(1, (p.coverage - 0.2) / 1.5));
-  for (var n = 1, drawn = 0; n < 40 && drawn < 7; n++) {
+  for (var n = 1, drawn = 0; n < 40 && drawn < Z.towers; n++) {
     var k = 1 / (1 + n * gap);                  // its size, against Atlas's
     if (k < 0.15) break;                        // too far off to see
     if (k > 0.55) continue;                     // so close it would stand inside Atlas: left out
     drawn++;
     function at(q) { return [V[0] + (q[0] - V[0]) * k, V[1] + (q[1] - V[1]) * k]; }
-    var foot = at([tower.cx + 95, tower.ground]);
+    var foot = at([tower.cx + tower.baseHalf, tower.ground]);
     if (!onPage(foot)) continue;                // still off to the left of the edge? keep going
     tower.members.forEach(function (m) {
       var a = at(m.a), b = at(m.b);
       if (onPage(a) && onPage(b)) pen.line(a[0], a[1], b[0], b[1]);
     });
   }
+  pen.weight(STRAND);
 }
 
 // ---------- tapering ----------
@@ -291,7 +372,7 @@ function drawTheLine(pen, tower, p, page) {
 function taper(pen, pts) {
   var n = pts.length - 1;
   if (n < 6) { pen.polyline(pts); return; }
-  var t = Math.max(3, Math.round(n * 0.12));
+  var t = Math.max(3, Math.round(n * Z.taper));
   for (var i = 0; i < t; i++) {                 // the pen coming down
     pen.weight(STRAND * (i + 1) / (t + 1));
     pen.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
@@ -322,6 +403,7 @@ var LAYERS = [            // lines drawn for each layer, its radius (mm), where 
   { lines: 3, r: 1.4,  end: 0.6 }     // 24 aluminium strands
 ];
 var LAY = 16;             // mm along the wire for one full twist
+var LAYER_R0 = LAYERS.map(function (l) { return l.r; });
 
 function drawConductor(pen, line, n, chance) {
   var pts = resample(line, 200), len = [0];
@@ -354,18 +436,15 @@ function drawConductor(pen, line, n, chance) {
 // the page from a short insulator.
 // level: 0 = lowest arms, 1 = middle, 2 = top.
 
-var WIRES = [
-  { side: -1, level: 2, edge: 196, sag: 12 },
-  { side: 1,  level: 2, edge: 206, sag: 14 },
-  { side: -1, level: 1, edge: 262, sag: 18, low: true },
-  { side: 1,  level: 1, edge: 274, sag: 22, low: true }
-];
-
 function buildWires(tower, page) {
-  return WIRES.map(function (spec) {
-    var t = tower.tips.filter(function (q) { return q.side === spec.side && q.level === spec.level; })[0];
-    var hang = [t.x, t.y + 9];
-    var edge = [spec.side < 0 ? page.margin : page.width - page.margin, spec.edge];
+  var S = SHAPE;
+  return S.wires.map(function (spec) {
+    var t = spec.peak ? { x: tower.peak[0], y: tower.peak[1], side: 1 }
+                      : tower.tips.filter(function (q) { return q.side === spec.side && q.level === spec.level; })[0];
+    if (!t) return null;
+    var hang = spec.peak ? [t.x, t.y] : [t.x, t.y + S.insulator];
+    var side = spec.peak ? 1 : spec.side;
+    var edge = [side < 0 ? page.margin : page.width - page.margin, hang[1] + 60];
     function span(to, sag) {
       var pts = [];
       for (var i = 0; i <= 40; i++) {
@@ -377,17 +456,18 @@ function buildWires(tower, page) {
     var line, back;
     if (ANGLE) {
       // the span on the figure's own side is the one its arm reaches along
-      var near = span(toEdge(hang, TOWARDS, page), spec.sag * 0.4);
+      var near = span(toEdge(hang, [TOWARDS[0], S.towardsY], page), spec.sag * 0.4);
       var far = span(away(), spec.sag * 0.6);   // runs all the way to the vanishing point
       // every wire passes through the tower: it comes in from the left and
       // runs on away to the right, crossing in front of the figure
-      line = spec.side < 0 ? near : far;
-      back = spec.side < 0 ? far : near;
+      line = side < 0 ? near : far;
+      back = side < 0 ? far : near;
     } else {
       line = span(edge, spec.sag);
     }
-    return { tip: [t.x, t.y], hang: hang, line: line, back: back, side: spec.side, level: spec.level, low: !!spec.low };
-  });
+    return { tip: [t.x, t.y], hang: hang, line: line, back: back, side: side, level: spec.peak ? 3 : spec.level,
+             low: !!spec.low, earth: !!spec.peak };
+  }).filter(Boolean);
 }
 
 // where a straight line from a point towards a target leaves the page.
@@ -416,10 +496,11 @@ function away() {
 }
 
 // a pen that draws everything through the camera: straight lines stay straight
-function camera(pen, H) {
+function camera(pen, H, mirror) {
   function map(q) {
     var w = H[6] * q[0] + H[7] * q[1] + 1;
-    return [(H[0] * q[0] + H[1] * q[1] + H[2]) / w, (H[3] * q[0] + H[4] * q[1] + H[5]) / w];
+    var x = (H[0] * q[0] + H[1] * q[1] + H[2]) / w;
+    return [mirror ? pen.width - x : x, (H[3] * q[0] + H[4] * q[1] + H[5]) / w];
   }
   return {
     width: pen.width, height: pen.height,
@@ -478,7 +559,14 @@ function along(line, f) {
 
 var STRAYS = { outer: 30, inner: 18, arm: 20, head: 11 }; // strays at the busiest time
 var SHADE = { "-1": 0.7, "1": 1.4 };               // the right side is in shadow: more strands there
-var BODY = 0.6;                                     // extra share for steel inside the hidden body
+function shade(side) { return SHADE[side]; }
+function leaning(side) { return POSES && POSE ? POSE.weight[side] : (side > 0 ? 1.15 : 0.8); }
+// a cross-arm that a hand grips carries more; one the figure lets go of carries less
+function holding(side, level) {
+  var g = POSE.grip[side];
+  return g && g.level === level ? 1.5 : 0.8;
+}
+var BODY = 1.1;                                     // extra share for steel inside the hidden body
 
 // people connected (from the ward) adds strays and lets more of them reach the figure.
 // coverage (from the ward, in km) is how far along the wires the arms stretch:
@@ -488,7 +576,7 @@ function drawStrays(pen, tower, wires, load, p, chance) {
   var more = 0.5 + 1.5 * like, reveal = Math.pow(load, 1.5);
   function abs(list) { return list.map(function (q) { return [cx + q[0], q[1]]; }); }
 
-  function bundle(path, outline, howMany, floor, far, calm) {
+  function bundle(path, outline, howMany, floor, far, calm, marks) {
     var count = Math.round(howMany * (0.3 + 0.7 * reveal) * load * more);
     for (var k = 0; k < count; k++) {
       // In quiet hours most strays only lean away from the steel. As the
@@ -497,13 +585,14 @@ function drawStrays(pen, tower, wires, load, p, chance) {
       var skew = (3 - 2.6 * reveal) * (1.3 - 0.6 * like);
       var u = Math.pow(chance.random(), skew);
       if (floor) u = floor + (1 - floor) * u;
-      taper(pen, stray(path, outline, u * reveal, (2.5 * (1 - like) + 0.6) * (calm || 1), chance, far, !!floor));
+      taper(pen, stray(path, outline, u * reveal, (2.5 * (1 - like) + 0.6) * (calm || 1), chance, far, !!floor, marks));
     }
   }
 
   // an arm runs on past the hand, along the wire that hand holds
   function withWire(path, outline, w) {
     path = path.slice(); outline = outline.slice();
+    if (!w) return [path, outline];
     path.push(w.hang);                    // the strand passes the insulator...
     outline.push(along(w.line, 0.04));    // ...but the arm flows straight on into the wire, without a peak
     var steps = Math.round(10 * reach);
@@ -517,24 +606,27 @@ function drawStrays(pen, tower, wires, load, p, chance) {
   function wire(side, level) { return wires.filter(function (w) { return w.side === side && w.level === level; })[0]; }
 
   [-1, 1].forEach(function (side) {
-    bundle(tower.chains.outer(side), abs(figure("outer", side, slump)), STRAYS.outer * SHADE[side]);
-    bundle(tower.chains.inner(side), abs(figure("inner", side, slump)), STRAYS.inner * SHADE[side]);
+    bundle(tower.chains.outer(side), abs(figure("outer", side, slump)), STRAYS.outer * shade(side), 0, POSES ? 150 : 0, 0, POSES ? { p: tower.chains.outer(side).marks, o: [0, 2, 6, 10] } : null);
+    bundle(tower.chains.inner(side), abs(figure("inner", side, slump)), STRAYS.inner * shade(side), 0, POSES ? 150 : 0);
   });
 
   // both arms reach up to hold the top cross-arm by its tips, and carry on
   // into the wires that fall from them
   [-1, 1].forEach(function (side) {
-    var up = withWire(tower.chains.arm(side), abs(figure("arm", side, slump)), wire(side, 2));
-    bundle(up[0], up[1], STRAYS.arm * SHADE[side] * 0.6, 0.78, null, 0.5);   // the outside of the arm
-    var inside = withWire(tower.chains.arm(side), abs(figure("armIn", side, slump)), wire(side, 2));
-    bundle(inside[0], inside[1], STRAYS.arm * SHADE[side] * 0.6, 0.78, null, 0.5); // the inside of the arm
+    var grip = POSES ? POSE.grip[side] : { level: 2 };
+    var path = tower.chains.arm(side, grip);
+    var w = grip && grip.level != null ? wire(side, grip.level) : null;   // a hand on a cross-arm carries on into its wire
+    var up = withWire(path, abs(figure("arm", side, slump)), w);
+    bundle(up[0], up[1], STRAYS.arm * shade(side) * 0.6, 0.78, null, 0.5);   // the outside of the arm
+    var inside = withWire(path, abs(figure("armIn", side, slump)), w);
+    bundle(inside[0], inside[1], STRAYS.arm * shade(side) * 0.6, 0.78, null, 0.5); // the inside of the arm
     // arm strays go most of the way and spread half as wide as the rest,
     // so the two edges read as an arm with only a little wobble
   });
 
   // the head, gathered from the peak and the top of the body: fewer strays than
   // the body, and only some go the whole way, so it is suggested rather than drawn
-  bundle(tower.chains.head(), abs(headOutline(slump)), STRAYS.head, 0.5, 140);
+  bundle(tower.chains.head(), abs(headOutline(slump)), STRAYS.head, 0.5, POSES ? 190 : 140);
 }
 
 // does a member run through the hidden body? (0 = not at all, 1 = all of it)
@@ -601,7 +693,7 @@ function drawOutages(pen, tower, load, p, chance) {
   [-1, 1].forEach(function (side) {
     ["outer", "inner", "arm"].forEach(function (kind) {
       var line = resample(figure(kind, side, p.media / 100).map(function (q) { return [cx + q[0], q[1]]; }), 200);
-      for (var r = 0; r < SHADE[side] * 2; r++) parts.push(line); // more on the shadow side
+      for (var r = 0; r < shade(side) * 2; r++) parts.push(line); // more on the shadow side
     });
   });
   for (var k = 0; k < count; k++) {
@@ -627,9 +719,10 @@ function drawOutages(pen, tower, load, p, chance) {
   }
 }
 
-function stray(path, outline, pull, loose, chance, far, steady) {
+function stray(path, outline, pull, loose, chance, far, steady, marks) {
   var reachMax = far || REACH;
-  var N = 140, P = resample(path, N), C = resample(outline, N), pts = [];
+  var N = 140, P = resample(path, N), pts = [];
+  var C = marks ? resampleMarked(outline, marks.o, shares(path, marks.p), N) : resample(outline, N);
   var spread = chance.gauss(0, loose);              // each stray sits a little apart from the others
   var nx0 = chance.range(0, 200), ny0 = chance.range(0, 200);
   for (var i = 0; i <= N; i++) {
@@ -651,6 +744,30 @@ function stray(path, outline, pull, loose, chance, far, steady) {
     }
   }
   return pts;
+}
+
+// the share of a line's length that lies between each pair of marked vertices
+function shares(line, marks) {
+  var lens = [0];
+  for (var i = 1; i < line.length; i++) lens.push(lens[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
+  var total = lens[lens.length - 1] || 1;
+  return marks.slice(1).map(function (m, k) { return (lens[m] - lens[marks[k]]) / total; });
+}
+
+// n+1 points along a line, spaced so that each stretch between marked vertices
+// gets the given share: the knee lines up with the knee, the shoulder with the shoulder
+function resampleMarked(line, marks, share, n) {
+  var out = [], done = 0, last = 0;
+  for (var s = 0; s < share.length; s++) {
+    var part = line.slice(marks[s], marks[s + 1] + 1);
+    var end = s === share.length - 1 ? n : Math.round((done + share[s]) * n);
+    var count = Math.max(1, end - last);
+    var pts = resample(part, count);
+    for (var k = (s === 0 ? 0 : 1); k < pts.length; k++) out.push(pts[k]);
+    last = end; done += share[s];
+  }
+  while (out.length < n + 1) out.push(out[out.length - 1]);
+  return out.slice(0, n + 1);
 }
 
 // n+1 points spaced evenly along a line of joined segments
@@ -734,6 +851,7 @@ var SLUMPED = {
 // right of the neck. Always the same head; only where it sits and how it tips
 // changes, so it reads as a head at every slump.
 function headOutline(slump) {
+  if (POSES) return poseHead(slump);
   var a = UPRIGHT.head, b = SLUMPED.head;
   var hx = a.x + (b.x - a.x) * slump, hy = a.y + (b.y - a.y) * slump, tilt = a.tilt + (b.tilt - a.tilt) * slump;
   var rx = 24, ry = 20, pts = [[-20, 195]];   // a little wider than the tower's body, so it shows
@@ -743,24 +861,307 @@ function headOutline(slump) {
     pts.push([hx + x * Math.cos(tilt) - y * Math.sin(tilt), hy + x * Math.sin(tilt) + y * Math.cos(tilt)]);
   }
   pts.push([20, 195]);
-  return pts;
+  return pts.map(warp);
 }
 
 // the figure's outline for one part and side, slump 0 (upright) to 1 (slumped)
 function figure(kind, side, slump) {
+  if (POSES) return poseFigure(kind, side, slump);
   var a = UPRIGHT[kind][side], b = SLUMPED[kind][side];
   return a.map(function (q, i) {
-    return [q[0] + (b[i][0] - q[0]) * slump, q[1] + (b[i][1] - q[1]) * slump];
+    return warp([q[0] + (b[i][0] - q[0]) * slump, q[1] + (b[i][1] - q[1]) * slump]);
   });
 }
 
-// ---------- the tower: the same every time (rule 2) ----------
-// A front view of a double-circuit lattice tower: two legs, a tapering body
-// braced with crosses, a waist, an upper body with three pairs of arms,
-// and an earth peak on top. Every member has a "role" so the load can be
-// passed along the paths a body would use.
+// ---------- the pose: different every time ----------
+// The hidden figure is a body made of joints (hips, knees, ankles, shoulders,
+// elbows, hands, a head), set into the tower anew for every seed. Each pose
+// says what the two hands are doing and how the body is carrying itself:
+// both hands up on the beam; one reaching and the other on a knee; arms out
+// along the shoulder arm; folded in on itself; kneeling; bent right over;
+// hands on the head. The tower's lines then show it: strands bend towards
+// wherever the limbs are, and the braces and cross-arms the hands grip, the
+// leg that takes the weight and the steel the body lies across all thicken.
+// Set POSES to false to go back to the one fixed pose.
+//
+//   hands   what each hand holds: "beam" (top cross-arm), "shoulder" (the
+//           second), "low" (the lowest), "knee", "hang", "chest", "head"
+//   bend    the arm's length against its natural length: 0 = held straight
+//   crouch  how far the hips sink (0 to 0.5 of the leg)
+//   bow     how far the torso folds forward (0 to 1)
+//   lean    the torso tips towards the first hand's side (−1 to 1)
+//   tilt    the first hand's shoulder rides higher than the other
+//   stance  how wide the feet stand, against the tower's base
+//   knee    how much a standing knee bends even before the hips sink
+//   kneel   which hand's side has a knee on the ground (1 first, 2 second)
+//   headTilt  how far the head tips
+// Ranges are [low, high]; a pair of ranges is one for each hand.
 
-function buildTower(page) {
+var POSES = true;
+var POSE = null;
+
+var PRESETS = {
+  atlas:    { w: 3,   hands: ["beam", "beam"], bend: [[0.95, 1.2], [0.95, 1.2]], crouch: [0, 0.1], bow: [0, 0.15], lean: [-0.1, 0.1], tilt: [-0.05, 0.05], stance: [0.95, 1.05], knee: [0.05, 0.25], headTilt: [0.1, 0.3] },
+  overhead: { w: 1,   hands: ["beam", "beam"], bend: [0, 0], crouch: [0, 0.04], bow: 0, lean: [-0.05, 0.05], tilt: 0, stance: [0.7, 0.85], knee: [0, 0.05], headTilt: [-0.3, -0.1] },
+  reach:    { w: 2,   hands: ["beam", "knee"], bend: [[0.4, 0.9], [0.9, 1.1]], crouch: [0.15, 0.3], bow: [0.2, 0.4], lean: [0.28, 0.42], tilt: [0.5, 0.8], stance: [1.0, 1.2], knee: [0.15, 0.35], headTilt: [0.2, 0.4] },
+  balance:  { w: 1.5, hands: ["shoulder", "shoulder"], bend: [0, 0], crouch: [0.05, 0.2], bow: [0.3, 0.5], lean: [-0.05, 0.05], tilt: [-0.1, 0.1], stance: [0.95, 1.1], knee: [0.05, 0.2], headTilt: [0.15, 0.35] },
+  fold:     { w: 1.5, hands: ["chest", "chest"], bend: [[0.9, 1.1], [0.9, 1.1]], crouch: [0.5, 0.6], bow: [0.55, 0.85], lean: [-0.15, 0.15], tilt: [-0.1, 0.1], stance: [0.7, 0.9], knee: [0.1, 0.3], headTilt: [0.3, 0.5] },
+  kneel:    { w: 1.5, hands: ["beam", "knee"], bend: [[0.5, 1.0], [0.9, 1.1]], crouch: [0.3, 0.38], bow: [0.25, 0.45], lean: [0.15, 0.3], tilt: [0.4, 0.7], stance: [1.0, 1.15], knee: [0.1, 0.25], kneel: 2, headTilt: [0.2, 0.4] },
+  stoop:    { w: 1.5, hands: ["knee", "knee"], bend: [[0.8, 1.0], [0.8, 1.0]], crouch: [0.3, 0.42], bow: [0.9, 1], lean: [-0.2, 0.2], tilt: [-0.2, 0.2], stance: [1.1, 1.3], knee: [0.1, 0.3], headTilt: [0.2, 0.4] },
+  sling:    { w: 1.5, hands: ["beam", "hang"], bend: [[0.4, 0.9], [0, 0.3]], crouch: [0.05, 0.2], bow: [0.1, 0.3], lean: [0.15, 0.3], tilt: [0.6, 1.0], stance: [0.9, 1.1], knee: [0.1, 0.3], headTilt: [0.1, 0.3] },
+  cradle:   { w: 1,   hands: ["head", "head"], bend: [[0.9, 1.1], [0.9, 1.1]], crouch: [0.25, 0.4], bow: [0.4, 0.7], lean: [-0.1, 0.1], tilt: [-0.1, 0.1], stance: [0.8, 1.0], knee: [0.1, 0.3], headTilt: [0.3, 0.5] },
+  stride:   { w: 1.5, hands: ["beam", "low"], bend: [[0.6, 1.0], [0.6, 1.0]], crouch: [0.15, 0.3], bow: [0.1, 0.3], lean: [-0.3, -0.15], tilt: [0.3, 0.6], stance: [[1.25, 1.4], [0.55, 0.75]], knee: [[0.1, 0.2], [0.2, 0.4]], headTilt: [0.1, 0.3] }
+};
+
+function makePose(tower, chance, slump) {
+  var names = Object.keys(PRESETS), total = 0, name = names[0];
+  names.forEach(function (n) { total += PRESETS[n].w; });
+  var t = chance.random() * total;
+  for (var i = 0; i < names.length; i++) { t -= PRESETS[names[i]].w; if (t <= 0) { name = names[i]; break; } }
+  var P = PRESETS[name], first = chance.random() < 0.5 ? -1 : 1;
+  function R(v) { return Array.isArray(v) ? chance.range(v[0], v[1]) : v; }
+  function per(field, i) { return Array.isArray(field[0]) ? R(field[i]) : R(field); }
+  var pose = { name: name, first: first, cx: tower.cx, tips: tower.tips, cache: {}, grip: {}, hands: {}, bend: {}, stance: {}, knee: {}, weight: {}, kneel: 0 };
+  var shared = { stance: R(P.stance[0] !== undefined && !Array.isArray(P.stance[0]) ? P.stance : P.stance[0]) };
+  [0, 1].forEach(function (i) {
+    var s = i === 0 ? first : -first;
+    pose.hands[s] = P.hands[i];
+    pose.bend[s] = R(P.bend[i]);
+    pose.stance[s] = Array.isArray(P.stance[0]) ? R(P.stance[i]) : shared.stance;
+    pose.knee[s] = per(P.knee, i);
+    var lows = tower.tips.filter(function (q) { return q.side === s; }).map(function (q) { return q.level; });
+    var kind = P.hands[i];
+    pose.grip[s] = kind === "beam" ? { level: 2 } : kind === "shoulder" ? { level: 1 } : kind === "low" ? { level: Math.min.apply(null, lows) } : {};
+    if (P.kneel === i + 1) pose.kneel = s;
+  });
+  pose.crouch = R(P.crouch); pose.bow = R(P.bow);
+  pose.lean = R(P.lean) * first; pose.tilt = R(P.tilt);
+  pose.headTilt = R(P.headTilt) * first;
+  var heavy = chance.random() < 0.5 ? first : -first;       // the leg that takes the weight
+  pose.weight[heavy] = 1.25; pose.weight[-heavy] = 0.75;
+  POSE = pose;
+  return pose;
+}
+
+// the joints, as [mm from the centre line, height in mm], for a given slump
+function poseJoints(slump) {
+  var P = POSE;
+  if (P.cache[slump]) return P.cache[slump];
+  var S = SHAPE, cx = P.cx;
+  var legLen = S.ground - S.waist;
+  var k = Z.limb * Math.max(0.8, Math.min(1.2, (S.ground - S.shoulder) / (REF.ground - REF.shoulder)));
+  var sink = Math.min(0.5, P.crouch + 0.17 * slump), bow = Math.min(1, P.bow + 0.45 * slump);
+  var hipY0 = S.waist + 0.05 * legLen, T0 = hipY0 - S.shoulder;
+  var pelvisY = hipY0 + sink * legLen, T = T0 * (1 - 0.5 * bow), neckY = pelvisY - T;
+  var px = -P.lean * 0.2 * T0, nx = px + P.lean * 1.2 * T;
+  var shHalf = Z.shoulder * k * (1 - 0.06 * slump), shY = neckY + 10 * k;
+  var hb = Math.min(1, P.bow * 1.1 + slump * 0.9);
+  var J = { k: k, px: px, nx: nx, pelvisY: pelvisY, neckY: neckY, T: T, head: [nx + 4 * k + P.headTilt * 8, neckY + k * (-13 + 19 * hb)],
+            sh: {}, hip: {}, knee: {}, ankle: {}, hand: {}, elbow: {}, c: {} };
+  var tips = P.tips;
+  function tipOf(level, s) {
+    var q = tips.filter(function (t) { return t.side === s && t.level === level; })[0];
+    return q ? [q.x - cx, q.y] : null;
+  }
+  function away(u, s) {                        // a direction at right angles to u, pointing outwards (or down)
+    var n = [-u[1], u[0]];
+    if (n[0] * s < 0) n = [-n[0], -n[1]];
+    if (Math.abs(n[0]) < 0.25 && n[1] < 0) n = [-n[0], -n[1]];
+    return n;
+  }
+  [-1, 1].forEach(function (s) {
+    var H = [px + s * 20 * k, pelvisY];
+    var A = [s * S.baseHalf * 0.97 * P.stance[s], S.ground], K;
+    if (P.kneel === s) {                       // a knee on the ground, the foot trailing out behind
+      K = [H[0] + s * 14 * k, S.ground - 9 * k];
+      A = [K[0] + s * 28 * k, S.ground - 5 * k];
+    } else {
+      var dx = A[0] - H[0], dy = A[1] - H[1], d = Math.max(1, Math.hypot(dx, dy));
+      var L = Math.max(d * 1.02, (S.ground - hipY0) * (1.04 + P.knee[s]));
+      var h = 0.4 * Math.sqrt(Math.max(0, (L / 2) * (L / 2) - (d / 2) * (d / 2)));   // knees bow out, less than the hips' drop would say
+      var n = away([dx / d, dy / d], s);
+      K = [(H[0] + A[0]) / 2 + n[0] * h, (H[1] + A[1]) / 2 + n[1] * h];
+    }
+    J.hip[s] = H; J.ankle[s] = A; J.knee[s] = K;
+  });
+  [-1, 1].forEach(function (s) {
+    var side = s === P.first ? -1 : 1;
+    var Sh = [nx + s * shHalf, shY + side * P.tilt * 30 * k];
+    J.sh[s] = Sh;
+    var kind = P.hands[s], T2;
+    if (kind === "beam") T2 = tipOf(2, s);
+    else if (kind === "shoulder") T2 = tipOf(1, s);
+    else if (kind === "low") T2 = tipOf(P.grip[s].level, s);
+    else if (kind === "knee") T2 = [J.knee[s][0] + s * 2 * k, J.knee[s][1] - 4 * k];
+    else if (kind === "hang") T2 = [Sh[0] + s * 6 * k, pelvisY + 10 * k];
+    else if (kind === "chest") T2 = [nx + s * 9 * k, neckY + 0.5 * T];
+    else T2 = [J.head[0] + s * 26 * k, J.head[1] + 3 * k];          // head
+    if (!T2) T2 = tipOf(1, s);
+    var dx2 = T2[0] - Sh[0], dy2 = T2[1] - Sh[1], d2 = Math.max(1, Math.hypot(dx2, dy2));
+    var L2 = P.bend[s] === 0 ? d2 * 1.03 : Math.max(d2 * 1.03, Z.armLen * k * P.bend[s]);
+    var h2 = Math.sqrt(Math.max(0, (L2 / 2) * (L2 / 2) - (d2 / 2) * (d2 / 2)));
+    var n2 = away([dx2 / d2, dy2 / d2], s);
+    J.hand[s] = T2; J.c[s] = n2;
+    J.elbow[s] = [(Sh[0] + T2[0]) / 2 + n2[0] * h2, (Sh[1] + T2[1]) / 2 + n2[1] * h2];
+  });
+  P.cache[slump] = J;
+  return J;
+}
+
+function poseFigure(kind, s, slump) {
+  var J = poseJoints(slump), k = J.k, S = SHAPE;
+  var A = J.ankle[s], K = J.knee[s], H = J.hip[s], Sh = J.sh[s], E = J.elbow[s], T = J.hand[s], c = J.c[s];
+  function torso(u, half) { return [J.px + (J.nx - J.px) * u + s * half * k, J.pelvisY + (J.neckY - J.pelvisY) * u]; }
+  function off(q, d, f) { return [q[0] + c[0] * d * k * f, q[1] + c[1] * d * k * f]; }
+  if (kind === "outer") {
+    return [[A[0] + s * 10 * k, A[1]], [K[0] + s * 15 * k, K[1]], [H[0] + s * 22 * k, H[1]],
+            torso(0.22, 30), torso(0.55, 33), torso(0.85, 37),
+            [Sh[0] + s * 3 * k, Sh[1] + 5 * k], [Sh[0], Sh[1] - 5 * k], [J.nx + s * 14 * k, J.neckY - 2 * k],
+            [J.head[0] + s * 20 * k, J.head[1] - 6 * k], [s * S.topHalf, S.top]];
+  }
+  if (kind === "inner") {
+    return [[A[0] - s * 10 * k, A[1]], [K[0] - s * 13 * k, K[1]], [J.px, J.pelvisY + 3 * k], [s * S.waistHalf, S.waist]];
+  }
+  var neck = [J.nx + s * 20 * k, J.neckY];
+  var mid = [(E[0] + T[0]) / 2, (E[1] + T[1]) / 2], up = [Sh[0] + (E[0] - Sh[0]) * 0.25, Sh[1] + (E[1] - Sh[1]) * 0.25];
+  if (kind === "arm") {      // the outside of the bend: shoulder, elbow, forearm, hand
+    return [neck, off(Sh, 7, 1), off(E, 8, 1), off(mid, 6, 1), [T[0] + c[0] * 4 * k, T[1] + c[1] * 4 * k + 3]];
+  }
+  return [neck, off(up, 7, -1), off(E, 6, -1), off(mid, 6, -1), [T[0] - c[0] * 4 * k, T[1] - c[1] * 4 * k + 3]];   // armIn: the inside of the bend
+}
+
+function poseHead(slump) {
+  var J = poseJoints(slump), k = Z.head * Math.max(0.9, Math.min(1.1, J.k / Z.limb));
+  var hx = J.head[0], hy = J.head[1], tilt = POSE.headTilt * 0.6 + 0.1 * slump * POSE.first;
+  var rx = 24 * k, ry = 20 * k, pts = [[J.nx - 18 * J.k, J.neckY]];
+  for (var i = 0; i <= 20; i++) {
+    var f = -0.2 * Math.PI - 1.6 * Math.PI * i / 20;
+    var x = rx * Math.sin(f), y = ry * Math.cos(f);
+    pts.push([hx + x * Math.cos(tilt) - y * Math.sin(tilt), hy + x * Math.sin(tilt) + y * Math.cos(tilt)]);
+  }
+  pts.push([J.nx + 18 * J.k, J.neckY]);
+  return pts;
+}
+
+// ---------- the tower: different every time ----------
+// A front view of a lattice transmission tower, built fresh from the seed:
+// how tall, how broad, how sharply it narrows at the waist, how many
+// cross-arm levels and how long they reach, which bracing pattern fills it,
+// how tall the peak. Real towers vary in all of these. Whatever it draws, it
+// keeps the parts that make a body: two legs, a waist, shoulders (the second
+// cross-arm), a beam to hold up (the top cross-arm) and a head (the peak).
+// Set GENERATIVE to false to go back to the one fixed tower.
+
+var GENERATIVE = true;
+
+// the fixed tower the hidden figure was first drawn on; the figure is
+// stretched from this onto whatever tower is built
+var REF = {
+  ground: 549, waist: 285, top: 125, peak: 75, beam: 150, shoulder: 195,
+  baseHalf: 95, waistHalf: 22, topHalf: 18, beamReach: 74, shoulderReach: 92, droop: 0,
+  insulator: 9, bundle: 1, towardsY: 40,
+  wires: [{ side: -1, level: 2, sag: 12 }, { side: 1, level: 2, sag: 14 },
+          { side: -1, level: 1, sag: 18, low: true }, { side: 1, level: 1, sag: 22, low: true }],
+  extras: [{ y: 245, reach: 78 }], lower: [549, 470, 400, 345, 305, 285],
+  lowerBrace: "X", upperBrace: "X", depth: 14, crossbar: false
+};
+var SHAPE = REF;
+
+// Towers come in families, like real tower types, so two seeds can look as
+// different as a tall double-circuit tower and a squat broad one. Within a
+// family every measurement still varies. [low, high] ranges, in mm.
+var FAMILIES = {
+  tall:    { waist: [235, 265], neck: [95, 125], beamGap: [44, 60], peak: [55, 85], base: [62, 82],
+             waistHalf: [14, 19], beamReach: [56, 72], shoulderReach: [70, 88], extras: [1, 2], panels: [6, 8] },
+  stocky:  { waist: [305, 345], neck: [58, 78], beamGap: [30, 40], peak: [22, 38], base: [108, 138],
+             waistHalf: [26, 36], beamReach: [86, 112], shoulderReach: [100, 132], extras: [0, 1], panels: [3, 4] },
+  broad:   { waist: [275, 305], neck: [70, 90], beamGap: [30, 42], peak: [38, 60], base: [84, 104],
+             waistHalf: [20, 26], beamReach: [102, 128], shoulderReach: [82, 98], extras: [0, 0], panels: [4, 5] },
+  slender: { waist: [255, 290], neck: [80, 100], beamGap: [40, 55], peak: [70, 110], base: [72, 92],
+             waistHalf: [12, 16], beamReach: [70, 90], shoulderReach: [86, 110], extras: [1, 2], panels: [5, 7] }
+};
+
+function makeShape(page, chance) {
+  if (!GENERATIVE) return REF;
+  var F = FAMILIES[chance.pick(["tall", "stocky", "broad", "slender"])];
+  function pick(r) { return chance.range(r[0], r[1]); }
+  var ground = page.height - 45;
+  var waist = pick(F.waist);
+  var shoulder = waist - pick(F.neck);
+  var beam = shoulder - pick(F.beamGap);
+  var top = beam - chance.range(14, 30);
+  var peak = Math.max(30, top - pick(F.peak));
+  var waistHalf = pick(F.waistHalf), topHalf = Math.max(9, waistHalf * chance.range(0.55, 0.9));
+  var shape = {
+    ground: ground, waist: waist, top: top, peak: peak, beam: beam, shoulder: shoulder,
+    baseHalf: pick(F.base), waistHalf: waistHalf, topHalf: topHalf,
+    beamReach: pick(F.beamReach), shoulderReach: pick(F.shoulderReach),
+    droop: chance.range(-6, 16),                  // cross-arm tips angled up or down
+    extras: [], depth: chance.range(9, 26), crossbar: chance.random() < 0.4,
+    lowerBrace: chance.pick(["X", "X", "K", "W"]), upperBrace: chance.pick(["X", "K", "W"])
+  };
+  // the wires: always the top pair (the figure's hands hold them), usually the
+  // shoulder pair, sometimes only one side of it, sometimes the arms below,
+  // sometimes an earth wire off the peak. Each sags its own amount; a real
+  // line strung tight in winter barely dips, a hot afternoon line droops.
+  shape.insulator = chance.range(5, 16);
+  shape.bundle = chance.pick([1, 1, 2, 2, 3]);       // conductors per phase: single, twin or triple
+  shape.towardsY = chance.range(-90, 170);          // how steeply the line comes in from the left
+  var slack = chance.range(4, 34);
+  function sag() { return slack * chance.range(0.6, 1.5); }
+  shape.wires = [{ side: -1, level: 2, sag: sag() }, { side: 1, level: 2, sag: sag() }];
+  var sh = chance.random();
+  if (sh < 0.75) shape.wires.push({ side: -1, level: 1, sag: sag(), low: true }, { side: 1, level: 1, sag: sag(), low: true });
+  else if (sh < 0.9) shape.wires.push({ side: chance.pick([-1, 1]), level: 1, sag: sag(), low: true });
+  if (chance.random() < 0.45) shape.wires.push({ peak: true, sag: sag() * 0.7 });
+  var more = chance.int(F.extras[0], F.extras[1]);
+  for (var e = 1; e <= more; e++) {
+    shape.extras.push({ y: shoulder + (waist - shoulder) * e / (more + 1) * 0.9, reach: chance.range(0.7, 1.05) * shape.shoulderReach });
+    if (chance.random() < 0.5) shape.wires.push({ side: -1, level: 1 - e, sag: sag() }, { side: 1, level: 1 - e, sag: sag() });
+  }
+  var n = chance.int(F.panels[0], F.panels[1]), r = chance.range(0.78, 0.95), sum = 0, hs = [];
+  for (var k = 0; k < n; k++) { hs.push(Math.pow(r, k)); sum += hs[k]; }
+  var y = ground; shape.lower = [ground];
+  hs.forEach(function (h) { y -= (ground - waist) * h / sum; shape.lower.push(y); });
+  shape.lower[shape.lower.length - 1] = waist;
+  return shape;
+}
+
+// half the body's width at a height, on a given shape
+function bodyHalf(S, y) {
+  if (y >= S.waist) return S.waistHalf + (S.baseHalf - S.waistHalf) * (y - S.waist) / (S.ground - S.waist);
+  if (y >= S.top) return S.topHalf + (S.waistHalf - S.topHalf) * (y - S.top) / (S.waist - S.top);
+  return S.topHalf;
+}
+
+// stretch a point of the figure (x from the centre line, y down the page)
+// from the reference tower onto this one, landmark by landmark, so the
+// shoulders stay on the shoulders and the hands stay on the beam
+function warp(q) {
+  var R = REF, S = SHAPE;
+  if (S === R) return q;
+  var ry = [R.peak, R.top, R.beam, R.shoulder, R.waist, R.ground];
+  var sy = [S.peak, S.top, S.beam, S.shoulder, S.waist, S.ground];
+  var y = q[1], k = 0;
+  while (k < ry.length - 2 && y > ry[k + 1]) k++;
+  var y2 = sy[k] + (sy[k + 1] - sy[k]) * (y - ry[k]) / (ry[k + 1] - ry[k]);
+  var ax = Math.abs(q[0]), sign = q[0] < 0 ? -1 : 1;
+  var rh = bodyHalf(R, y), nh = bodyHalf(S, y2), x2;
+  if (ax <= rh || y >= R.waist) {
+    x2 = ax * nh / rh;
+  } else {
+    var beamR = (S.beamReach - bodyHalf(S, S.beam)) / (R.beamReach - bodyHalf(R, R.beam));
+    var shR = (S.shoulderReach - bodyHalf(S, S.shoulder)) / (R.shoulderReach - bodyHalf(R, R.shoulder));
+    var t = Math.max(0, Math.min(1, (y - R.beam) / (R.shoulder - R.beam)));
+    var armR = beamR + (shR - beamR) * t;
+    var toWaist = Math.max(0, Math.min(1, (y - R.shoulder) / (R.waist - R.shoulder)));
+    x2 = nh + (ax - rh) * (armR + (1 - armR) * toWaist);
+  }
+  return [sign * x2, y2];
+}
+
+function buildTower(page, chance) {
+  var S = SHAPE = makeShape(page, chance);
   var cx = page.width / 2;
   var members = [];
   function add(a, b, role, lift, extra) {
@@ -768,76 +1169,100 @@ function buildTower(page) {
     if (extra) for (var k in extra) m[k] = extra[k];
     members.push(m);
   }
-
-  var ground = page.height - 45, waist = 285, top = 125, peak = 75;
-  var baseHalf = 95, waistHalf = 22, topHalf = 18;
-
-  var levels = [ground, 470, 400, 345, 305, waist];
-  function halfAt(y) { return waistHalf + (baseHalf - waistHalf) * (y - waist) / (ground - waist); }
-  for (var i = 0; i < levels.length - 1; i++) {
-    var y0 = levels[i], y1 = levels[i + 1], h0 = halfAt(y0), h1 = halfAt(y1);
-    var lift = 1 - 0.25 * i / (levels.length - 2); // lower panels carry more
-    add([cx - h0, y0], [cx - h1, y1], "leg", lift);
-    add([cx + h0, y0], [cx + h1, y1], "leg", lift);
-    add([cx - h0, y0], [cx + h1, y1], "brace");
-    add([cx + h0, y0], [cx - h1, y1], "brace");
+  function half(y) { return bodyHalf(S, y); }
+  // one braced panel between a lower and an upper height
+  function panel(y0, y1, chord, pattern, i, lift) {
+    var h0 = half(y0), h1 = half(y1);
+    add([cx - h0, y0], [cx - h1, y1], chord, lift);
+    add([cx + h0, y0], [cx + h1, y1], chord, lift);
+    if (pattern === "X") {
+      add([cx - h0, y0], [cx + h1, y1], "brace");
+      add([cx + h0, y0], [cx - h1, y1], "brace");
+    } else if (pattern === "K") {
+      add([cx - h0, y0], [cx, y1], "brace");
+      add([cx + h0, y0], [cx, y1], "brace");
+    } else {                                   // W: a zigzag, one diagonal a panel
+      if (i % 2) add([cx - h0, y0], [cx + h1, y1], "brace");
+      else add([cx + h0, y0], [cx - h1, y1], "brace");
+    }
     add([cx - h1, y1], [cx + h1, y1], "strut");
   }
 
-  var arms = [
-    { y: 245, reach: 78 },   // lowest pair: the shoulders
-    { y: 195, reach: 92 },   // middle pair
-    { y: 150, reach: 74 }    // top pair
-  ];
-  var upper = [waist, 245, 195, 150, top];
-  function upperHalf(y) { return topHalf + (waistHalf - topHalf) * (y - top) / (waist - top); }
-  for (var j = 0; j < upper.length - 1; j++) {
-    var u0 = upper[j], u1 = upper[j + 1], w0 = upperHalf(u0), w1 = upperHalf(u1);
-    add([cx - w0, u0], [cx - w1, u1], "spine");
-    add([cx + w0, u0], [cx + w1, u1], "spine");
-    add([cx - w0, u0], [cx + w1, u1], "brace");
-    add([cx + w0, u0], [cx - w1, u1], "brace");
-    add([cx - w1, u1], [cx + w1, u1], "strut");
+  // the legs
+  var levels = S.lower;
+  add([cx - S.baseHalf, S.ground], [cx + S.baseHalf, S.ground], "strut");
+  for (var i = 0; i < levels.length - 1; i++) {
+    panel(levels[i], levels[i + 1], "leg", S.lowerBrace, i, 1 - 0.25 * i / Math.max(1, levels.length - 2));
   }
 
+  // the upper body, split at every cross-arm, with an extra panel where a gap is tall
+  var marks = [S.waist].concat(S.extras.map(function (e) { return e.y; }).sort(function (a, b) { return b - a; }))
+    .concat([S.shoulder, S.beam, S.top]);
+  var upper = [marks[0]];
+  for (var m = 1; m < marks.length; m++) {
+    if (marks[m - 1] - marks[m] > 58) upper.push((marks[m - 1] + marks[m]) / 2);
+    upper.push(marks[m]);
+  }
+  for (var j = 0; j < upper.length - 1; j++) panel(upper[j], upper[j + 1], "spine", S.upperBrace, j);
+
+  // the cross-arms: the beam (top), the shoulders (second), and any below
+  var arms = [{ y: S.beam, reach: S.beamReach, level: 2, role: "arm" },
+              { y: S.shoulder, reach: S.shoulderReach, level: 1, role: "shoulder" }]
+    .concat(S.extras.map(function (e, n) { return { y: e.y, reach: e.reach, level: -n, role: "arm" }; }));
   var tips = [];
-  arms.forEach(function (arm, k) {
-    var w = upperHalf(arm.y), depth = 14;
+  arms.forEach(function (arm) {
+    var w = half(arm.y);
     [-1, 1].forEach(function (side) {
-      var root = [cx + side * w, arm.y], rootLow = [cx + side * upperHalf(arm.y + depth), arm.y + depth];
-      var tip = [cx + side * arm.reach, arm.y];
-      var role = k === 0 ? "shoulder" : "arm";
-      add(root, tip, role);
-      add(rootLow, tip, role, null, { under: true });
-      var mid = [cx + side * (w + (arm.reach - w) / 2), arm.y];
-      add(rootLow, mid, "brace");
-      tips.push({ x: tip[0], y: tip[1], side: side, level: k });
+      var root = [cx + side * w, arm.y], rootLow = [cx + side * half(arm.y + S.depth), arm.y + S.depth];
+      var tip = [cx + side * arm.reach, arm.y + (S.droop || 0)];
+      add(root, tip, arm.role, null, { side: side, level: arm.level });
+      add(rootLow, tip, arm.role, null, { under: true, side: side, level: arm.level });
+      add(rootLow, [cx + side * (w + (arm.reach - w) / 2), arm.y], "brace", null, { side: side, level: arm.level });
+      tips.push({ x: tip[0], y: tip[1], side: side, level: arm.level });
     });
   });
 
-  add([cx - topHalf, top], [cx, peak], "peak");
-  add([cx + topHalf, top], [cx, peak], "peak");
-  add([cx, top], [cx, peak], "peak", null, { centre: true });
+  // the head: the earth peak, sometimes with a little crossbar
+  add([cx - S.topHalf, S.top], [cx, S.peak], "peak");
+  add([cx + S.topHalf, S.top], [cx, S.peak], "peak");
+  add([cx, S.top], [cx, S.peak], "peak", null, { centre: true });
+  if (S.crossbar) {
+    var yb = S.top - (S.top - S.peak) * 0.4, wb = S.topHalf * 0.6 + 6;
+    add([cx - wb, yb], [cx + wb, yb], "strut");
+  }
 
   // the long paths the strays follow
   var chains = {
     outer: function (side) {
-      var pts = levels.map(function (y) { return [cx + side * halfAt(y), y]; });
-      upper.slice(1).forEach(function (y) { pts.push([cx + side * upperHalf(y), y]); });
+      var pts = levels.map(function (y) { return [cx + side * half(y), y]; });
+      var marks = [0, levels.length - 1];       // the foot, the hip (the tower's waist), the shoulder, the top
+      upper.slice(1).forEach(function (y) { pts.push([cx + side * half(y), y]); if (y === S.shoulder) marks.push(pts.length - 1); });
+      marks.push(pts.length - 1);
+      pts.marks = marks;
       return pts;   // ends at the top of the body; the head has its own strays
     },
-    inner: function (side) { return levels.map(function (y) { return [cx + side * halfAt(y), y]; }); },
-    arm: function (side) {      // up the body to the underside of the top arm, out to its tip
-      return [[cx + side * upperHalf(195), 195], [cx + side * upperHalf(164), 164], [cx + side * 74, 150]];
+    inner: function (side) { return levels.map(function (y) { return [cx + side * half(y), y]; }); },
+    arm: function (side, grip) {   // from the shoulder to whatever the hand holds, or down the body if it holds nothing
+      if (grip && grip.level != null) {
+        var tip = tips.filter(function (q) { return q.side === side && q.level === grip.level; })[0];
+        if (tip) {
+          var y0 = grip.level === 2 ? S.shoulder : tip.y;      // the beam is reached up the body; the others straight out
+          var under = S.beam + (S.shoulder - S.beam) * 0.3;
+          if (grip.level === 2) return [[cx + side * half(S.shoulder), S.shoulder], [cx + side * half(under), under], [tip.x, tip.y]];
+          return [[cx + side * half(y0), y0], [cx + side * (half(y0) + (Math.abs(tip.x - cx) - half(y0)) * 0.5), tip.y], [tip.x, tip.y]];
+        }
+      }
+      var low = S.shoulder + (S.waist - S.shoulder) * 0.55;       // a free arm hangs from the shoulder, down the body
+      return [[cx + side * half(S.shoulder), S.shoulder], [cx + side * half(low), low], [cx + side * half(S.waist), S.waist]];
     },
-    armDropped: function (side) { // straight out along the middle arm
-      return [[cx + side * upperHalf(195), 195], [cx + side * 92, 195]];
+    armDropped: function (side) { // straight out along the shoulder arm
+      return [[cx + side * half(S.shoulder), S.shoulder], [cx + side * S.shoulderReach, S.shoulder]];
     },
     head: function () {         // up the body, over the peak, and down again
-      return [[cx - upperHalf(195), 195], [cx - upperHalf(150), 150], [cx - topHalf, top], [cx, peak],
-              [cx + topHalf, top], [cx + upperHalf(150), 150], [cx + upperHalf(195), 195]];
+      return [[cx - half(S.shoulder), S.shoulder], [cx - half(S.beam), S.beam], [cx - S.topHalf, S.top], [cx, S.peak],
+              [cx + S.topHalf, S.top], [cx + half(S.beam), S.beam], [cx + half(S.shoulder), S.shoulder]];
     }
   };
 
-  return { cx: cx, members: members, tips: tips, chains: chains, peak: [cx, peak], ground: ground };
+  return { cx: cx, members: members, tips: tips, chains: chains, peak: [cx, S.peak], ground: S.ground, baseHalf: S.baseHalf };
 }
