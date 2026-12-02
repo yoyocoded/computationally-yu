@@ -64,3 +64,10 @@ One entry a day: Did, Decided, Image, Stuck.
 **Decided:** The view from below, and the same camera for every ward: only the tower changes. Not to reuse the old build's figure. The ward chooses the figure's body and pose; the time of day decides how far it slumps, and the slump moves every part of the body at once. The busiest hour is a big, clearly low figure; about a third of the wards go down on one knee.
 **Image:** outputs/step4-figures-through-day.svg, five wards from 4 a.m. to 10 p.m.
 **Stuck:** Making the low pose read as low. Bending forward, towards the camera, hid the drop, so the figure crouches more and bends less. Kneeling figures sprawled off the page until their front knee pointed up over the foot.
+
+## Day 08 · Wed 2 Dec (afternoon)
+
+**Did:** Fleshed out the skeleton into a body of rounded pieces, shaded so near parts are lighter, and stood it inside the tower between the back and front steel. Blended it into the tower: first by thickening whole members over the body (blocky), then by letting the steel swell only where it crosses the body. Added stray strands growing from the steel inside the body, more and closer the more people are connected. Added the outages, breaking away from the strays. Added the wires, one through every cross-arm tip.
+**Decided:** Flesh first, then blend, as the way least prone to errors. Measure the blend on the page, but count steel that truly passes through the body for more. A new rule in place of the joint rule: every stray starts from steel that passes through the hidden body, and no stray is drawn within the tower's outline. Ten strays per edge. Outages orange within TRAI's 2% limit, shading gradually into red past it. Wires come from behind the tower out towards us, at 80°, a single strand so they are finer than the steel. Whether the dials change the slump is left for later.
+**Image:** outputs/step8-wires-80.svg, the wires running towards us at 80°
+**Stuck:** I can't see the figure yet. From this viewpoint most of the body sits inside the tower's outline, where no strays are allowed, the strays that are drawn are faint, and the swelling reads as more steel rather than a person.

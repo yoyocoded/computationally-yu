@@ -165,7 +165,43 @@ function pose3D(H, P, K, underside, S) {
     ["shoulderL", "elbowL"], ["elbowL", "wristL"], ["wristL", "handL"],
     ["shoulderR", "elbowR"], ["elbowR", "wristR"], ["wristR", "handR"]
   ];
-  return { joints: J, bones: bones, head: { at: head, r: B.headRadius * H * K.head }, height: H, stretch: stretch, overhead: overhead };
+  return { joints: J, bones: bones, head: { at: head, r: B.headRadius * H * K.head }, height: H, shape: K, stretch: stretch, overhead: overhead };
+}
+
+// ---------- the flesh ----------
+// The body around the skeleton, as rounded pieces: each one is a tube from
+// one joint to another, round at both ends, thicker at one end than the
+// other (a thigh is thick at the hip and narrow at the knee). Where pieces
+// overlap they merge into one body. It is never drawn in the work itself:
+// later, the steel inside it gets heavier and the stray strands bend towards it.
+//
+// Each line: from joint, to joint, thickness at each end (as shares of the
+// figure's height, like BODY), and which body-shape multiplier widens it.
+var FLESH = [
+  ["hipL", "kneeL", 0.060, 0.038, "hips"], ["hipR", "kneeR", 0.060, 0.038, "hips"],   // thighs
+  ["kneeL", "ankleL", 0.036, 0.022], ["kneeR", "ankleR", 0.036, 0.022],             // shins
+  ["ankleL", "toeL", 0.022, 0.016], ["ankleR", "toeR", 0.022, 0.016],               // feet
+  ["hipL", "hipR", 0.055, 0.055, "hips"],                                            // pelvis
+  ["pelvis", "chest", 0.075, 0.085],                                                 // belly
+  ["chest", "neck", 0.085, 0.050],                                                   // ribs
+  ["chest", "shoulderL", 0.075, 0.040, "shoulders"], ["chest", "shoulderR", 0.075, 0.040, "shoulders"],  // the width of the chest
+  ["shoulderL", "shoulderR", 0.040, 0.040, "shoulders"],                             // across the shoulders
+  ["neck", "head", 0.035, 0.035],                                                    // neck
+  ["shoulderL", "elbowL", 0.040, 0.030], ["shoulderR", "elbowR", 0.040, 0.030],     // upper arms
+  ["elbowL", "wristL", 0.030, 0.020], ["elbowR", "wristR", 0.030, 0.020],           // forearms
+  ["wristL", "handL", 0.022, 0.018], ["wristR", "handR", 0.022, 0.018]              // hands
+];
+
+// the body for a skeleton: a list of pieces { a, b, ra, rb } in the tower's
+// 3D space, plus the head as a ball { at, r }
+export function buildBody(sk) {
+  var H = sk.height, K = sk.shape, build = K.build || 1;
+  var J = Object.assign({ head: sk.head.at }, sk.joints);
+  var pieces = FLESH.map(function (f) {
+    var widen = (f[4] ? K[f[4]] : 1) * build;
+    return { a: J[f[0]], b: J[f[1]], ra: f[2] * H * widen, rb: f[3] * H * widen };
+  });
+  return { pieces: pieces, head: sk.head };
 }
 
 // A two-bone limb (thigh and shin, or upper arm and forearm): the middle
@@ -258,6 +294,9 @@ export function figureFor(chance, load) {
   };
   // down on one knee, the body sits upright over it: most of the sideways lean goes
   if (pose.kneel) pose.lean *= 0.3;
+  // how heavily built the body is, from slight to heavy (drawn last, so that
+  // adding it changed nothing about how any ward already stands)
+  shape.build = R(0.85, 1.2);
   return { pose: pose, shape: shape, give: give };
 }
 

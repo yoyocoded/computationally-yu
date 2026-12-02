@@ -41,6 +41,8 @@ export function makeCamera(page, view) {
     },
     // how much bigger or smaller something at this point is drawn (1 at the
     // middle of the tower's foot; less the further away it is)
-    scale: function (q) { return depth([0, 0, 0]) / depth(q); }
+    scale: function (q) { return depth([0, 0, 0]) / depth(q); },
+    // how far in front of the camera a point is (below 0: behind it)
+    depth: depth
   };
 }
