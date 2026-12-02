@@ -57,3 +57,10 @@ One entry a day: Did, Decided, Image, Stuck.
 **Decided:** The seed is the place, one ward of Bengaluru; time is a dial. The figure is made of stray strands bending towards a hidden person holding up the top cross-arm, never drawn itself. Dials in real units. White on black, 0.25 mm pen, amber outages, the ward's people as yellow and muted dots.
 **Image:** none
 **Stuck:** Making it look like a person without looking forced: the shrugging shoulders, the dancing pose, the torso, the head. It looked best small, where the strands merge.
+
+## Day 08 · Wed 2 Dec
+
+**Did:** Agreed a ten-step rebuild and started it. Kept the old build unchanged in `old-build/`. Split the new system into parts in `src/`, each with its own random stream, so changing one part never reshuffles another. Rebuilt the tower in true 3D, seen from below through one fixed camera, turned slightly to the side like the reference picture. Let the hour's load set how many 0.25 mm strands each member gets, with the legs tapering as they go away from the camera. Started the figure again as a plain skeleton, then gave it variations.
+**Decided:** The view from below, and the same camera for every ward: only the tower changes. Not to reuse the old build's figure. The ward chooses the figure's body and pose; the time of day decides how far it slumps, and the slump moves every part of the body at once. The busiest hour is a big, clearly low figure; about a third of the wards go down on one knee.
+**Image:** outputs/step4-figures-through-day.svg, five wards from 4 a.m. to 10 p.m.
+**Stuck:** Making the low pose read as low. Bending forward, towards the camera, hid the drop, so the figure crouches more and bends less. Kneeling figures sprawled off the page until their front knee pointed up over the foot.
