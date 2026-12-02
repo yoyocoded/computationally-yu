@@ -15,7 +15,9 @@
 //   page   { width, height, margin } in millimetres
 
 var INK = "#f2efe6";   // white ink on black paper
-var FAIL = "#d9863a";  // amber, used for nothing but the outages
+var WARN = "#d9863a";  // amber: outages while dropped calls stay within the regulator's 2%
+var FAIL = "#d23c32";  // red: outages past the 2% limit, when Atlas is failing
+var LIMIT = 2;         // TRAI's benchmark for dropped calls, %
 var LIVE = "#f2c230";  // yellow: a person in the ward using data right now
 var IDLE = "#6d6858";  // muted: a person in the ward who isn't
 var PER_DOT = 25;      // people for each dot
@@ -196,7 +198,6 @@ export function draw(pen, p, chance, page) {
   });
 
   drawStrays(pen, tower, wires, load, p, chance);
-  pen.stroke(FAIL);
   drawOutages(pen, tower, load, p, chance);
   pen.stroke(INK);
 }
@@ -593,6 +594,9 @@ var OUTAGES = 18;   // breakaway strokes per 1% of calls dropped, at the busiest
 function drawOutages(pen, tower, load, p, chance) {
   var cx = tower.cx;
   var count = Math.round(OUTAGES * p.dropped * load * load);
+  // within the limit every outage is amber; past it, the strokes for the
+  // calls beyond 2% turn red, so a failing ward visibly burns
+  var redShare = p.dropped > LIMIT ? (p.dropped - LIMIT) / p.dropped : 0;
   var parts = [];
   [-1, 1].forEach(function (side) {
     ["outer", "inner", "arm"].forEach(function (kind) {
@@ -618,6 +622,7 @@ function drawOutages(pen, tower, load, p, chance) {
     var ux = (dx * Math.cos(turn) - dy * Math.sin(turn)) / dl, uy = (dx * Math.sin(turn) + dy * Math.cos(turn)) / dl;
     var tip = [p1[0] + ux * len, p1[1] + uy * len];
     if (end) pts.push(tip); else pts.unshift(tip);
+    pen.stroke(chance.random() < redShare ? FAIL : WARN);
     taper(pen, pts);
   }
 }
@@ -689,15 +694,16 @@ var UPRIGHT = {
     "-1": [[-82, 549], [-58, 418], [6, 302], [-22, 285]],
     "1":  [[80, 549], [40, 425], [6, 300], [22, 285]]
   },
-  arm: {     // from the body, shoulder, upper arm, elbow, hand on the tip of the top cross-arm
-    "-1": [[-20, 195], [-48, 212], [-68, 200], [-84, 180], [-74, 154]],
-    "1":  [[20, 195], [48, 214], [68, 203], [83, 182], [74, 155]]
+  arm: {     // outside edge, like Atlas carrying the globe: neck, top of the shoulder,
+             // the elbow pushed out wide and low, up the outside of the forearm, hand on the beam
+    "-1": [[-20, 195], [-48, 204], [-104, 216], [-96, 184], [-76, 154]],
+    "1":  [[20, 195], [48, 206], [102, 218], [95, 186], [75, 155]]
   },
-  armIn: {   // the inside edge of each raised arm: neck, inner upper arm, inside the elbow, wrist
-    "-1": [[-20, 195], [-30, 198], [-50, 192], [-68, 174], [-70, 156]],
-    "1":  [[20, 195], [30, 200], [50, 194], [67, 176], [70, 157]]
+  armIn: {   // inside edge: neck, top of the upper arm, the crook of the elbow, inside the forearm, wrist
+    "-1": [[-20, 195], [-40, 202], [-84, 200], [-80, 176], [-70, 156]],
+    "1":  [[20, 195], [40, 204], [83, 202], [79, 178], [70, 157]]
   },
-  head: { x: 2, y: 174, tilt: 0.08 }   // under the beam, between the raised arms
+  head: { x: 4, y: 182, tilt: 0.18 }   // bowed a little under the beam, between the raised arms
 };
 
 var SLUMPED = {
@@ -712,13 +718,14 @@ var SLUMPED = {
     "-1": [[-84, 549], [-80, 440], [10, 352], [-22, 285]],
     "1":  [[80, 549], [58, 446], [10, 350], [22, 285]]
   },
-  arm: {     // the hands can't let go, so the arms stretch long and straight to reach the beam
-    "-1": [[-20, 195], [-50, 246], [-64, 226], [-78, 190], [-74, 156]],
-    "1":  [[20, 195], [54, 250], [66, 230], [79, 192], [74, 157]]
+  arm: {     // the body sinks but the hands can't let go: the elbows drop, still out wide,
+             // and the forearms stretch up to keep hold of the beam
+    "-1": [[-20, 195], [-50, 240], [-106, 252], [-98, 202], [-76, 156]],
+    "1":  [[20, 195], [54, 244], [104, 254], [97, 204], [75, 157]]
   },
   armIn: {
-    "-1": [[-20, 195], [-34, 232], [-50, 222], [-64, 188], [-70, 158]],
-    "1":  [[20, 195], [36, 236], [52, 226], [65, 190], [70, 159]]
+    "-1": [[-20, 195], [-40, 236], [-86, 236], [-82, 194], [-70, 158]],
+    "1":  [[20, 195], [42, 240], [85, 238], [81, 196], [70, 159]]
   },
   head: { x: 6, y: 214, tilt: 0.25 }  // bowed down between the shoulders
 };
