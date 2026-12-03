@@ -29,6 +29,9 @@ import { loadAt } from "./load.js";
 import { buildSkeleton, buildBody, figureFor } from "./figure.js";
 import { measure, swell } from "./blend.js";
 import { buildStrays } from "./strays.js";
+import { buildHead, buildHeadStrokes, buildHumanHead } from "./head.js";
+import { buildLimbs } from "./limbs.js";
+import { rough, sweep, drawTapered, BODY_PEN } from "./rough.js";
 import { buildOutages } from "./outages.js";
 import { buildWires } from "./wires.js";
 
@@ -49,7 +52,19 @@ var SHARE = { leg: 1.0, spine: 0.7, shoulder: 0.55, arm: 0.4, brace: 0.18, strut
 //   over     lying over the body, as seen from the camera
 //   through  passing right through it in 3D, which counts for more
 // The bundle swells only where the body touches it (see the blend, below).
-var BLEND = { over: 1.5, through: 3.0 };
+var BLEND = { over: 0.5, through: 1.0 };   // turned down to a third (was 1.5 and 3.0)
+var BLEND_WAS = { over: 1.5, through: 3.0 };
+// How much of the line taken off the steel reaches the body (1 = all of it).
+// The body's pen is finer than the steel's, so the same ink means more lines.
+// Kept in TUNE so a test sheet can try other values; the press uses these.
+export var TUNE = { transfer: 0.25, head: "human" };   // head: "human", or the earlier "rings" or "strokes", to compare
+
+// The transfer (Ayush): the strength taken off the steel goes into the body.
+// Every strand the turn-down removed is measured (its length on the page),
+// and that same length of line is given to the head and the strays instead,
+// so the drawing keeps about as much ink: it only moves from the steel into
+// the figure. The head's 12 rings and the strays' 25 per edge set the balance
+// between them; the transfer scales both together.
 
 export function draw(pen, p, chance, page) {
   var place = placeFor(chance.seed);                            // the seed chooses the ward
@@ -70,6 +85,7 @@ export function draw(pen, p, chance, page) {
   // back half of the tower (everything further from us than the centre line),
   // then the body over it, then the front half over the body. A member that
   // runs from back to front is cut where it crosses the centre line.
+  var removed = 0;     // mm of line taken off the steel by the turn-down (the transfer)
   pen.layer("tower").fill(null).stroke(scene.ink).weight(PEN);
   tower.members.forEach(function (m) { drawMember(m, "back"); });
   if (SHOW_BODY) {
@@ -126,6 +142,9 @@ export function draw(pen, p, chance, page) {
     var profile = swell(measure(m, body, camera), BLEND.over, BLEND.through);
     var most = Math.max.apply(null, profile.map(function (q) { return q.s; }));
     var more = Math.round(p.steel * load * most * near / scene.gap);
+    // the transfer: how many strands the turn-down took off this member, and their length
+    var was = Math.round(p.steel * load * most * (BLEND_WAS.through / BLEND.through) * near / scene.gap);
+    removed += (was - more) * Math.hypot(at(t1)[0] - at(t0)[0], at(t1)[1] - at(t0)[1]);
     for (var j = 1; j <= more; j++) {
       var side = j % 2 ? 1 : -1, slot = Math.ceil(j / 2);
       var line = [];
@@ -157,9 +176,37 @@ export function draw(pen, p, chance, page) {
 
   // the strays: the body's outline outside the tower, growing from the steel
   // inside the body, more and further the busier the hour (its own deck of cards)
-  pen.layer("strays").fill(null).stroke(scene.ink).weight(PEN);
+  pen.layer("strays").fill(null).stroke(scene.ink).weight(BODY_PEN);
+  // the transfer: first measure the head and limbs at their usual strength,
+  // then scale both so that together they use the line taken off the steel
+  var strength = 1;
+  if (removed > 0) {
+    var usual = length(headLines(1)) +
+                length(buildLimbs(tower, body, skeleton, camera, streamFor(place.ward, "limbs"), load, 1));
+    if (usual > 0) strength = TUNE.transfer * (removed / usual) * (PEN / BODY_PEN);
+  }
+  // (since step 3 the strays are a few searching passes per edge, and take
+  // none of the transfer: it goes to the head and the limbs)
   var strays = buildStrays(tower, body, camera, streamFor(place.ward, "strays"), load, place.people);
-  strays.forEach(function (s) { pen.polyline(s, false); });
+  // drawn by the rough hand: wandering, finer, thinning at the ends (rough.js)
+  var hand = streamFor(place.ward, "rough");
+  strays = strays.map(function (s) { return rough(sweep(s, hand), hand); });
+  strays.forEach(function (s) { drawTapered(pen, s); });
+
+  // the head: drawn even within the tower, as rings round a ball, stacked
+  // along the neck, broken into short strokes (its own deck of cards)
+  pen.layer("head").fill(null).stroke(scene.ink).weight(BODY_PEN);
+  headLines(strength).forEach(function (s) { drawTapered(pen, rough(sweep(s, hand), hand)); });
+  function headLines(k) {
+    if (TUNE.head === "human") return buildHumanHead(skeleton, camera, streamFor(place.ward, "head"), load, k);
+    return TUNE.head === "strokes" ? buildHeadStrokes(skeleton, camera, streamFor(place.ward, "head"), load, k)
+                                   : buildHead(tower, body, skeleton, camera, streamFor(place.ward, "head"), load, k);
+  }
+
+  // the limbs: arms and legs where they lie outside the tower, in long loose
+  // strokes along them, the sketchy way of the first build (limbs.js)
+  pen.layer("limbs").fill(null).stroke(scene.ink).weight(BODY_PEN);
+  buildLimbs(tower, body, skeleton, camera, streamFor(place.ward, "limbs"), load, strength).forEach(function (s) { drawTapered(pen, rough(sweep(s, hand), hand)); });
 
   // the outages: strokes breaking away from the strays as calls drop,
   // orange within the 2% limit, shading into red past it (its own deck of cards)
@@ -169,6 +216,13 @@ export function draw(pen, p, chance, page) {
   });
 
   if (SHOW_SKELETON) drawSkeleton(pen, skeleton, camera);
+}
+
+// the total length on the page of a set of lines, in mm
+function length(lines) {
+  var total = 0;
+  lines.forEach(function (l) { for (var i = 1; i < l.length; i++) total += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); });
+  return total;
 }
 
 // the body, as a guide, shaded by distance so overlapping parts can be told

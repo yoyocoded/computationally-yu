@@ -3,7 +3,7 @@
 // tower, where there is no steel to show them: the arms, the shoulders, the
 // knees, the head. Ayush's rules for them:
 //   - they start from where the steel passes through the body
-//   - none are drawn within the tower
+//   - none are drawn within the tower (the head is drawn on its own: head.js)
 // The randomness (how far each stray goes, how far to the side) comes from
 // the ward's own "strays" stream.
 //
@@ -18,23 +18,23 @@ import { measure, flatBody, inside } from "./blend.js";
 var ANCHOR = 12;   // mm: how close a stretch must come to steel inside the body to grow from it
 var STEP = 1;      // mm between the points of a stray
 
-// ---------- 3b: many strays, leaning out by different amounts ----------
-// Each edge (see edges(), below) is followed by a handful of strays. Every
-// stray starts from the same point on the steel and runs out along the edge,
-// but only part of the way: most only lean out a little, and a few go the
-// whole way. The busier the hour, the more strays there are and the further
-// they go, so the outline gathers gradually. At 4 a.m. there are none.
-// Each stray also sits a little to one side of the edge, more the further it
-// gets from the steel, so they don't all fall on one line.
+// ---------- step 3: searching contours (Ayush's reference sketches) ----------
+// Each edge (see edges(), below) is no longer covered by dozens of strays
+// piling on top of each other. Instead it is gone over a few times, the way
+// a hand searches for an edge: every pass starts from the steel and runs
+// along the edge, each one slightly off, drifting from one side of the edge
+// to the other so the passes cross. The busier the hour, the more passes and
+// the further they go; at 4 a.m. there are none. (Before step 3: 25 strays
+// per edge, most stopping short.)
 
-var PER_EDGE = 10;   // strays along each edge at the busiest hour
-var SPREAD = 1.2;    // mm: how far to the side of the edge a stray may sit (typically)
+var PASSES = 4;      // passes along each edge at the busiest hour
+var SPREAD = 1.2;    // mm: how far to the side of the edge a pass may sit (typically)
 
 // 3c, people connected (set by the ward): the more people lean on Atlas, the
-// more strays there are and the closer they hold to the body. "lean" runs
+// more passes there are and the closer they hold to the body. "lean" runs
 // from 0 (100 people) to 1 (3,000 people); the outskirts have about 370
-// connected, the densest ward about 3,100. At 0 there are half of PER_EDGE
-// strays, spreading twice as wide; at 1, twice PER_EDGE, spreading half as wide.
+// connected, the densest ward about 3,100. At 0 there are half of PASSES,
+// spreading twice as wide; at 1, twice PASSES, spreading half as wide.
 function leaning(people) { return Math.max(0, Math.min(1, (people - 100) / 2900)); }
 
 export function buildStrays(tower, body, camera, chance, load, people) {
@@ -42,18 +42,19 @@ export function buildStrays(tower, body, camera, chance, load, people) {
   if (load <= 0) return strays;
   var lean = leaning(people);
   var more = 0.5 + 1.5 * lean, close = 2 - 1.5 * lean;
-  // a lower number lets more of them go further: at 10 p.m. about a third go
-  // more than half way; in a quiet hour almost all stop short
-  var hold = 1.5 + 2.5 * (1 - load);
+  // at the busiest hour most passes run nearly the whole edge; in a quiet
+  // hour they stop short
+  var hold = 0.3 + 2.5 * (1 - load);
   edges(tower, body, camera).forEach(function (edge) {
     var along = lengths(edge), total = along[along.length - 1];
-    var count = Math.round(PER_EDGE * load * more);
+    var count = edge.lit ? 0 : Math.max(1, Math.round(PASSES * load * more));   // none on the lit side
     for (var k = 0; k < count; k++) {
-      var reach = total * Math.pow(chance.random(), hold);   // how far along the edge this one gets
-      var side = chance.gauss(0, SPREAD * close);             // and how far to one side
+      var reach = total * Math.pow(chance.random(), hold);    // how far along the edge this pass gets
+      var from = chance.gauss(0, SPREAD * close), to = chance.gauss(0, SPREAD * close);   // drifting across the edge
       var line = [];
       for (var i = 0; i < edge.length && along[i] <= reach; i++) {
         var grow = Math.min(1, along[i] / 10);               // no sideways shift at the steel, full after 10 mm
+        var f = along[i] / (reach || 1), side = from + (to - from) * f;
         var n = normal(edge, i);
         line.push([edge[i][0] + n[0] * side * grow, edge[i][1] + n[1] * side * grow]);
       }
@@ -87,10 +88,7 @@ function edges(tower, body, camera) {
   });
   if (!roots.length) return [];
 
-  // the tower's own outline on the page: drawn round its legs and its peak
-  var hull = convexHull([].concat.apply([], tower.members
-    .filter(function (m) { return m.role === "leg" || m.role === "peak"; })
-    .map(function (m) { return [camera.project(m.a), camera.project(m.b)]; })));
+  var hull = towerOutline(tower, camera);
 
   // the body's outer edge, one piece at a time (the head is a piece too)
   var shapes = flat.pieces.map(function (p, i) { return { ring: tube(p), i: i }; });
@@ -107,10 +105,24 @@ function edges(tower, body, camera) {
       var s = nearest(roots, run[0]), e = nearest(roots, run[run.length - 1]);
       if (Math.min(s.d, e.d) > ANCHOR) return;            // not near any steel inside the body
       if (e.d < s.d) { run.reverse(); s = e; }            // start at the end that touches the steel
-      strays.push([s.q].concat(run));
+      // step 4: is this edge on the lit (right) side of its piece? Then the
+      // paper finishes it, and it gets no passes (Ayush: light from the right)
+      var centre = sh.i < 0 ? flat.head.at : [(flat.pieces[sh.i].a[0] + flat.pieces[sh.i].b[0]) / 2, (flat.pieces[sh.i].a[1] + flat.pieces[sh.i].b[1]) / 2];
+      var out = 0;
+      run.forEach(function (q) { out += q[0] - centre[0]; });
+      var edge = [s.q].concat(run);
+      edge.lit = out / run.length > 0;
+      strays.push(edge);
     });
   });
   return strays;
+}
+
+// the tower's own outline on the page: drawn round its legs and its peak
+export function towerOutline(tower, camera) {
+  return convexHull([].concat.apply([], tower.members
+    .filter(function (m) { return m.role === "leg" || m.role === "peak"; })
+    .map(function (m) { return [camera.project(m.a), camera.project(m.b)]; })));
 }
 
 // the outline of one piece on the page (round at both ends), a point every STEP mm
@@ -164,7 +176,7 @@ function nearest(points, q) {
 }
 
 // the smallest outline with no dents that goes round all the points
-function convexHull(pts) {
+export function convexHull(pts) {
   pts = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
   function cross(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
   var lower = [], upper = [];
@@ -173,7 +185,7 @@ function convexHull(pts) {
   return lower.slice(0, -1).concat(upper.slice(0, -1));
 }
 
-function inPolygon(q, poly) {
+export function inPolygon(q, poly) {
   var inside = false;
   for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     var a = poly[i], b = poly[j];
