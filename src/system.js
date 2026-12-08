@@ -132,6 +132,9 @@ export function draw(pen, p, chance, page) {
   Object.keys(lines).forEach(function (k) {
     centres[k] = lines[k].map(function (q) { return camera.project(tower.move(q)); });
   });
+  // the body's joints, as heights above the ground on the straight tower
+  var S = tower.shape, H = function (y) { return S.ground - y; };
+  var joints = { legL: [H(S.knee)], legR: [H(S.knee)], spine: [H(S.waist)], head: [H(S.beam)] };
   var chains = {};
   tower.members.forEach(function (m, mi) {
     if (!parts[mi] || !m.line) return;
@@ -142,15 +145,19 @@ export function draw(pen, p, chance, page) {
     var c = chains[key];
     // the pieces in order up the line, each from its lower end to its upper
     c.pieces.sort(function (i, j) { return (straight[i].a[1] + straight[i].b[1]) - (straight[j].a[1] + straight[j].b[1]); });
-    var pts = [], far = 0;
+    var pts = [], hs = [], far = 0;
     c.pieces.forEach(function (i, n) {
       var up = c.pieces.length === 1 || straight[i].a[1] <= straight[i].b[1];
       var m = tower.members[i], ends = up ? [m.a, m.b] : [m.b, m.a];
-      if (n === 0) pts.push(camera.project(ends[0]));
-      pts.push(camera.project(ends[1]));
+      var was = up ? [straight[i].a[1], straight[i].b[1]] : [straight[i].b[1], straight[i].a[1]];
+      if (n === 0) { pts.push(camera.project(ends[0])); hs.push(was[0]); }
+      pts.push(camera.project(ends[1])); hs.push(was[1]);
       far += farOf[i] / c.pieces.length;
     });
-    return { pts: pts, centre: centres[c.part], far: far };
+    // where the joints are on this line (each bone runs from one to the next)
+    var at = joints[c.part] || [];
+    var joint = hs.map(function (h) { return at.some(function (j) { return Math.abs(h - j) < 0.01; }); });
+    return { pts: pts, joint: joint, centre: centres[c.part], far: far };
   });
   pen.layer("swell").fill(null).stroke(scene.ink);
   buildSwells(lineList, streamFor(place.ward, "swell"), load).forEach(function (s) {

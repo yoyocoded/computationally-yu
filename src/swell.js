@@ -2,64 +2,96 @@
 // The rebuild, step 5 (8 Dec). Along each long line of the body's steel (a
 // leg's edges, the body's corners, the head, the arms' chords) extra strands
 // split off the line, swell outwards, away from the middle of that body
-// part, and rejoin the same line further along, like muscle over bone. The
-// busier the hour, the more of them and the further they swell. Every one
-// starts and ends on its own steel, so none floats or ends in mid-air.
+// part, and rejoin the same line, like muscle over bone. Each strand keeps
+// to one "bone", from one joint to the next (foot to knee, knee to hip, hip
+// to waist, waist to shoulders, shoulders to beam, beam to top, along an
+// arm), so the flesh pinches back to the steel at every joint and the limbs
+// stay pointed (Ayush, 8 Dec: "tapering at the joints and then fanning out
+// again, instead of one big cloak"). The busier the hour, the more of them
+// and the further they swell.
 //
 // chains: the lines of steel as they land on the page, each
-//   { pts: [[x, y], ...] in order along the line, centre: [[x, y], ...] the
-//   centre line of its body part, far: 0 (nearest the camera) to 1 }
+//   { pts: [[x, y], ...] in order along the line, joint: [true/false, ...]
+//   for each point, whether a joint is there (the two ends always are),
+//   centre: [[x, y], ...] the centre line of its body part,
+//   far: 0 (nearest the camera) to 1 }
 // chance: this part's own random stream; load: 0 (4 a.m.) to 1 (10 p.m.)
 // Returns the strands, each { pts, far }.
 
 export var SWELL = {
-  count: 5,        // strands that swell off each line at the busiest hour
-  depth: 0.1,      // how far the furthest swells out, as a share of the line's length
-  shortest: 0.3,   // the shortest stretch a strand swells along, as a share of the line
+  style: "belly",  // spindle: nested lenses; belly: fullest near the upper joint; fibre: fanning and crossing
+  count: 4,        // strands on each bone at the busiest hour
+  depth: 0.1,      // how far the furthest swells out, as a share of the whole line's length (Ayush: 0.1)
+  belly: 0.35,     // belly: where the fullest part sits, as a share of the way down from the upper joint
   curve: 2         // how late in the day they come (1: as the load; higher: later)
 };
 
 export function buildSwells(chains, chance, load) {
   var out = [], amount = Math.pow(load, SWELL.curve);
+  var n = Math.round(SWELL.count * amount);
+  if (!n) return out;
   chains.forEach(function (chain) {
-    var line = resample(chain.pts, 0.5);
+    var line = resample(chain.pts, chain.joint, 0.5);
     if (line.length < 4) return;
-    var length = line[line.length - 1].d;
-    var n = Math.round(SWELL.count * amount);
-    for (var k = 0; k < n; k++) {
-      var span = chance.range(SWELL.shortest, 0.9) * length;
-      var start = chance.range(0, length - span), end = start + span;
-      var reach = SWELL.depth * length * amount * chance.range(0.3, 1);
-      // which side is outwards: away from the part's centre line, where the strand is widest
-      var mid = line[Math.min(line.length - 1, Math.round((start + end) / 2 / length * (line.length - 1)))];
-      var c = nearest(chain.centre, [mid.x, mid.y]);
-      if ((mid.x - c[0]) * mid.nx + (mid.y - c[1]) * mid.ny < 0) reach = -reach;
-      var pts = [];
-      line.forEach(function (p) {
-        if (p.d < start || p.d > end) return;
-        var t = (p.d - start) / span, b = reach * Math.pow(Math.sin(Math.PI * t), 1.5);
-        pts.push([p.x + p.nx * b, p.y + p.ny * b]);
-      });
-      if (pts.length > 2) out.push({ pts: pts, far: chain.far });
+    var reach = SWELL.depth * line[line.length - 1].d * amount;
+    // cut the line into bones at its joints
+    var cuts = line.filter(function (p) { return p.joint; }).map(function (p) { return p.d; });
+    for (var j = 0; j < cuts.length - 1; j++) {
+      var from = cuts[j], to = cuts[j + 1], span = to - from;
+      var bone = line.filter(function (p) { return p.d >= from && p.d <= to; });
+      if (bone.length < 4) continue;
+      // which side is outwards: away from the part's centre line, at the bone's middle
+      var mid = bone[Math.floor(bone.length / 2)], c = nearest(chain.centre, [mid.x, mid.y]);
+      var side = (mid.x - c[0]) * mid.nx + (mid.y - c[1]) * mid.ny < 0 ? -1 : 1;
+      for (var k = 0; k < n; k++) {
+        var shape = strand(k, n, chance);
+        var pts = bone.map(function (p) {
+          var b = side * reach * shape((p.d - from) / span);
+          return [p.x + p.nx * b, p.y + p.ny * b];
+        });
+        out.push({ pts: pts, far: chain.far });
+      }
     }
   });
   return out;
 }
 
+// One strand's swell along its bone: t runs from 0 (the lower joint) to 1
+// (the upper one), and the answer is how far out it sits there (0 on the
+// steel, 1 the full reach). Every style is 0 at both joints.
+function strand(k, n, chance) {
+  var share = (k + 1) / n;                          // nested: the first close in, the last furthest out
+  if (SWELL.style === "spindle") {
+    return function (t) { return share * Math.pow(Math.sin(Math.PI * t), 1.3); };
+  }
+  if (SWELL.style === "belly") {
+    // the fullest part sits near the upper joint, a little different on each strand
+    var at = 1 - SWELL.belly * chance.range(0.8, 1.2), bend = Math.log(0.5) / Math.log(at);
+    var size = share * chance.range(0.75, 1);
+    return function (t) { return size * Math.pow(Math.sin(Math.PI * Math.pow(t, bend)), 1.4); };
+  }
+  // fibre: leaves one joint on one side, crosses over and arrives on the other
+  var a = chance.range(-0.4, 1), b = chance.range(-0.4, 1);
+  if (k % 2) { var s = a; a = b; b = s; }
+  return function (t) { return Math.sin(Math.PI * t) * (a * (1 - t) + b * t) * 1.3; };
+}
+
 // the path split into even steps, each point knowing how far along it is
-// (d) and which way is square to the path, smoothed over the joints (nx, ny)
-function resample(pts, step) {
+// (d), whether it is a joint, and which way is square to the path (nx, ny),
+// smoothed over the bends in between
+function resample(pts, joint, step) {
   var out = [], d = 0;
   for (var i = 0; i < pts.length - 1; i++) {
     var a = pts[i], b = pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (!len) continue;
     var m = Math.max(1, Math.ceil(len / step));
-    for (var k = 0; k < m; k++) out.push({ x: a[0] + (b[0] - a[0]) * k / m, y: a[1] + (b[1] - a[1]) * k / m, d: d + len * k / m });
+    for (var k = 0; k < m; k++) {
+      out.push({ x: a[0] + (b[0] - a[0]) * k / m, y: a[1] + (b[1] - a[1]) * k / m, d: d + len * k / m,
+                 joint: k === 0 && (i === 0 || joint[i]) });
+    }
     d += len;
   }
   var last = pts[pts.length - 1];
-  out.push({ x: last[0], y: last[1], d: d });
-  // the square direction at each point, from its neighbours a few steps away
+  out.push({ x: last[0], y: last[1], d: d, joint: true });
   out.forEach(function (p, i) {
     var a = out[Math.max(0, i - 6)], b = out[Math.min(out.length - 1, i + 6)];
     var dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
