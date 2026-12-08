@@ -15,8 +15,8 @@
 //   camera.js   the one fixed viewpoint, looking up at the tower from near its feet
 //   load.js     how busy Atlas is at the time on the dial (no randomness)
 //   body.js     which of the tower's lines of steel are the legs, spine, arms and head
-//   figure.js   each ward's way of giving under the weight
-//   bends.js    the tower's lines bend like a body slumping, by the hour and the media dial
+//   figure.js   each ward's skeleton: how it stands, and how the hour slumps it (not drawn)
+//   bends.js    the tower's lines take the skeleton's pose, as deep as the media dial says
 //   wires.js    the wires through the cross-arm tips, towards us
 //   wirestyle.js how a wire is drawn, so it stands apart from the steel
 //
@@ -33,7 +33,7 @@ import { makeCamera } from "./camera.js";
 import { loadAt } from "./load.js";
 import { buildWires } from "./wires.js";
 import { partOf, bodyLines } from "./body.js";
-import { figureFor } from "./figure.js";
+import { figureFor, buildSkeleton } from "./figure.js";
 import { bendTower } from "./bends.js";
 import { drawWire } from "./wirestyle.js";
 
@@ -72,7 +72,12 @@ export function draw(pen, p, chance, page) {
   // tower bends as a body under the hour's weight (bends.js)
   var parts = tower.members.map(function (m) { return partOf(m, tower.shape); });
   var lines = bodyLines(tower);
-  tower = bendTower(tower, figureFor(streamFor(place.ward, "figure")), load, p.media);
+  // the ward's skeleton standing at 4 a.m. and posed at this hour (figure.js);
+  // the steel follows it from the one to the other (bends.js)
+  var fig = figureFor(streamFor(place.ward, "figure"), load);
+  var rest = buildSkeleton(tower, figureFor(streamFor(place.ward, "figure"), 0).pose, fig.shape);
+  var posed = buildSkeleton(tower, fig.pose, fig.shape);
+  tower = bendTower(tower, rest, posed, load, p.media);
 
   pen.layer("paper").stroke(scene.paper).fill(scene.paper).weight(0).rect(0, 0, page.width, page.height);
   pen.layer("tower").fill(null).stroke(scene.ink).weight(PEN);
