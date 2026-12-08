@@ -98,7 +98,7 @@ export var DEPTH = { fewer: 0.5, finer: 0.55, by: "ground" };   // B (Ayush, 8 D
 export var LOOK = { quiet: 0.2, haze: 0.15, sky: 0.12, skyFrom: 0.7, palette: null, frame: { zoom: 1.3 }, strands: "all",
                     signal: false, traffic: false,
                     tint: 0.35, soak: { strength: 0.7, reach: 0.6 }, faces: 0.5,
-                    thick: { near: 1.5, far: 0.3 }, lattice: true, behind: 0.6, headBack: 0, gaps: 0 };   // Ayush, 8 Dec: framed on black, haze 0.15
+                    thick: { near: 1.5, far: 0.3 }, lattice: true, behind: 0, headBack: 0, gaps: 0 };   // Ayush, 8 Dec: framed on black, haze 0.15
 var PALETTES = {
   indigo: { paper: hsl(228, 45, 9), ink: hsl(40, 25, 90) },     // a night sky, warm white steel
   sodium: { paper: hsl(22, 40, 8), ink: hsl(38, 55, 86) }       // a street-lamp brown, amber-white steel
