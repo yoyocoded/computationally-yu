@@ -22,6 +22,8 @@
 //   swell.js    the strands that swell off the body's lines, like muscle
 //   breaks.js   the dropped calls: those strands cut, in orange and red
 //   beads.js    the ward's people, as beads on the wires
+//   signal.js   rings of signal in the empty sky (a look, off on the press)
+//   traffic.js  what the wires carry, as marks in the empty sky (a look, off on the press)
 //
 //   pen    draws in millimetres
 //   p      the dials from config/params.json
@@ -43,6 +45,8 @@ import { drawWire } from "./wirestyle.js";
 import { buildSwells } from "./swell.js";
 import { buildBreaks, BREAKS, mix } from "./breaks.js";
 import { buildBeads } from "./beads.js";
+import { buildSignal } from "./signal.js";
+import { buildTraffic } from "./traffic.js";
 
 // A guide, not part of the work: GUIDE.body colours each body part's steel
 // and draws its centre line on top (its own layer, so it can't be mistaken
@@ -69,10 +73,12 @@ export var DEPTH = { fewer: 0.5, finer: 0.55, by: "ground" };   // B (Ayush, 8 D
 // palette: null keeps the scene's own paper and ink, or a name from PALETTES;
 // frame: null, or { zoom } to stand the tower larger, its feet near the
 // bottom of the page, up to that zoom but only as far as the tower still fits.
-// strands: which swelling strands are drawn: "all", "cut" (only the ones a
+// strands: which swelling strands are drawn: "all", "none", "cut" (only the ones a
 // dropped call cut, the colour bleeding back into ink) or "wound" (only the
 // cut ones, and only their colour, fading into the paper).
-export var LOOK = { quiet: 0.2, haze: 0.15, sky: 0.12, palette: null, frame: { zoom: 1.3 }, strands: "all" };   // Ayush, 8 Dec: framed on black, haze 0.15
+// signal, traffic: what fills the empty sky (signal.js, traffic.js), off or on.
+export var LOOK = { quiet: 0.2, haze: 0.15, sky: 0.12, palette: null, frame: { zoom: 1.3 }, strands: "all",
+                    signal: false, traffic: false };   // Ayush, 8 Dec: framed on black, haze 0.15
 var PALETTES = {
   indigo: { paper: hsl(228, 45, 9), ink: hsl(40, 25, 90) },     // a night sky, warm white steel
   sodium: { paper: hsl(22, 40, 8), ink: hsl(38, 55, 86) }       // a street-lamp brown, amber-white steel
@@ -160,7 +166,8 @@ export function draw(pen, p, chance, page) {
   var swells = buildSwells(lineList, streamFor(place.ward, "swell"), load, place.people, p.usage);
   var pieces = buildBreaks(swells, streamFor(place.ward, "breaks"), load, p.dropped,
                            LOOK.strands === "wound" ? scene.paper : scene.ink, LOOK.strands === "wound");
-  if (LOOK.strands !== "all") pieces = pieces.filter(function (s) { return s.colours; });   // only the cut ones
+  if (LOOK.strands === "none") pieces = [];
+  else if (LOOK.strands !== "all") pieces = pieces.filter(function (s) { return s.colours; });   // only the cut ones
 
   // the frame: everything after this is drawn larger (frame.js), up to
   // LOOK.frame.zoom but never past what fits: the whole tower, standing
@@ -186,6 +193,27 @@ export function draw(pen, p, chance, page) {
     view = { x0: from[0] - to[0] / zoom, y0: from[1] - to[1] / zoom,
              x1: from[0] + (page.width - to[0]) / zoom, y1: from[1] + (page.height - to[1]) / zoom };
   }
+  // the empty sky, behind everything: the signal's rings and the traffic (signal.js, traffic.js)
+  var heavy = load * p.media / 100;
+  var wires = buildWires(tower, camera, page, null, heavy);
+  if (LOOK.signal) {
+    var beam = tower.tips.filter(function (t) { return t.level === 2; }).map(function (t) { return camera.project(t.at); });
+    var centre = [(beam[0][0] + beam[1][0]) / 2, (beam[0][1] + beam[1][1]) / 2];
+    pen.layer("signal").fill(null).weight(PEN * 0.5);
+    buildSignal(centre, place.coverage, load, p.dropped, streamFor(place.ward, "signal")).forEach(function (arc) {
+      pen.stroke(mix(scene.ink, scene.paper, 0.55 + 0.35 * arc.fade)).polyline(arc.pts, false);
+    });
+  }
+  if (LOOK.traffic) {
+    pen.layer("traffic").weight(PEN * 0.6);
+    buildTraffic(wires, place.people, load, p.media, view, streamFor(place.ward, "traffic")).forEach(function (t) {
+      var c = mix(scene.ink, scene.paper, t.side ? 0.65 : 0.35);
+      if (t.b) pen.fill(null).stroke(c).line(t.a[0], t.a[1], t.b[0], t.b[1]);
+      else pen.stroke(c).fill(c).circle(t.a[0], t.a[1], t.r);
+    });
+    pen.fill(null);
+  }
+
   pen.layer("tower").fill(null).stroke(scene.ink).weight(PEN);
   tower.members.forEach(function (m, mi) {
     // Each member is a hairline (one strand) plus its share of the load:
@@ -247,9 +275,7 @@ export function draw(pen, p, chance, page) {
   // are the load Atlas carries (Ayush, 8 Dec): the busier the hour and the
   // more of it is media, the heavier they are, built from more strands side
   // by side and sagging deeper, and the heavier they drag its arms (bends.js)
-  var heavy = load * p.media / 100;
   var wireStrands = 1 + Math.round(p.steel * heavy * WIRE_LOAD / scene.gap);
-  var wires = buildWires(tower, camera, page, null, heavy);
   pen.layer("wires").fill(null);
   wires.forEach(function (w) {
     w.sides.forEach(function (pts, side) {          // side 0 runs towards us, side 1 away behind the tower
