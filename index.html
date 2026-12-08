@@ -4,52 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Press · Computationally Yours</title>
-<meta name="description" content="A generative press: set the parameters, choose a seed, and print.">
+<meta name="description" content="Atlas under load: a mobile tower in each of Bengaluru's 198 wards, carrying its people through the day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="press/press.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111110'/%3E%3Crect x='3' y='3' width='14' height='26' fill='%23f7f4ea'/%3E%3Crect x='19' y='3' width='10' height='12' fill='%23db261f'/%3E%3Crect x='19' y='17' width='10' height='12' fill='%23f7f4ea'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0c0e'/%3E%3Cpath d='M16 4 L9 28 M16 4 L23 28 M11 20 L21 20 M8 10 L24 10' stroke='%23a9c4e8' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 </head>
 <body>
 <header class="top">
-  <div class="id"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><div><b id="identity">Loading…</b><span id="title"></span></div></div>
+  <div class="brand"><b id="identity">Atlas</b> <span id="title">/ under load</span></div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="press" aria-selected="true">Press</button>
     <button role="tab" data-tab="sheet" aria-selected="false">Sheet</button>
     <button role="tab" data-tab="about" aria-selected="false">About</button>
   </nav>
+  <div class="acts">
+    <button type="button" id="adjust" aria-expanded="false" aria-controls="drawer">Adjust</button>
+    <button type="button" id="present">Present</button>
+    <div class="menu">
+      <button type="button" id="download" aria-expanded="false" aria-controls="download-menu">Download</button>
+      <div class="menu-list" id="download-menu" hidden>
+        <button type="button" id="dl-svg">SVG <small>lines only</small></button>
+        <button type="button" id="dl-png">PNG <small>for printing</small></button>
+        <label class="ppi">Resolution <select id="ppi" aria-label="PNG resolution"><option value="72">screen</option><option value="150">150 PPI</option><option value="300" selected>300 PPI</option></select></label>
+        <button type="button" id="copy-link">Copy link <small>this exact drawing</small></button>
+      </div>
+    </div>
+  </div>
 </header>
 
 <main>
   <section id="tab-press" class="tab press">
-    <aside class="controls">
-      <div class="seedbox">
-        <label for="seed">Seed</label>
-        <div class="seedrow">
-          <button type="button" id="seed-prev" aria-label="Previous seed">←</button>
-          <input id="seed" type="text" inputmode="numeric" spellcheck="false">
-          <button type="button" id="seed-next" aria-label="Next seed">→</button>
-          <button type="button" id="seed-rand" aria-label="Random seed" title="Random seed">⚄</button>
-        </div>
+    <aside class="side">
+      <div>
+        <h1 class="where" id="where">…</h1>
+        <div class="when" id="when"></div>
+        <p class="day" id="day"></p>
       </div>
-      <div id="params"></div>
-      <button type="button" class="ghost" id="rand-all">Randomise the seed and every dial</button>
-      <button type="button" class="ghost" id="reset">Reset to defaults</button>
+      <dl class="readout" id="readout"></dl>
     </aside>
-    <div class="stage-wrap">
-      <div class="caption" id="caption" aria-live="polite"></div>
-      <div class="stage" id="stage" aria-live="polite"></div>
-      <div class="bar">
-        <span class="status" id="status"></span>
-        <span class="actions">
-          <button type="button" class="primary" id="dl-svg">Download SVG</button>
-          <span class="png"><button type="button" id="dl-png">Download PNG</button><select id="ppi" aria-label="PNG resolution"><option value="72">screen</option><option value="150">150 PPI</option><option value="300" selected>300 PPI</option></select></span>
-          <button type="button" id="copy-link">Copy link</button>
-        </span>
+    <div class="stage" id="stage" aria-live="polite"></div>
+    <aside class="drawer" id="drawer" aria-label="Adjust">
+      <div class="in">
+        <h2>Adjust</h2>
+        <div class="gtabs" id="gtabs" role="tablist"></div>
+        <div class="group" data-group="Place">
+          <div class="dial">
+            <label for="ward">Ward <b id="ward-no"></b></label>
+            <input id="ward" class="ward" list="wards" spellcheck="false" autocomplete="off" placeholder="Search 198 wards by name">
+            <datalist id="wards"></datalist>
+            <p>Which of Bengaluru's 198 wards Atlas stands in. The seed is the ward: seed 1 is ward 1, and after 198 it starts again.</p>
+          </div>
+          <div class="dial">
+            <label for="seed">Seed</label>
+            <div class="seedrow">
+              <button type="button" id="seed-prev" aria-label="Previous seed">←</button>
+              <input id="seed" type="text" inputmode="numeric" spellcheck="false">
+              <button type="button" id="seed-next" aria-label="Next seed">→</button>
+              <button type="button" id="seed-rand" aria-label="Random seed" title="Random seed">⚄</button>
+            </div>
+          </div>
+        </div>
+        <div id="params"></div>
+        <div class="row">
+          <button type="button" id="rand-all">Randomise all</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+        <p class="status" id="status"></p>
       </div>
-    </div>
+    </aside>
   </section>
 
   <section id="tab-sheet" class="tab sheet" hidden>
-    <div class="sheet-head"><p>Twenty seeds with the current parameters. Choose one to open it in the press.</p><span><button type="button" id="sheet-prev">← Previous 20</button><button type="button" id="sheet-next">Next 20 →</button></span></div>
+    <div class="sheet-head"><p>Twenty wards at the same moment, with the same dials. Choose one to open it in the press.</p><span><button type="button" id="sheet-prev">← Previous 20</button><button type="button" id="sheet-next">Next 20 →</button></span></div>
     <div class="grid" id="grid"></div>
   </section>
 
@@ -58,7 +86,16 @@
   </section>
 </main>
 
-<footer class="foot"><span>A generative press · Computationally Yours · Srishti Manipal Institute · Interim 2026</span><a id="repo-link" href="#">Repository</a></footer>
+<div class="where-float" id="where-float" aria-hidden="true"></div>
+
+<footer class="time" id="timeline">
+  <button type="button" class="play" id="play" aria-label="Play the day">▶</button>
+  <div class="track">
+    <svg id="track" viewBox="0 0 1000 76" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <input type="range" id="scrub" min="0" max="1440" step="1" aria-label="Time of day">
+  </div>
+  <div class="clock"><input type="time" id="clock" step="60" aria-label="Exact time"><small id="clock-note"></small></div>
+</footer>
 
 <script type="module" src="press/press.js"></script>
 </body>

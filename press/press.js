@@ -1,12 +1,19 @@
-// The press: controls built from config/params.json, a live preview,
-// seeds, a contact sheet, and downloads. You shouldn't need to edit this
-// file; your rules live in src/system.js and your dials in config/params.json.
+// The press: controls built from config/params.json, a live preview, the
+// ward's day along the bottom, a contact sheet, and downloads. Your rules
+// live in src/system.js and your dials in config/params.json.
+// Redesigned 8 Dec (Ayush): the drawing first, the day as a timeline you
+// can play, the dials in a drawer in groups, a tower control panel's look.
 import { render, defaults, fileName } from "./core.js";
 import { placeFor, dayFor } from "../src/system.js";
+import { loadAt } from "../src/load.js";
+import { TRAFFIC } from "../src/traffic.js";
+import { NOISE } from "../src/noise.js";
 
 var $ = function (id) { return document.getElementById(id); };
-var config, values, seed, sheetStart = 1, timer;
+var config, values, seed, sheetStart = 1, timer, group = "Place", playing = null;
+var timeParam;   // the dial of type "time": it lives on the timeline, not in the drawer
 
+// ---------- the link carries the drawing ----------
 function readHash() {
   var h = new URLSearchParams(location.hash.slice(1)), v = {};
   h.forEach(function (val, key) { v[key] = val; });
@@ -28,19 +35,25 @@ function writeHash() {
   history.replaceState(null, "", "#" + h.toString());
 }
 
-// ---------- controls ----------
+// ---------- clock ----------
+function hhmm(minute) {
+  minute = ((Math.round(minute) % 1440) + 1440) % 1440;
+  return String(Math.floor(minute / 60)).padStart(2, "0") + ":" + String(minute % 60).padStart(2, "0");
+}
+function clock(minute) { var t = hhmm(minute); return t[0] === "0" ? t.slice(1) : t; }
+function now() { return timeParam ? values[timeParam.key] : 0; }
+
+// ---------- the dials, in groups, in the drawer ----------
 function control(p) {
-  var wrap = document.createElement("div"); wrap.className = "param";
+  var wrap = document.createElement("div"); wrap.className = "param"; wrap.dataset.group = p.group || "More";
   var id = "p-" + p.key, v = values[p.key], html = "";
-  var lab = '<label for="' + id + '"><span>' + (p.label || p.key) + "</span>";
+  var unit = /\((.*)\)\s*$/.exec(p.label || ""), name = (p.label || p.key).replace(/\s*\(.*\)\s*$/, "");
+  var show = function (x) { return x + (unit ? (unit[1] === "%" ? "%" : unit[1] === "mm" ? " mm" : unit[1].indexOf("×") === 0 ? "×" : "") : ""); };
+  var lab = '<label for="' + id + '"><span>' + name + "</span><b>" + (p.type === "range" || p.type === "number" ? show(v) : "") + "</b>";
   if (p.type === "range") {
-    html = lab + "</label><div class=\"row\"><input type=\"range\" id=\"" + id + "\" min=\"" + p.min + "\" max=\"" + p.max + "\" step=\"" + (p.step || 1) + "\" value=\"" + v + "\"><input type=\"number\" aria-label=\"" + (p.label || p.key) + " value\" min=\"" + p.min + "\" max=\"" + p.max + "\" step=\"" + (p.step || 1) + "\" value=\"" + v + "\"></div>";
-  } else if (p.type === "time") {
-    // a slider from midnight to midnight, and the exact time to type in
-    html = lab + '</label><div class="row time"><span class="end">0:00</span><input type="range" id="' + id + '" min="0" max="1440" step="' + (p.step || 1) + '" value="' + v + '"><span class="end">0:00</span></div>' +
-      '<div class="row"><input type="time" aria-label="Exact time" step="60" value="' + hhmm(v) + '"></div>';
+    html = lab + '</label><div class="row"><input type="range" id="' + id + '" min="' + p.min + '" max="' + p.max + '" step="' + (p.step || 1) + '" value="' + v + '"><input type="number" aria-label="' + name + ' value" min="' + p.min + '" max="' + p.max + '" step="' + (p.step || 1) + '" value="' + v + '"></div>';
   } else if (p.type === "number") {
-    html = lab + "</label><div class=\"row\"><input type=\"number\" id=\"" + id + "\" value=\"" + v + "\"" + (p.min != null ? ' min="' + p.min + '"' : "") + (p.max != null ? ' max="' + p.max + '"' : "") + ' step="' + (p.step || 1) + '"></div>';
+    html = lab + '</label><div class="row"><input type="number" id="' + id + '" value="' + v + '"' + (p.min != null ? ' min="' + p.min + '"' : "") + (p.max != null ? ' max="' + p.max + '"' : "") + ' step="' + (p.step || 1) + '"></div>';
   } else if (p.type === "toggle") {
     html = lab + '<input type="checkbox" id="' + id + '"' + (v ? " checked" : "") + "></label>";
   } else if (p.type === "select") {
@@ -52,12 +65,12 @@ function control(p) {
   }
   if (p.reason) html += '<p class="reason">' + p.reason + "</p>";
   wrap.innerHTML = html;
-  var inputs = wrap.querySelectorAll("input, select");
+  var inputs = wrap.querySelectorAll("input, select"), badge = wrap.querySelector("label b");
   inputs.forEach(function (inp) {
     inp.addEventListener("input", function () {
-      var raw = inp.type === "checkbox" ? inp.checked : inp.value;
-      values[p.key] = coerce(p, raw);
-      inputs.forEach(function (o) { if (o !== inp && o.type !== "checkbox") o.value = o.type === "time" ? hhmm(values[p.key]) : values[p.key]; });
+      values[p.key] = coerce(p, inp.type === "checkbox" ? inp.checked : inp.value);
+      inputs.forEach(function (o) { if (o !== inp && o.type !== "checkbox") o.value = values[p.key]; });
+      if (badge && (p.type === "range" || p.type === "number")) badge.textContent = show(values[p.key]);
       schedule();
     });
   });
@@ -65,7 +78,22 @@ function control(p) {
 }
 function buildControls() {
   var box = $("params"); box.innerHTML = "";
-  config.params.forEach(function (p) { box.appendChild(control(p)); });
+  var groups = ["Place"];
+  config.params.forEach(function (p) {
+    if (p.type === "time") { timeParam = p; return; }
+    var g = p.group || "More"; if (groups.indexOf(g) < 0) groups.push(g);
+    box.appendChild(control(p));
+  });
+  $("gtabs").innerHTML = groups.map(function (g) { return '<button type="button" role="tab" data-g="' + g + '">' + g + "</button>"; }).join("");
+  $("gtabs").querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { showGroup(b.dataset.g); }); });
+  if (groups.indexOf(group) < 0) group = "Place";
+  showGroup(group);
+  $("timeline").hidden = !timeParam;
+}
+function showGroup(g) {
+  group = g;
+  $("gtabs").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.g === g ? "true" : "false"); });
+  document.querySelectorAll("#drawer [data-group]").forEach(function (el) { el.hidden = el.dataset.group !== g; });
 }
 
 // ---------- render ----------
@@ -75,32 +103,100 @@ function draw() {
   try { r = render(config, values, seed); }
   catch (e) { $("stage").innerHTML = '<p class="status">The system stopped with an error: ' + e.message + "</p>"; console.error(e); return; }
   $("stage").innerHTML = r.svg;
-  caption();
   var ms = Math.round(performance.now() - t0);
   $("status").textContent = "seed " + seed + " · " + r.count + " marks · " + r.page.width + " × " + r.page.height + " mm · " + ms + " ms";
   $("seed").value = seed;
+  side(); timeline();
   writeHash();
+  return ms;
 }
-// which ward and what time are drawn, above the drawing
-function hhmm(minute) {
-  minute = Math.round(minute) % 1440;
-  return String(Math.floor(minute / 60)).padStart(2, "0") + ":" + String(minute % 60).padStart(2, "0");
+
+// ---------- the left side: where, when, and what Atlas is carrying ----------
+function side() {
+  var place = placeFor(seed), m = now(), load = loadAt(m, place.ward), d = dayFor(place.ward);
+  var where = $("where"); where.textContent = place.name; where.style.fontSize = "";
+  for (var f = 40; f > 16 && where.scrollWidth > where.clientWidth; f--) where.style.fontSize = f + "px";   // the name always fits on one line
+  $("when").innerHTML = "Ward " + place.ward + " · Bengaluru · <b>" + clock(m) + "</b>";
+  $("where-float").innerHTML = place.name.replace(/</g, "&lt;") + "<span>WARD " + place.ward + " · BENGALURU · " + clock(m) + "</span>";
+  $("day").innerHTML = dayNote(place);
+  $("ward").value = place.name; $("ward-no").textContent = place.ward;
+
+  // the same sums the drawing makes (traffic.js, noise.js); the sky may fit a few fewer
+  var connected = Math.round(place.people * (0.2 + 0.8 * load));
+  var marks = Math.round(connected / TRAFFIC.per), dropped = values.dropped || 0;
+  var knots = Math.min(marks, Math.round(marks * dropped / 100 * NOISE.times));
+  $("readout").innerHTML = [
+    ["Connected now", connected.toLocaleString("en-IN"), "of " + place.people.toLocaleString("en-IN") + " at its busiest"],
+    ["Stars in the sky", (marks - knots).toLocaleString("en-IN"), "one for every " + TRAFFIC.per + " people"],
+    ["Dropped calls", dropped + "%", knots + (knots === 1 ? " star" : " stars") + " broken into noise", dropped >= 2],
+    ["Load", Math.round(load * 100) + "%", d.mapped ? "of this ward's busiest hour" : "of the city's busiest hour"]
+  ].map(function (r) { return "<div><dt>" + r[0] + '</dt><dd class="' + (r[3] ? "warn" : "") + '">' + r[1] + "<small>" + r[2] + "</small></dd></div>"; }).join("");
 }
-function clock(minute) { var t = hhmm(minute); return t[0] === "0" ? t.slice(1) : t; }
-function caption() {
-  var place = placeFor(seed), name = String(place.name || "").replace(/</g, "&lt;");
-  $("caption").innerHTML = "Ward " + place.ward + (name ? ", " + name : "") + " · " + clock(values.minute) + " <span>· Bengaluru</span>" +
-    '<p class="day">' + dayNote(place) + "</p>";
-}
-// a line under the caption: where this ward's day comes from (Ayush, 8 Dec)
+// where this ward's day comes from (Ayush, 8 Dec)
 function dayNote(place) {
   var d = dayFor(place.ward), pc = function (x) { return Math.round(x * 100) + "%"; };
   if (!d.mapped) return "<b>Barely mapped.</b> Only " + d.places + (d.places === 1 ? " place" : " places") +
     " in this ward " + (d.places === 1 ? "is" : "are") + " on OpenStreetMap, the volunteer map Atlas reads to learn what a ward is made of," +
     " so it can't tell with accuracy what a typical day in this ward looks like. It follows the city's average day instead: quietest at 4:00, busiest at 22:00.";
-  return "Its own day: quietest at " + clock(d.quietest * 60) + ", busiest at " + clock(d.busiest * 60) +
+  return "<b>Its own day:</b> quietest at " + clock(d.quietest * 60) + ", busiest at " + clock(d.busiest * 60) +
     ". Read from the " + d.places.toLocaleString("en-IN") + " places mapped here: " + pc(d.share.home) + " homes, " + pc(d.share.office) +
     " offices, " + pc(d.share.out) + " shops and places to go out" + (d.share.transport >= 0.005 ? ", " + pc(d.share.transport) + " stations" : "") + ".";
+}
+
+// ---------- the day along the bottom ----------
+function timeline() {
+  if (!timeParam) return;
+  var place = placeFor(seed), d = dayFor(place.ward), m = now(), W = 1000, top = 14, h = 44, base = top + h;
+  var y = function (v) { return (base - v * h).toFixed(1); }, x = function (mm) { return (mm / 1440 * W).toFixed(1); };
+  var path = "";
+  for (var t = 0; t <= 1440; t += 10) path += (t ? "L" : "M") + x(t) + "," + y(loadAt(t, place.ward));
+  var s = '<line x1="0" x2="' + W + '" y1="' + base + '" y2="' + base + '" stroke="#23262c" vector-effect="non-scaling-stroke"/>' +
+    '<path d="' + path + " L" + W + "," + base + " L0," + base + ' Z" fill="#a9c4e8" fill-opacity=".06"/>' +
+    '<path d="' + path + '" fill="none" stroke="#e3e8ee" stroke-opacity=".55" stroke-width="1.5" vector-effect="non-scaling-stroke"/>';
+  for (var hr = 0; hr <= 24; hr++) {
+    var big = hr % 6 === 0;
+    s += '<line x1="' + x(hr * 60) + '" x2="' + x(hr * 60) + '" y1="' + (big ? base - 4 : base) + '" y2="' + (base + 4) + '" stroke="#5f6771" vector-effect="non-scaling-stroke"/>';
+  }
+  var mark = function (mm, label, anchorEnd) {
+    return '<line x1="' + x(mm) + '" x2="' + x(mm) + '" y1="' + top + '" y2="' + base + '" stroke="#a9c4e8" stroke-opacity=".7" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>';
+  };
+  s += mark(d.quietest * 60) + mark(d.busiest * 60);
+  s += '<line class="head" x1="' + x(m) + '" x2="' + x(m) + '" y1="2" y2="' + (base + 4) + '" stroke="#e3e8ee" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+  $("track").innerHTML = s;
+  // labels as HTML, so the stretched drawing doesn't squash the letters
+  var track = $("track").parentNode, old = track.querySelectorAll(".lbl"); old.forEach(function (o) { o.remove(); });
+  var label = function (mm, text, cls) {
+    var el = document.createElement("span"); el.className = "lbl " + (cls || ""); el.textContent = text;
+    el.style.left = (mm / 1440 * 100) + "%"; track.appendChild(el);
+  };
+  [0, 6, 12, 18].forEach(function (hr) { label(hr * 60, hr + ":00", "hour"); }); label(1440, "0:00", "hour end");
+  label(d.quietest * 60, clock(d.quietest * 60) + " quietest", "moment");
+  label(d.busiest * 60, clock(d.busiest * 60) + " busiest", "moment" + (d.busiest >= 20 ? " left" : ""));
+  var dot = document.createElement("span"); dot.className = "lbl dot";
+  dot.style.left = (m / 1440 * 100) + "%"; dot.style.top = (base - loadAt(m, place.ward) * h) / 76 * 100 + "%"; track.appendChild(dot);
+
+  $("scrub").value = m; $("clock").value = hhmm(m);
+  var hour = Math.round(m / 60) % 24, note = $("clock-note");
+  note.textContent = Math.abs(m - d.busiest * 60) < 30 ? "busiest" : Math.abs(m - d.quietest * 60) < 30 ? "quietest" : "";
+  note.className = note.textContent === "busiest" ? "busy" : "";
+}
+function setTime(m) { values[timeParam.key] = ((Math.round(m) % 1440) + 1440) % 1440; schedule(); }
+
+// play the day: a quarter of an hour at a time, as fast as the drawing allows
+function play() {
+  if (playing) { stop(); return; }
+  $("play").textContent = "❚❚"; $("play").setAttribute("aria-label", "Pause the day");
+  playing = true;
+  (function step() {
+    if (!playing) return;
+    values[timeParam.key] = (Math.floor(now() / 15) * 15 + 15) % 1440;
+    var ms = draw() || 0;
+    playing = setTimeout(step, Math.max(60, 120 - ms));
+  })();
+}
+function stop() {
+  clearTimeout(playing); playing = null;
+  $("play").textContent = "▶"; $("play").setAttribute("aria-label", "Play the day");
 }
 
 // every dial to a random value along its range (and a random seed)
@@ -109,7 +205,7 @@ function randomiseAll() {
     if (p.type !== "range" && p.type !== "number" && p.type !== "time") return;
     if (p.min == null || p.max == null) return;
     var step = p.step || 1, n = Math.floor((p.max - p.min) / step);
-    values[p.key] = +(p.min + step * Math.floor(Math.random() * (n + 1))).toFixed(6);
+    values[p.key] = +(p.min + step * Math.floor(Math.random() * (n + 1))).toFixed(6) % (p.type === "time" ? 1440 : Infinity);
   });
   buildControls();
   setSeed(1 + Math.floor(Math.random() * 99999));
@@ -130,24 +226,26 @@ function downloadPNG() {
   var r = render(config, values, seed), ppi = +$("ppi").value;
   var w = Math.round(r.page.width / 25.4 * ppi), h = Math.round(r.page.height / 25.4 * ppi);
   if (w * h > 60e6 && !confirm("That's " + Math.round(w * h / 1e6) + " megapixels and may take a while. Continue?")) return;
-  var btn = $("dl-png"), old = btn.textContent; btn.textContent = "Rendering…";
+  var btn = $("dl-png"), old = btn.innerHTML; btn.textContent = "Rendering…";
   var img = new Image(), url = URL.createObjectURL(new Blob([r.svg], { type: "image/svg+xml" }));
   img.onload = function () {
     var c = document.createElement("canvas"); c.width = w; c.height = h;
     var cx = c.getContext("2d"); cx.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
-    c.toBlob(function (b) { btn.textContent = old; if (b) save(b, fileName(config, values, seed, 1) + "_" + ppi + "ppi.png"); else alert("This browser couldn't make an image that large. Try a lower resolution."); }, "image/png");
+    c.toBlob(function (b) { btn.innerHTML = old; if (b) save(b, fileName(config, values, seed, 1) + "_" + ppi + "ppi.png"); else alert("This browser couldn't make an image that large. Try a lower resolution."); }, "image/png");
   };
-  img.onerror = function () { btn.textContent = old; alert("Couldn't render the PNG."); };
+  img.onerror = function () { btn.innerHTML = old; alert("Couldn't render the PNG."); };
   img.src = url;
 }
 
-// ---------- sheet ----------
+// ---------- sheet: twenty wards at the same moment ----------
 function sheet() {
   var grid = $("grid"); grid.innerHTML = "";
   for (var i = 0; i < 20; i++) {
     (function (s) {
       var b = document.createElement("button"); b.type = "button";
-      try { b.innerHTML = render(config, values, s).svg + "<small>seed " + s + "</small>"; } catch (e) { b.textContent = "seed " + s + ": error"; }
+      var place = placeFor(s), name = String(place.name).replace(/</g, "&lt;");
+      try { b.innerHTML = render(config, values, s).svg + "<small><b>" + name + "</b>Ward " + place.ward + " · " + clock(now()) + "</small>"; }
+      catch (e) { b.textContent = "seed " + s + ": error"; }
       b.addEventListener("click", function () { tab("press"); setSeed(s); });
       grid.appendChild(b);
     })(sheetStart + i);
@@ -177,19 +275,37 @@ function repoURL() {
   return null;
 }
 function about() {
-  var a = $("about");
-  var rows = config.params.map(function (p) { return "<tr><td><code>" + esc(p.key) + "</code></td><td>" + esc(p.label || "") + "</td><td>" + (p.type === "range" ? esc(p.min + "–" + p.max) : p.type === "time" ? "0:00–0:00" : esc(p.type)) + "</td><td>" + esc(p.reason || "") + "</td></tr>"; }).join("");
-  a.innerHTML = "<h1>" + esc(config.identity || "") + "</h1><p>" + esc(config.title || "") + "</p><h2>Manifesto</h2><div class=\"manifesto\" id=\"manifesto\">…</div><h2>The dials</h2><table><thead><tr><th>Key</th><th>Dial</th><th>Range</th><th>The identity's reason</th></tr></thead><tbody>" + rows + "</tbody></table><h2>How it's made</h2><div id=\"process\">…</div>";
+  var a = $("about"), repo = repoURL();
+  var rows = config.params.map(function (p) { return "<tr><td>" + esc(p.group || "") + "</td><td>" + esc(p.label || p.key) + "</td><td>" + (p.type === "range" ? esc(p.min + "–" + p.max) : p.type === "time" ? "0:00–0:00" : esc(p.type)) + "</td><td>" + esc(p.reason || "") + "</td></tr>"; }).join("");
+  a.innerHTML = "<h1>" + esc(config.identity || "") + "</h1><p>" + esc(config.title || "") + "</p><h2>Manifesto</h2><div class=\"manifesto\" id=\"manifesto\">…</div><h2>The dials</h2><table><thead><tr><th>Group</th><th>Dial</th><th>Range</th><th>The identity's reason</th></tr></thead><tbody>" + rows + "</tbody></table><h2>How it's made</h2><div id=\"process\">…</div>" +
+    '<p class="credit">A generative press · Computationally Yours · Srishti Manipal Institute · Interim 2026' + (repo ? ' · <a href="' + repo + '">Repository</a>' : "") + "</p>";
   fetch("manifesto.md", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) { $("manifesto").innerHTML = md(t) || "<p>Not written yet.</p>"; });
   fetch("process.md", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) { $("process").innerHTML = md(t) || "<p>Not written yet.</p>"; });
 }
 
-// ---------- tabs ----------
+// ---------- tabs, drawer, present, menu ----------
 function tab(name) {
   document.querySelectorAll(".tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false"); });
   ["press", "sheet", "about"].forEach(function (t) { $("tab-" + t).hidden = t !== name; });
+  $("timeline").hidden = !timeParam || name === "about";
+  if (name !== "press") stop();
   if (name === "sheet") sheet();
   if (name === "about") about();
+}
+function adjust(open) {
+  open = open == null ? !$("drawer").classList.contains("open") : open;
+  $("drawer").classList.toggle("open", open); $("adjust").classList.toggle("on", open);
+  $("adjust").setAttribute("aria-expanded", open ? "true" : "false");
+}
+function present(on) {
+  on = on == null ? !document.body.classList.contains("presenting") : on;
+  document.body.classList.toggle("presenting", on);
+  if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+}
+function menu(open) {
+  open = open == null ? $("download-menu").hidden : open;
+  $("download-menu").hidden = !open; $("download").setAttribute("aria-expanded", open ? "true" : "false");
 }
 
 // ---------- start ----------
@@ -200,30 +316,53 @@ fetch("config/params.json", { cache: "no-store" }).then(function (r) { return r.
   config.params.forEach(function (p) { if (h[p.key] != null) values[p.key] = coerce(p, h[p.key]); });
   seed = String(h.seed || config.seed || 1);
   $("identity").textContent = config.identity || "Untitled identity";
-  $("title").textContent = (config.title || "") + (config.paper && config.paper.name ? " · " + config.paper.name : "");
+  var t = String(config.title || ""), rest = t.toLowerCase().indexOf(String(config.identity || "").toLowerCase()) === 0 ? t.slice(String(config.identity).length) : " · " + t;
+  $("title").textContent = "/" + rest.replace(/^\s*/, " ");
   document.title = (config.identity || "Press") + " · " + (config.title || "Computationally Yours");
-  var repo = repoURL(); if (repo) $("repo-link").href = repo; else $("repo-link").remove();
+  var list = ""; for (var w = 1; w <= 198; w++) { var pl = placeFor(w); list += '<option value="' + esc(pl.name) + '">Ward ' + pl.ward + "</option>"; }
+  $("wards").innerHTML = list;
   buildControls(); draw();
+  if (h.adjust) adjust(true);
 
+  $("ward").addEventListener("change", function () {
+    var q = $("ward").value.trim().toLowerCase(), n = parseInt(q, 10);
+    if (!isNaN(n) && n >= 1 && n <= 198) return setSeed(n);
+    for (var w = 1; w <= 198; w++) if (placeFor(w).name.toLowerCase() === q) return setSeed(w);
+    for (w = 1; w <= 198; w++) if (placeFor(w).name.toLowerCase().indexOf(q) >= 0) return setSeed(w);
+    $("ward").value = placeFor(seed).name;
+  });
+  $("ward").addEventListener("focus", function () { $("ward").select(); });
   $("seed").addEventListener("change", function () { setSeed($("seed").value.trim() || "1"); });
   $("seed-prev").addEventListener("click", function () { var n = parseInt(seed, 10); setSeed(isNaN(n) ? 1 : Math.max(1, n - 1)); });
   $("seed-next").addEventListener("click", function () { var n = parseInt(seed, 10); setSeed(isNaN(n) ? 1 : n + 1); });
   $("seed-rand").addEventListener("click", function () { setSeed(1 + Math.floor(Math.random() * 99999)); });
   $("rand-all").addEventListener("click", randomiseAll);
-  $("reset").addEventListener("click", function () { values = defaults(config); buildControls(); draw(); });
-  $("dl-svg").addEventListener("click", downloadSVG);
-  $("dl-png").addEventListener("click", downloadPNG);
+  $("reset").addEventListener("click", function () { stop(); values = defaults(config); buildControls(); draw(); });
+  $("scrub").addEventListener("input", function () { stop(); setTime(+$("scrub").value); });
+  $("clock").addEventListener("change", function () { if ($("clock").value) { stop(); setTime(coerce(timeParam, $("clock").value)); } });
+  $("play").addEventListener("click", play);
+  $("adjust").addEventListener("click", function () { adjust(); });
+  $("present").addEventListener("click", function () { present(); });
+  $("download").addEventListener("click", function (e) { e.stopPropagation(); menu(); });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".menu")) menu(false); });
+  $("dl-svg").addEventListener("click", function () { menu(false); downloadSVG(); });
+  $("dl-png").addEventListener("click", function () { downloadPNG(); });
   $("copy-link").addEventListener("click", function () {
-    var b = this; navigator.clipboard && navigator.clipboard.writeText(location.href).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy link"; }, 1500); });
+    var b = this, old = b.innerHTML;
+    navigator.clipboard && navigator.clipboard.writeText(location.href).then(function () { b.textContent = "Copied"; setTimeout(function () { b.innerHTML = old; }, 1500); });
   });
   $("sheet-prev").addEventListener("click", function () { sheetStart = Math.max(1, sheetStart - 20); sheet(); });
   $("sheet-next").addEventListener("click", function () { sheetStart += 20; sheet(); });
   document.querySelectorAll(".tabs button").forEach(function (b) { b.addEventListener("click", function () { tab(b.dataset.tab); }); });
+  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement) present(false); });
+  window.addEventListener("resize", function () { side(); });
   document.addEventListener("keydown", function (e) {
     if (e.target.matches("input, select, textarea")) return;
+    if (e.key === "Escape") { present(false); menu(false); }
     if (e.key === "ArrowRight") $("seed-next").click();
     if (e.key === "ArrowLeft") $("seed-prev").click();
+    if (e.key === " " && timeParam) { e.preventDefault(); play(); }
   });
 }).catch(function (e) {
-  $("stage").innerHTML = '<p class="status">Couldn\'t load config/params.json: ' + e.message + ". If you opened index.html as a file, ask Codex to \"preview the press\" instead.</p>";
+  $("stage").innerHTML = '<p class="status">Couldn\'t load config/params.json: ' + e.message + ". Open the press through a local web server (say \"preview\").</p>";
 });

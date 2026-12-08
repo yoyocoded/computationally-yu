@@ -12,6 +12,7 @@
   "params": [
     {
       "key": "steel",
+      "group": "Load",
       "label": "Steel thickness (mm)",
       "type": "range",
       "min": 0.5,
@@ -22,6 +23,7 @@
     },
     {
       "key": "media",
+      "group": "Load",
       "label": "Media (%)",
       "type": "range",
       "min": 0,
@@ -32,6 +34,7 @@
     },
     {
       "key": "dropped",
+      "group": "People",
       "label": "Dropped calls (%)",
       "type": "range",
       "min": 0,
@@ -42,6 +45,7 @@
     },
     {
       "key": "usage",
+      "group": "People",
       "label": "Data per person (× average)",
       "type": "range",
       "min": 1,
@@ -52,6 +56,7 @@
     },
     {
       "key": "minute",
+      "group": "Time",
       "label": "Time",
       "type": "time",
       "min": 0,
