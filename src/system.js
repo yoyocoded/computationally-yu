@@ -160,7 +160,7 @@ export function draw(pen, p, chance, page) {
     return { pts: pts, joint: joint, centre: centres[c.part], far: far };
   });
   pen.layer("swell").fill(null).stroke(scene.ink);
-  buildSwells(lineList, streamFor(place.ward, "swell"), load).forEach(function (s) {
+  buildSwells(lineList, streamFor(place.ward, "swell"), load, place.people, p.usage).forEach(function (s) {
     pen.weight(PEN * (1 - DEPTH.finer * s.far));
     pen.polyline(s.pts, false);
   });

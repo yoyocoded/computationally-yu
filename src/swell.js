@@ -16,24 +16,31 @@
 //   centre: [[x, y], ...] the centre line of its body part,
 //   far: 0 (nearest the camera) to 1 }
 // chance: this part's own random stream; load: 0 (4 a.m.) to 1 (10 p.m.)
+// people: how many people this ward's tower connects (place.js), the more
+//   of them the more strands: the body carries its people as flesh
+// usage: the data per person dial (1 = the average), the more each person
+//   uses the further the strands swell (Ayush, 8 Dec)
 // Returns the strands, each { pts, far }.
 
 export var SWELL = {
   style: "belly",  // Ayush, 8 Dec. spindle: nested lenses; belly: fullest near the upper joint; fibre: fanning and crossing
-  count: 4,        // strands on each bone at the busiest hour
-  depth: 0.1,      // how far the furthest swells out, as a share of the whole line's length (Ayush: 0.1)
+  count: 4,        // strands on each bone at the busiest hour, for a ward of 1,400 people (the middle ward)
+  most: 10,        // never more than this many on a bone, however crowded the ward
+  depth: 0.1,      // how far the furthest swells out at 1× data per person, as a share of the whole line's length (Ayush: 0.1)
+  usage: 0.5,      // how much further for each 1× more data per person (at 3×: 0.1 × 2 = 0.2)
   belly: 0.35,     // belly: where the fullest part sits, as a share of the way down from the upper joint
   curve: 2         // how late in the day they come (1: as the load; higher: later)
 };
 
-export function buildSwells(chains, chance, load) {
+export function buildSwells(chains, chance, load, people, usage) {
   var out = [], amount = Math.pow(load, SWELL.curve);
-  var n = Math.round(SWELL.count * amount);
+  var n = Math.min(SWELL.most, Math.round(SWELL.count * amount * people / 1400));
+  var depth = SWELL.depth * (1 + SWELL.usage * (usage - 1));
   if (!n) return out;
   chains.forEach(function (chain) {
     var line = resample(chain.pts, chain.joint, 0.5);
     if (line.length < 4) return;
-    var reach = SWELL.depth * line[line.length - 1].d * amount;
+    var reach = depth * line[line.length - 1].d * amount;
     // cut the line into bones at its joints
     var cuts = line.filter(function (p) { return p.joint; }).map(function (p) { return p.d; });
     for (var j = 0; j < cuts.length - 1; j++) {
