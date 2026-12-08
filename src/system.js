@@ -46,7 +46,7 @@ import { drawWire } from "./wirestyle.js";
 import { buildBeads, wardColour } from "./beads.js";
 import { buildTraffic, TRAFFIC } from "./traffic.js";
 import { tightenLattice } from "./lattice.js";
-import { buildNoise, NOISE } from "./noise.js";
+import { buildNoise } from "./noise.js";
 
 // A guide, not part of the work: GUIDE.body colours each body part's steel
 // and draws its centre line on top (its own layer, so it can't be mistaken
@@ -190,8 +190,8 @@ export function draw(pen, p, chance, page) {
     });
     pen.fill(null).layer("dropped calls");
     knots.forEach(function (k) {
-      pen.weight(PEN * k.weight).stroke(mix(mix(NOISE.red, NOISE.orange, k.warm), scene.paper, k.fade));
-      k.lines.forEach(function (pts) { pen.polyline(pts, false); });
+      pen.weight(PEN * k.weight);
+      k.lines.forEach(function (pts, j) { pen.stroke(mix(k.colours[j], scene.paper, k.fade)).polyline(pts, false); });
     });
   }
 

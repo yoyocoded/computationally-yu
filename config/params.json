@@ -38,7 +38,7 @@
       "max": 5,
       "step": 0.1,
       "value": 1.2,
-      "reason": "The regulator allows no more than 2% of calls to drop (TRAI). A dropped call is a connection that broke up in the air: among the stars it becomes a knot of red noise. Past 2% the sky crowds with them, and Atlas is failing. Starts at 1.2%, Airtel's average reported in the Rajya Sabha."
+      "reason": "The regulator allows no more than 2% of calls to drop (TRAI). A dropped call is a connection that broke up in the air: among the stars it becomes a knot of noise, yellow while under 1% drop, orange by the 2% limit, red past it. Past 2% the sky crowds with them, and Atlas is failing. Starts at 1.2%, Airtel's average reported in the Rajya Sabha."
     },
     {
       "key": "usage",

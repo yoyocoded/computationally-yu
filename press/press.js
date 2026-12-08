@@ -2,6 +2,7 @@
 // seeds, a contact sheet, and downloads. You shouldn't need to edit this
 // file; your rules live in src/system.js and your dials in config/params.json.
 import { render, defaults, fileName } from "./core.js";
+import { placeFor } from "../src/system.js";
 
 var $ = function (id) { return document.getElementById(id); };
 var config, values, seed, sheetStart = 1, timer;
@@ -66,11 +67,34 @@ function draw() {
   try { r = render(config, values, seed); }
   catch (e) { $("stage").innerHTML = '<p class="status">The system stopped with an error: ' + e.message + "</p>"; console.error(e); return; }
   $("stage").innerHTML = r.svg;
+  caption();
   var ms = Math.round(performance.now() - t0);
   $("status").textContent = "seed " + seed + " · " + r.count + " marks · " + r.page.width + " × " + r.page.height + " mm · " + ms + " ms";
   $("seed").value = seed;
   writeHash();
 }
+// which ward and what time are drawn, above the drawing
+function clock(minute) {
+  var h = Math.floor(minute / 60) % 24, m = Math.round(minute % 60);
+  return ((h + 11) % 12 + 1) + ":" + String(m).padStart(2, "0") + (h < 12 ? " a.m." : " p.m.");
+}
+function caption() {
+  var place = placeFor(seed), name = String(place.name || "").replace(/</g, "&lt;");
+  $("caption").innerHTML = "Ward " + place.ward + (name ? ", " + name : "") + " · " + clock(values.minute) + " <span>· Bengaluru</span>";
+}
+
+// every dial to a random value along its range (and a random seed)
+function randomiseAll() {
+  config.params.forEach(function (p) {
+    if (p.type !== "range" && p.type !== "number") return;
+    if (p.min == null || p.max == null) return;
+    var step = p.step || 1, n = Math.floor((p.max - p.min) / step);
+    values[p.key] = +(p.min + step * Math.floor(Math.random() * (n + 1))).toFixed(6);
+  });
+  buildControls();
+  setSeed(1 + Math.floor(Math.random() * 99999));
+}
+
 function setSeed(s) { seed = String(s); draw(); if (!$("tab-sheet").hidden) sheet(); }
 
 // ---------- downloads ----------
@@ -165,6 +189,7 @@ fetch("config/params.json", { cache: "no-store" }).then(function (r) { return r.
   $("seed-prev").addEventListener("click", function () { var n = parseInt(seed, 10); setSeed(isNaN(n) ? 1 : Math.max(1, n - 1)); });
   $("seed-next").addEventListener("click", function () { var n = parseInt(seed, 10); setSeed(isNaN(n) ? 1 : n + 1); });
   $("seed-rand").addEventListener("click", function () { setSeed(1 + Math.floor(Math.random() * 99999)); });
+  $("rand-all").addEventListener("click", randomiseAll);
   $("reset").addEventListener("click", function () { values = defaults(config); buildControls(); draw(); });
   $("dl-svg").addEventListener("click", downloadSVG);
   $("dl-png").addEventListener("click", downloadPNG);
