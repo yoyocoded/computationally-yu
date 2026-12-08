@@ -1,7 +1,7 @@
 // ---------- the people: beads on the wires ----------
 // (Ayush, 8 Dec: "keep the people as beads on the wires".) Everyone in
-// Atlas's ward is a bead threaded on the wires, one bead for every BEADS.per
-// people (2011 Census population, as in the old build). The people
+// Atlas's ward who has a phone is a bead threaded on the wires, one bead for
+// every BEADS.per people (Ayush, 8 Dec: adults with a phone, not everyone). The people
 // connected to Atlas right now are in the ward's own colour; everyone else
 // is greyed out. How many are connected rises and falls with the hour, as
 // in the old build: a fifth of the tower's people at 4 a.m., all of them at
@@ -18,6 +18,10 @@ import { mix } from "./breaks.js";
 
 export var BEADS = {
   per: 25,          // people for each bead
+  within: "ward",   // ward: everyone in the ward; reach: only the people living within Atlas's reach (place.js coverage)
+  phones: 0.53,     // the share of the ward's people who are adults with a phone, roughly: about 70% are
+                    // adults (Census 2011, urban Karnataka, approximate) and about 75% of urban adults own
+                    // a phone (NFHS-5, 2019-21: 69% of urban women, more of men). An estimate, not a measurement.
   size: 1.0,        // a bead's radius at the tower's foot, mm
   largest: 4,       // and never larger than this, however near the camera
   smallest: 0.08,   // or smaller than this, however far
@@ -42,7 +46,8 @@ export function buildBeads(wires, place, load, usage, scene, chance, page) {
       }
     });
   });
-  var count = Math.round(place.population / BEADS.per);
+  var everyone = BEADS.within === "reach" ? Math.PI * place.coverage * place.coverage * place.density : place.population;
+  var count = Math.round(everyone * BEADS.phones / BEADS.per);
   var live = Math.round(place.people * (0.2 + 0.8 * load) / BEADS.per);
   var out = [];
   if (!bits.length) return out;

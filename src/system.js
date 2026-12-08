@@ -30,7 +30,8 @@
 
 import { placeFor } from "./place.js";
 import { streamFor } from "./streams.js";
-import { makeScene, PEN } from "./scene.js";
+import { makeScene, PEN, hsl } from "./scene.js";
+import { framed } from "./frame.js";
 import { buildTower } from "./tower.js";
 import { makeCamera } from "./camera.js";
 import { loadAt } from "./load.js";
@@ -60,6 +61,20 @@ var PART_COLOURS = { legL: "#4aa3ff", legR: "#2fd1b5", spine: "#ffb030", head: "
 // to back, so the back of the tower fades but the head stays as strong.
 export var DEPTH = { fewer: 0.5, finer: 0.55, by: "ground" };   // B (Ayush, 8 Dec)
 
+// The look (8 Dec, trying ways to make it a better picture; all off is how
+// it was). quiet: the frame that isn't the body (bracing, struts, peak,
+// lower arms) fades this far into the paper and is drawn this much finer;
+// haze: the further steel and flesh fade this far into the paper; sky: the
+// paper glows this much towards the ink near the bottom of the page;
+// palette: null keeps the scene's own paper and ink, or a name from PALETTES;
+// frame: null, or { zoom } to stand the tower larger, its feet near the
+// bottom of the page.
+export var LOOK = { quiet: 0, haze: 0, sky: 0, palette: null, frame: null };
+var PALETTES = {
+  indigo: { paper: hsl(228, 45, 9), ink: hsl(40, 25, 90) },     // a night sky, warm white steel
+  sodium: { paper: hsl(22, 40, 8), ink: hsl(38, 55, 86) }       // a street-lamp brown, amber-white steel
+};
+
 var EYE = 17;         // the camera's height (camera.js), for measuring across the ground
 var WIRE = 0.4;       // each wire strand's weight, as a share of the steel's pen (Ayush, 8 Dec: fainter)
 var BACK = 0.55;      // the wires running away behind the tower fade this far into the paper (Ayush, 8 Dec: less noise)
@@ -87,7 +102,17 @@ export function draw(pen, p, chance, page) {
   var posed = buildSkeleton(tower, fig.pose, fig.shape);
   tower = bendTower(tower, rest, posed, load, p.media);
 
+  if (LOOK.palette) { scene.paper = PALETTES[LOOK.palette].paper; scene.ink = PALETTES[LOOK.palette].ink; }
   pen.layer("paper").stroke(scene.paper).fill(scene.paper).weight(0).rect(0, 0, page.width, page.height);
+  if (LOOK.sky) {                                   // the glow, in bands from halfway down the page
+    for (var band = 0; band < 40; band++) {
+      var c = mix(scene.paper, scene.ink, LOOK.sky * Math.pow((band + 1) / 40, 2));
+      var y0 = page.height * (0.5 + 0.5 * band / 40);
+      pen.stroke(c).fill(c).rect(0, y0, page.width, page.height - y0);
+    }
+  }
+  // the frame: everything after this is drawn larger, its feet near the bottom (frame.js)
+  if (LOOK.frame) pen = framed(pen, page, camera.project([0, 0, 0]), LOOK.frame.zoom);
   pen.layer("tower").fill(null).stroke(scene.ink).weight(PEN);
 
   // how far each piece of steel is from the camera, 0 the nearest, 1 the furthest
@@ -114,7 +139,8 @@ export function draw(pen, p, chance, page) {
     var extra = p.steel * load * SHARE[m.role] * near;
     var far = farOf[mi];
     extra *= 1 - DEPTH.fewer * far;                 // depth: fewer strands further away...
-    pen.weight(PEN * (1 - DEPTH.finer * far));      // ...and finer ones
+    var quiet = parts[mi] ? 0 : LOOK.quiet;         // the look: the frame that isn't the body goes quiet
+    pen.weight(PEN * (1 - DEPTH.finer * far) * (1 - 0.5 * quiet));      // ...and finer ones
     var n = 1 + Math.round(extra / scene.gap);      // the hairline, plus a strand for every gap's worth of load
     var gapA = scene.gap * sa / near, gapB = scene.gap * sb / near;
 
@@ -124,7 +150,8 @@ export function draw(pen, p, chance, page) {
     var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
     var nx = -dy / len, ny = dx / len;
     var part = GUIDE.body ? parts[mi] : null;
-    pen.stroke(part ? PART_COLOURS[part] : scene.ink);
+    pen.stroke(part ? PART_COLOURS[part] : mix(scene.ink, scene.paper, Math.min(0.85, quiet + LOOK.haze * far)));
+    if (quiet) n = 1 + Math.round((n - 1) * (1 - quiet));
     for (var k = 0; k < n; k++) {
       var i = k - (n - 1) / 2;
       pen.line(a[0] + nx * i * gapA, a[1] + ny * i * gapA, b[0] + nx * i * gapB, b[1] + ny * i * gapB);
@@ -171,7 +198,7 @@ export function draw(pen, p, chance, page) {
   pieces.forEach(function (s) {
     if (s.colours) return;
     pen.weight(PEN * (1 - DEPTH.finer * s.far));
-    pen.polyline(s.pts, false);
+    pen.stroke(mix(scene.ink, scene.paper, LOOK.haze * s.far)).polyline(s.pts, false);
   });
   // the broken ones on top, in their colours: each run of one colour as one line
   pen.layer("dropped calls").fill(null);
