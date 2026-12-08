@@ -44,9 +44,9 @@ import { bendTower } from "./bends.js";
 import { drawWire } from "./wirestyle.js";
 import { buildSwells } from "./swell.js";
 import { buildBreaks, BREAKS, mix } from "./breaks.js";
-import { buildBeads } from "./beads.js";
+import { buildBeads, wardColour } from "./beads.js";
 import { buildSignal } from "./signal.js";
-import { buildTraffic } from "./traffic.js";
+import { buildTraffic, TRAFFIC } from "./traffic.js";
 
 // A guide, not part of the work: GUIDE.body colours each body part's steel
 // and draws its centre line on top (its own layer, so it can't be mistaken
@@ -206,8 +206,11 @@ export function draw(pen, p, chance, page) {
   }
   if (LOOK.traffic) {
     pen.layer("traffic").weight(PEN * 2.5);
+    var star = TRAFFIC.colour === "white" ? scene.ink
+             : TRAFFIC.colour === "ward" ? wardColour(streamFor(place.ward, "people")) : TRAFFIC.colour;
     buildTraffic(place.people, load, p.media, view, page.margin, streamFor(place.ward, "traffic")).forEach(function (t) {
-      var c = mix(scene.ink, scene.paper, 0.1 + 0.45 * t.glow);   // white, some brighter than others
+      // faint, some brighter than others
+      var c = mix(star, scene.paper, TRAFFIC.faint[0] + (TRAFFIC.faint[1] - TRAFFIC.faint[0]) * t.glow);
       if (t.b) pen.fill(null).stroke(c).line(t.a[0], t.a[1], t.b[0], t.b[1]);
       else pen.stroke(c).fill(c).circle(t.a[0], t.a[1], t.r);
     });

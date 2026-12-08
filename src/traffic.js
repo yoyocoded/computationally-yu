@@ -22,7 +22,10 @@ export var TRAFFIC = {
   dot: 0.45,       // mm, a call's dot
   sky: 0.75,       // stars only fill the top part of the paper (share of its height)
   row: 7,          // rows: mm between lines
-  gap: [2, 6]      // rows: mm between marks along a line
+  gap: [2, 6],     // rows: mm between marks along a line
+  apart: 1.5,      // stars: mm kept clear around every mark, so none touch
+  faint: [0.45, 0.8],  // how far each mark fades into the paper (brightest, faintest)
+  colour: "white"  // "white", "ward" (the ward's bead colour), or a colour such as "#9fb8d8"
 };
 
 export function buildTraffic(people, load, media, view, margin, chance) {
@@ -47,11 +50,21 @@ export function buildTraffic(people, load, media, view, margin, chance) {
     return out;
   }
   for (var k = 0; k < n; k++) {
-    // more of them higher up, thinning towards the tower
-    var h = Math.pow(chance.random(), 1.6);
-    var m = mark(chance.range(x0, x1), y0 + (y1 - y0) * h);
-    if (m.b && m.b[0] > x1) m.b[0] = x1;
-    out.push(m);
+    // more of them higher up, thinning towards the tower; a few tries to
+    // find a spot clear of every other mark, otherwise this one is left out
+    for (var tries = 0; tries < 12; tries++) {
+      var h = Math.pow(chance.random(), 1.6);
+      var m = mark(chance.range(x0, x1), y0 + (y1 - y0) * h);
+      if (m.b && m.b[0] > x1) m.b[0] = x1;
+      if (out.every(function (o) { return clear(m, o); })) { out.push(m); break; }
+    }
   }
   return out;
+}
+
+// two marks are clear when their boxes, grown by TRAFFIC.apart, don't overlap
+function clear(m, o) {
+  var g = TRAFFIC.apart + m.r + o.r;
+  var mx1 = m.b ? m.b[0] : m.a[0], ox1 = o.b ? o.b[0] : o.a[0];
+  return m.a[0] > ox1 + g || o.a[0] > mx1 + g || Math.abs(m.a[1] - o.a[1]) > g;
 }

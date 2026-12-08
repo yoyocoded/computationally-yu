@@ -32,7 +32,7 @@ export var BEADS = {
 
 export function buildBeads(wires, place, load, usage, scene, chance, view) {
   // the ward's colour
-  var colour = hsl(chance.range(BEADS.hues[0], BEADS.hues[1]), chance.range(65, 90), chance.range(55, 68));
+  var colour = wardColour(chance);
   var grey = mix(scene.ink, scene.paper, BEADS.grey);
   // every stretch of wire on the page, weighted by its length there
   var bits = [], total = 0;
@@ -64,6 +64,12 @@ export function buildBeads(wires, place, load, usage, scene, chance, view) {
     out.push({ x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, r: r, colour: on ? colour : grey, on: on, side: bit.side });
   }
   return out;
+}
+
+// the ward's colour: the first thing drawn from the ward's "people" stream,
+// so anything else that asks for it (the stars, traffic.js) gets the same one
+export function wardColour(chance) {
+  return hsl(chance.range(BEADS.hues[0], BEADS.hues[1]), chance.range(65, 90), chance.range(55, 68));
 }
 
 function onPage(q, view) { return q[0] >= view.x0 && q[0] <= view.x1 && q[1] >= view.y0 && q[1] <= view.y1; }
