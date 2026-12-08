@@ -48,6 +48,7 @@ import { buildBeads, wardColour } from "./beads.js";
 import { buildSignal } from "./signal.js";
 import { buildTraffic, TRAFFIC } from "./traffic.js";
 import { tightenLattice } from "./lattice.js";
+import { buildNoise } from "./noise.js";
 
 // A guide, not part of the work: GUIDE.body colours each body part's steel
 // and draws its centre line on top (its own layer, so it can't be mistaken
@@ -92,13 +93,14 @@ export var DEPTH = { fewer: 0.5, finer: 0.55, by: "ground" };   // B (Ayush, 8 D
 //   forward; the further behind it they are, the more they fade, up to this
 //   much, and they are drawn as finely as the furthest steel (Ayush, 8 Dec:
 //   "the shoulders are brighter than the head when they're supposed to be behind it")
+// noise: the dropped calls as knots of red squiggles among the stars (noise.js)
 // headBack: the head's back face fades this much further, so its front reads (H1)
 // gaps: where nearer steel crosses further steel, the further one breaks for
 //   this many mm either side, plus the nearer one's width (H2); 0 for none
 export var LOOK = { quiet: 0.2, haze: 0.15, sky: 0.12, skyFrom: 0.7, palette: null, frame: { zoom: 1.3 }, strands: "all",
                     signal: false, traffic: false,
                     tint: 0.35, soak: { strength: 0.7, reach: 0.6 }, faces: 0.5,
-                    thick: { near: 1.5, far: 0.3 }, lattice: true, behind: 0, headBack: 0, gaps: 0 };   // Ayush, 8 Dec: framed on black, haze 0.15
+                    thick: { near: 1.5, far: 0.3 }, lattice: true, noise: true, behind: 0, headBack: 0, gaps: 0 };   // Ayush, 8 Dec: framed on black, haze 0.15
 var PALETTES = {
   indigo: { paper: hsl(228, 45, 9), ink: hsl(40, 25, 90) },     // a night sky, warm white steel
   sodium: { paper: hsl(22, 40, 8), ink: hsl(38, 55, 86) }       // a street-lamp brown, amber-white steel
@@ -107,6 +109,7 @@ var PALETTES = {
 var EYE = 17;         // the camera's height (camera.js), for measuring across the ground
 var WIRE = 0.4;       // each wire strand's weight, as a share of the steel's pen (Ayush, 8 Dec: fainter)
 var BACK = 0.55;      // the wires running away behind the tower fade this far into the paper (Ayush, 8 Dec: less noise)
+var WIRE_STEEL = 4;   // the wires are built as if the steel dial were at 4 mm, whatever it is
 var WIRE_LOAD = 0.5;  // how thick the wires get at their heaviest, as a share of the steel dial
 
 // How much of the weight each kind of member takes. The legs hold the most,
@@ -239,6 +242,14 @@ export function draw(pen, p, chance, page) {
     });
     pen.fill(null);
   }
+  // the dropped calls: knots of bright red squiggles among the stars (noise.js)
+  if (LOOK.noise) {
+    var stars = Math.round(place.people * (0.2 + 0.8 * load) / TRAFFIC.per);
+    pen.layer("dropped calls").fill(null).stroke(BREAKS.red).weight(PEN * 2);
+    buildNoise(stars, p.dropped, view, page.margin, streamFor(place.ward, "noise")).forEach(function (bundle) {
+      bundle.forEach(function (pts) { pen.polyline(pts, false); });
+    });
+  }
 
   pen.layer("tower").fill(null).stroke(scene.ink).weight(PEN);
   var shoulderH = tower.shape.ground - tower.shape.shoulder;   // the head is the steel above the shoulders
@@ -254,9 +265,10 @@ export function draw(pen, p, chance, page) {
   headDepth /= Math.max(1, headCount);
   var headWide = 2 * bodyHalf(tower.shape, tower.shape.shoulder);   // the body's width at the shoulders
   tower.members.forEach(function (m, mi) {
-    // Each member is a hairline (one strand) plus its share of the load:
-    //   width = hairline + steel dial × load × share
-    // At 4 a.m. the load is 0 and every member is a single hairline; it is
+    // Each member is a hairline (one strand) plus its share of the steel:
+    //   width = hairline + steel dial × share
+    // (Until 8 Dec this was × the hour's load too; Ayush took the hour out,
+    // so the steel is as thick at 4 a.m. as at 10 p.m.) It is
     // never fewer than one strand, so Atlas is never empty (rule 1). The
     // width is built from more 0.25 mm strands side by side. (Until 8 Dec it
     // was never a thicker pen, a plotter's rule; now LOOK.thick also thickens
@@ -267,7 +279,7 @@ export function draw(pen, p, chance, page) {
     // sit the scene's gap apart, and they draw closer together towards the far
     // end, by exactly as much as the camera shrinks it there.
     var sa = camera.scale(m.a), sb = camera.scale(m.b), near = Math.max(sa, sb);
-    var extra = p.steel * load * SHARE[m.role] * near;
+    var extra = p.steel * SHARE[m.role] * near;     // (Ayush, 8 Dec: the hour no longer thickens the steel)
     var far = farOf[mi];
     extra *= 1 - DEPTH.fewer * far;                 // depth: fewer strands further away...
     var quiet = parts[mi] ? 0 : LOOK.quiet;         // the look: the frame that isn't the body goes quiet
@@ -345,7 +357,7 @@ export function draw(pen, p, chance, page) {
   // are the load Atlas carries (Ayush, 8 Dec): the busier the hour and the
   // more of it is media, the heavier they are, built from more strands side
   // by side and sagging deeper, and the heavier they drag its arms (bends.js)
-  var wireStrands = 1 + Math.round(p.steel * heavy * WIRE_LOAD / scene.gap);
+  var wireStrands = 1 + Math.round(WIRE_STEEL * heavy * WIRE_LOAD / scene.gap);   // not the steel dial (Ayush, 8 Dec)
   pen.layer("wires").fill(null);
   wires.forEach(function (w) {
     w.sides.forEach(function (pts, side) {          // side 0 runs towards us, side 1 away behind the tower

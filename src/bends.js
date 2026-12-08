@@ -31,13 +31,15 @@ import { bodyHalf } from "./tower.js";
 
 export var BEND = {
   full: 60,        // the media share (%) at which the steel takes the pose in full (above it, further)
+  pose: 1.25,      // how far the steel takes the pose, now the same for every media share
+                   // (Ayush, 8 Dec: media no longer bends Atlas; 1.25 is how far it went at 75%)
   droop: 0.5       // each cross-arm droops under its wire, the tip lower by this
                    // share of the arm's length, at the heaviest
 };
 
 export function bendTower(tower, rest, posed, load, media) {
   var S = tower.shape;
-  var depth = media / BEND.full, heavy = load * media / 100;
+  var depth = BEND.pose, heavy = load * media / 100;   // media still weighs on the wires (heavy)
   if (depth <= 0 || load <= 0) return Object.assign({}, tower, { move: function (q) { return q; } });
   var hs = S.ground - S.split, hsh = S.ground - S.shoulder, htop = S.ground - S.top;
   var body = hsh - hs, neck = htop - hsh;
