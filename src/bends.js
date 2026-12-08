@@ -1,14 +1,16 @@
 // ---------- the bends: the tower gives way as a body ----------
 // The rebuild, step 3 (8 Dec). Under the hour's weight the tower's own
-// lines bend like a body slumping: the hips sink and shift over the leg
-// taking the weight, the knees buckle forward, the back curls towards us,
-// leans and turns, and the head drops between the arms.
+// lines bend like a body bearing a load: the wires it carries grow heavy
+// and drag its arms down (Ayush, 8 Dec: "the wires could turn into the load
+// it's carrying"), the hips sink and shift over the leg taking the weight,
+// the knees buckle, the shoulders hunch and the head drops.
 //
 // Every point of the steel is moved by one smooth rule, so two pieces of
 // steel that meet at a joint always move together there: the tower bends,
-// but it can never tear ("the tower never breaks", Ayush, 8 Dec). Some
-// things never move: the feet on the ground and the tip of every cross-arm.
-// The body hangs between them, the peak bowing with the head.
+// but it can never tear ("the tower never breaks", Ayush, 8 Dec). The feet
+// never leave the ground. Each cross-arm moves with the shoulders it leaves
+// from and droops towards its tip under the wire's weight; the tips only
+// ever move straight down. The peak bows with the head.
 //
 // How far it goes: the ward's own choices (figure.js) × the hour's load ×
 // the media dial (Ayush, 8 Dec: "media driving how deep the bends go"). At
@@ -28,16 +30,17 @@ export var BEND = {
   sink: 0.3,       // the hips sink, a share of the legs' height
   shift: 0.35,     // the hips shift over the weighted leg, a share of the hips' half-width
   tilt: 0.3,       // the hip over the weighted leg rides higher
-  knee: 0.16,      // the knees come forward, a share of the legs' height
-  buckle: 0.12,    // and buckle inwards
-  lean: 0.5,       // the shoulders lean over, a share of the body's length (split to shoulders)
+  knee: 0.2,       // the knees come forward, a share of the legs' height
+  buckle: 0.2,     // and buckle inwards
+  lean: 0.15,      // the shoulders lean over, a share of the body's length (split to shoulders)
   bow: 0.2,        // the back curls forward, towards us
-  drop: 0.3,       // and the shoulders drop as it curls
+  drop: 0.25,      // and the shoulders drop as it curls
   twist: 12,       // degrees the shoulders turn on the hips
   head: 0.3,       // the head comes forward, a share of the neck's length (shoulders to the top)
-  headDrop: 0.6,   // and down
-  headTilt: 0.8,   // and falls to one side
-  shrug: 0.25      // the shoulder on the side it leans to drops, the other rises
+  headDrop: 0.9,   // and down
+  headTilt: 0.4,   // and falls to one side
+  shrug: 0.15,     // the shoulder on the side it leans to drops, the other rises
+  droop: 0.5       // each cross-arm droops under its wire, the tip lower by this share of the arm's length
 };
 
 export function bendTower(tower, choice, load, media) {
@@ -81,15 +84,17 @@ export function bendTower(tower, choice, load, media) {
             d[1] - choice.head * B.headDrop * neck * e * lift,
             d[2] + choice.head * B.head * neck * e * lift];
   }
-  // how far a point moves: out on a cross-arm (level: which one, from the
-  // steel it belongs to), less the further out, none at the tip
+  // how far a point moves. Out on a cross-arm (level: which one, from the
+  // steel it belongs to) it goes down with the shoulders, droops further the
+  // further out it is, and moves less sideways: the tip goes straight down.
   function moved(q, level) {
     var x = q[0], h = q[1], z = q[2], edge = bodyHalf(S, S.ground - h), d;
     if (Math.abs(x) > edge + 0.01 && h > 0) {
       var arm = arms.filter(function (a) { return a.level === level; })[0] ||
                 arms.reduce(function (a, b) { return Math.abs(b.h - h) < Math.abs(a.h - h) ? b : a; });
       var f = Math.min(1, (Math.abs(x) - edge) / Math.max(1, arm.reach - edge));
-      d = inBody(Math.sign(x) * edge, h, z).map(function (c) { return c * (1 - f); });
+      var root = inBody(Math.sign(x) * edge, h, z);
+      d = [root[0] * (1 - f), root[1] - B.droop * (arm.reach - edge) * e * f, root[2] * (1 - f)];
     } else d = inBody(x, h, z);
     return [x + d[0], h + d[1], z + d[2]];
   }

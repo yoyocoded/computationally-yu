@@ -42,7 +42,8 @@ export var GUIDE = { body: false };
 var PART_COLOURS = { legL: "#4aa3ff", legR: "#2fd1b5", spine: "#ffb030", head: "#ff6fb5",
                      armL: "#ff5a4a", armR: "#c77dff", beam: "#b8b8b8" };
 
-var WIRE = 0.4;   // the wires' weight, as a share of the steel's pen (Ayush, 8 Dec: fainter)
+var WIRE = 0.4;       // each wire strand's weight, as a share of the steel's pen (Ayush, 8 Dec: fainter)
+var WIRE_LOAD = 0.5;  // how thick the wires get at their heaviest, as a share of the steel dial
 
 // How much of the weight each kind of member takes. The legs hold the most,
 // then the spine, then the shoulders and arms; the bracing takes little.
@@ -93,18 +94,34 @@ export function draw(pen, p, chance, page) {
     }
   });
 
-  // the wires: one from every cross-arm tip, a single fine line each, fainter
-  // than the steel so they stay in the background (Ayush, 8 Dec)
+  // the wires: one from every cross-arm tip, fainter than the steel. They
+  // are the load Atlas carries (Ayush, 8 Dec): the busier the hour and the
+  // more of it is media, the heavier they are, built from more strands side
+  // by side and sagging deeper, and the heavier they drag its arms (bends.js)
+  var heavy = load * p.media / 100;
+  var wireStrands = 1 + Math.round(p.steel * heavy * WIRE_LOAD / scene.gap);
   pen.layer("wires").fill(null).stroke(scene.ink).weight(PEN * WIRE);
-  buildWires(tower, camera, page).forEach(function (w) {
+  buildWires(tower, camera, page, null, heavy).forEach(function (w) {
     pen.line(w.insulator[0][0], w.insulator[0][1], w.insulator[1][0], w.insulator[1][1]);
-    w.sides.forEach(function (pts) { pen.polyline(pts, false); });
+    w.sides.forEach(function (pts) {
+      for (var k = 0; k < wireStrands; k++) pen.polyline(beside(pts, (k - (wireStrands - 1) / 2) * scene.gap), false);
+    });
   });
 
   if (GUIDE.body) {
     Object.keys(lines).forEach(function (k) { lines[k] = lines[k].map(tower.move); });   // bent with the steel
     drawBodyLines(pen, lines, camera);
   }
+}
+
+// a line drawn alongside another, a set distance to one side
+function beside(pts, by) {
+  if (!by) return pts;
+  return pts.map(function (q, i) {
+    var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+    return [q[0] - dy / len * by, q[1] + dx / len * by];
+  });
 }
 
 // the guide: each part's centre line, bold, with a dot at every point
