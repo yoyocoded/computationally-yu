@@ -106,7 +106,7 @@ export function bodyHalf(S, y) {
 
 export function buildTower(page, chance) {
   var S = makeShape(page, chance);
-  var members = [];
+  var members = [], panels = [];   // panels: every braced face, by its four corners (for lattice.js)
   // A point of the tower in 3D: x across (0 is the tower's centre line),
   // y down the page as in makeShape, z towards the camera (0 is the tower's
   // middle). It is stored as [across, height above the ground, depth].
@@ -134,6 +134,7 @@ export function buildTower(page, chance) {
       add(P(c[0] * half(y0), y0, c[1] * half(y0)), P(c[0] * half(y1), y1, c[1] * half(y1)), chord, { line: "corner" + c[0] + c[1] });
     });
     FACES.forEach(function (F) {
+      panels.push([F(-1, y0), F(1, y0), F(-1, y1), F(1, y1)]);
       if (pattern === "X") {
         add(F(-1, y0), F(1, y1), "brace");
         add(F(1, y0), F(-1, y1), "brace");
@@ -170,12 +171,15 @@ export function buildTower(page, chance) {
         add(outer(s, zs, y0), outer(s, zs, y1), "leg", { line: "outer" + s + zs });
         add(inner(s, zs, y0), inner(s, zs, y1), "leg", { line: "inner" + s + zs });
         // front and back faces of the leg: a zigzag between its two edges
+        panels.push([outer(s, zs, y0), inner(s, zs, y0), outer(s, zs, y1), inner(s, zs, y1)]);
         if (i % 2) add(outer(s, zs, y0), inner(s, zs, y1), "brace");
         else add(inner(s, zs, y0), outer(s, zs, y1), "brace");
         if (!top) add(outer(s, zs, y1), inner(s, zs, y1), "strut");
       });
       // the outer face (the tower's own side) keeps the tower's bracing; the inner face a zigzag
       var side = s < 0 ? FACES[2] : FACES[3];
+      panels.push([side(-1, y0), side(1, y0), side(-1, y1), side(1, y1)]);
+      panels.push([inner(s, 1, y0), inner(s, -1, y0), inner(s, 1, y1), inner(s, -1, y1)]);
       if (S.lowerBrace === "X") { add(side(-1, y0), side(1, y1), "brace"); add(side(1, y0), side(-1, y1), "brace"); }
       else if (S.lowerBrace === "K") { add(side(-1, y0), side(0, y1), "brace"); add(side(1, y0), side(0, y1), "brace"); }
       else if (i % 2) add(side(-1, y0), side(1, y1), "brace"); else add(side(1, y0), side(-1, y1), "brace");
@@ -239,5 +243,5 @@ export function buildTower(page, chance) {
     add(P(-wb, yb, -zb), P(wb, yb, -zb), "strut");
   }
 
-  return { shape: S, members: members, tips: tips, height: S.ground - S.peak };
+  return { shape: S, members: members, tips: tips, panels: panels, height: S.ground - S.peak };
 }

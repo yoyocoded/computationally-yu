@@ -47,6 +47,7 @@ import { buildBreaks, BREAKS, mix } from "./breaks.js";
 import { buildBeads, wardColour } from "./beads.js";
 import { buildSignal } from "./signal.js";
 import { buildTraffic, TRAFFIC } from "./traffic.js";
+import { tightenLattice } from "./lattice.js";
 
 // A guide, not part of the work: GUIDE.body colours each body part's steel
 // and draws its centre line on top (its own layer, so it can't be mistaken
@@ -78,8 +79,19 @@ export var DEPTH = { fewer: 0.5, finer: 0.55, by: "ground" };   // B (Ayush, 8 D
 // dropped call cut, the colour bleeding back into ink) or "wound" (only the
 // cut ones, and only their colour, fading into the paper).
 // signal, traffic: what fills the empty sky (signal.js, traffic.js), off or on.
-export var LOOK = { quiet: 0.2, haze: 0.15, sky: 0.12, skyFrom: 0.5, palette: null, frame: { zoom: 1.3 }, strands: "all",
-                    signal: false, traffic: false };   // Ayush, 8 Dec: framed on black, haze 0.15
+// (Ayush, 8 Dec, agreed as one list, then tried together:)
+// tint: the glow takes this much of the ward's colour (the colour of its connected beads)
+// soak: the ward's colour seeps into the steel from where the wires hang:
+//   strength, at the tips; reach, how far down it goes (share of the tower's height)
+// faces: the face of the tower nearest you stays bright, and the face behind
+//   fades this much further into the paper, so the two lattices cross in depth
+// thick: steel nearest the camera is drawn with a pen this many times the
+//   usual, the furthest this many (null: as before)
+// lattice: more cross-bracing appears in the panels as the load grows (lattice.js)
+export var LOOK = { quiet: 0.2, haze: 0.15, sky: 0.12, skyFrom: 0.7, palette: null, frame: { zoom: 1.3 }, strands: "all",
+                    signal: false, traffic: false,
+                    tint: 0.35, soak: { strength: 0.7, reach: 0.6 }, faces: 0.5,
+                    thick: { near: 1.5, far: 0.3 }, lattice: true };   // Ayush, 8 Dec: framed on black, haze 0.15
 var PALETTES = {
   indigo: { paper: hsl(228, 45, 9), ink: hsl(40, 25, 90) },     // a night sky, warm white steel
   sodium: { paper: hsl(22, 40, 8), ink: hsl(38, 55, 86) }       // a street-lamp brown, amber-white steel
@@ -100,6 +112,8 @@ export function draw(pen, p, chance, page) {
   var tower = buildTower(page, streamFor(place.ward, "tower")); // and another
   var camera = makeCamera(page);                                // the same for every ward
   var load = loadAt(p.minute);                                  // 0 at 4 a.m., 1 at 10 p.m.
+  if (LOOK.lattice) tightenLattice(tower, load, streamFor(place.ward, "lattice"));   // the lattice tightens under load
+  var ward = wardColour(streamFor(place.ward, "people"));       // the ward's colour, as its beads have it
   // the body parts are named on the straight tower (body.js), then the
   // tower bends as a body under the hour's weight (bends.js)
   var parts = tower.members.map(function (m) { return partOf(m, tower.shape); });
@@ -116,7 +130,8 @@ export function draw(pen, p, chance, page) {
   pen.layer("paper").stroke(scene.paper).fill(scene.paper).weight(0).rect(0, 0, page.width, page.height);
   if (LOOK.sky) {                                   // the glow, in bands from skyFrom down the page
     for (var band = 0; band < 40; band++) {
-      var c = mix(scene.paper, scene.ink, LOOK.sky * Math.pow((band + 1) / 40, 2));
+      var glow = LOOK.tint ? mix(scene.ink, ward, LOOK.tint) : scene.ink;
+      var c = mix(scene.paper, glow, LOOK.sky * Math.pow((band + 1) / 40, 2));
       var y0 = page.height * (LOOK.skyFrom + (1 - LOOK.skyFrom) * band / 40);
       pen.stroke(c).fill(c).rect(0, y0, page.width, page.height - y0);
     }
@@ -236,7 +251,13 @@ export function draw(pen, p, chance, page) {
     var far = farOf[mi];
     extra *= 1 - DEPTH.fewer * far;                 // depth: fewer strands further away...
     var quiet = parts[mi] ? 0 : LOOK.quiet;         // the look: the frame that isn't the body goes quiet
-    pen.weight(PEN * (1 - DEPTH.finer * far) * (1 - 0.5 * quiet));      // ...and finer ones
+    // which face of the tower it is on: 0 the face nearest you, 1 the face behind
+    var sm = straight[mi], wide = Math.max(1e-6, Math.abs(sm.a[0]), Math.abs(sm.a[2]), Math.abs(sm.b[0]), Math.abs(sm.b[2]));
+    var back = (1 - (sm.a[2] + sm.b[2]) / 2 / wide) / 2;
+    if (LOOK.faces) quiet *= Math.min(1, 2 * back);  // the near face's lattice is not quiet at all
+    var fade = Math.min(0.9, quiet + LOOK.haze * far + (LOOK.faces || 0) * Math.pow(back, 1.5));
+    if (LOOK.thick) pen.weight(PEN * (LOOK.thick.near + (LOOK.thick.far - LOOK.thick.near) * far) * (1 - 0.5 * quiet));
+    else pen.weight(PEN * (1 - DEPTH.finer * far) * (1 - 0.5 * quiet));      // ...and finer ones
     var n = 1 + Math.round(extra / scene.gap);      // the hairline, plus a strand for every gap's worth of load
     var gapA = scene.gap * sa / near, gapB = scene.gap * sb / near;
 
@@ -246,7 +267,14 @@ export function draw(pen, p, chance, page) {
     var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
     var nx = -dy / len, ny = dx / len;
     var part = GUIDE.body ? parts[mi] : null;
-    pen.stroke(part ? PART_COLOURS[part] : mix(scene.ink, scene.paper, Math.min(0.85, quiet + LOOK.haze * far)));
+    var colour = mix(scene.ink, scene.paper, fade);
+    if (LOOK.soak) {                                // the ward's colour, seeping down from the wires
+      var mm = [(m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2, (m.a[2] + m.b[2]) / 2], d = Infinity;
+      tower.tips.forEach(function (t) { d = Math.min(d, Math.hypot(mm[0] - t.at[0], mm[1] - t.at[1], mm[2] - t.at[2])); });
+      var soak = LOOK.soak.strength * Math.pow(Math.max(0, 1 - d / (LOOK.soak.reach * tower.height)), 1.5);
+      colour = mix(colour, mix(ward, scene.paper, fade), soak);
+    }
+    pen.stroke(part ? PART_COLOURS[part] : colour);
     if (quiet) n = 1 + Math.round((n - 1) * (1 - quiet));
     for (var k = 0; k < n; k++) {
       var i = k - (n - 1) / 2;
