@@ -19,7 +19,7 @@
 // Returns the strands, each { pts, far }.
 
 export var SWELL = {
-  style: "belly",  // spindle: nested lenses; belly: fullest near the upper joint; fibre: fanning and crossing
+  style: "belly",  // Ayush, 8 Dec. spindle: nested lenses; belly: fullest near the upper joint; fibre: fanning and crossing
   count: 4,        // strands on each bone at the busiest hour
   depth: 0.1,      // how far the furthest swells out, as a share of the whole line's length (Ayush: 0.1)
   belly: 0.35,     // belly: where the fullest part sits, as a share of the way down from the upper joint
