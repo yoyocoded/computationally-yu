@@ -9,7 +9,9 @@
 // The tower is built in 3D, with four legs, front and back faces and
 // cross-arms with depth, so the camera (camera.js) can look up at it as you
 // would standing near its feet. Every piece of steel is a "member", a straight
-// line from one joint (a) to another (b), labelled with its role:
+// line from one joint (a) to another (b), labelled with its role (and, for
+// the long lines of steel a strand can follow from end to end, its line:
+// which corner, leg edge or cross-arm chord it is part of):
 //   leg       the four corner lines from the ground up to the waist, and
 //             below the split, the inner edges of the two separate legs
 //   spine     the four corner lines from the waist up to the top of the body
@@ -129,7 +131,7 @@ export function buildTower(page, chance) {
   // lines, and the same bracing pattern on all four faces
   function panel(y0, y1, chord, pattern, i) {
     [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (c) {
-      add(P(c[0] * half(y0), y0, c[1] * half(y0)), P(c[0] * half(y1), y1, c[1] * half(y1)), chord);
+      add(P(c[0] * half(y0), y0, c[1] * half(y0)), P(c[0] * half(y1), y1, c[1] * half(y1)), chord, { line: "corner" + c[0] + c[1] });
     });
     FACES.forEach(function (F) {
       if (pattern === "X") {
@@ -165,8 +167,8 @@ export function buildTower(page, chance) {
     for (var i = 0; i < L.length - 1; i++) {
       var y0 = L[i], y1 = L[i + 1], top = i === L.length - 2;
       [-1, 1].forEach(function (zs) {
-        add(outer(s, zs, y0), outer(s, zs, y1), "leg");
-        add(inner(s, zs, y0), inner(s, zs, y1), "leg");
+        add(outer(s, zs, y0), outer(s, zs, y1), "leg", { line: "outer" + s + zs });
+        add(inner(s, zs, y0), inner(s, zs, y1), "leg", { line: "inner" + s + zs });
         // front and back faces of the leg: a zigzag between its two edges
         if (i % 2) add(outer(s, zs, y0), inner(s, zs, y1), "brace");
         else add(inner(s, zs, y0), outer(s, zs, y1), "brace");
@@ -214,8 +216,8 @@ export function buildTower(page, chance) {
       var info = { side: side, level: arm.level };
       [-1, 1].forEach(function (zs) {            // the back and the front of the arm
         var root = P(side * w, arm.y, zs * w), rootLow = P(side * wl, yLow, zs * wl);
-        add(root, tip, arm.role, info);
-        add(rootLow, tip, arm.role, Object.assign({ under: true }, info));
+        add(root, tip, arm.role, Object.assign({ line: "top" + zs }, info));
+        add(rootLow, tip, arm.role, Object.assign({ under: true, line: "under" + zs }, info));
         var mid = P(side * (w + (arm.reach - w) / 2), arm.y + S.droop / 2, zs * w / 2);
         add(rootLow, mid, "brace", info);
       });

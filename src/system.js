@@ -19,6 +19,7 @@
 //   bends.js    the tower's lines take the skeleton's pose, as deep as the media dial says
 //   wires.js    the wires through the cross-arm tips, towards us
 //   wirestyle.js how a wire is drawn, so it stands apart from the steel
+//   swell.js    the strands that swell off the body's lines, like muscle
 //
 //   pen    draws in millimetres
 //   p      the dials from config/params.json
@@ -36,6 +37,7 @@ import { partOf, bodyLines } from "./body.js";
 import { figureFor, buildSkeleton } from "./figure.js";
 import { bendTower } from "./bends.js";
 import { drawWire } from "./wirestyle.js";
+import { buildSwells } from "./swell.js";
 
 // A guide, not part of the work: GUIDE.body colours each body part's steel
 // and draws its centre line on top (its own layer, so it can't be mistaken
@@ -71,6 +73,7 @@ export function draw(pen, p, chance, page) {
   // the body parts are named on the straight tower (body.js), then the
   // tower bends as a body under the hour's weight (bends.js)
   var parts = tower.members.map(function (m) { return partOf(m, tower.shape); });
+  var straight = tower.members;                                 // kept, to put each line's pieces in order
   var lines = bodyLines(tower);
   // the ward's skeleton standing at 4 a.m. and posed at this hour (figure.js);
   // the steel follows it from the one to the other (bends.js)
@@ -88,6 +91,7 @@ export function draw(pen, p, chance, page) {
     return camera.depth([(m.a[0] + m.b[0]) / 2, h, (m.a[2] + m.b[2]) / 2]);
   });
   var dNear = Math.min.apply(null, dist), dFar = Math.max.apply(null, dist);
+  var farOf = dist.map(function (d) { return (d - dNear) / Math.max(1e-6, dFar - dNear); });
 
   tower.members.forEach(function (m, mi) {
     // Each member is a hairline (one strand) plus its share of the load:
@@ -103,7 +107,7 @@ export function draw(pen, p, chance, page) {
     // end, by exactly as much as the camera shrinks it there.
     var sa = camera.scale(m.a), sb = camera.scale(m.b), near = Math.max(sa, sb);
     var extra = p.steel * load * SHARE[m.role] * near;
-    var far = (dist[mi] - dNear) / Math.max(1e-6, dFar - dNear);
+    var far = farOf[mi];
     extra *= 1 - DEPTH.fewer * far;                 // depth: fewer strands further away...
     pen.weight(PEN * (1 - DEPTH.finer * far));      // ...and finer ones
     var n = 1 + Math.round(extra / scene.gap);      // the hairline, plus a strand for every gap's worth of load
@@ -120,6 +124,38 @@ export function draw(pen, p, chance, page) {
       var i = k - (n - 1) / 2;
       pen.line(a[0] + nx * i * gapA, a[1] + ny * i * gapA, b[0] + nx * i * gapB, b[1] + ny * i * gapB);
     }
+  });
+
+  // the swelling strands (swell.js): each long line of the body's steel,
+  // as it lands on the page, with the centre line of its body part
+  var centres = {};
+  Object.keys(lines).forEach(function (k) {
+    centres[k] = lines[k].map(function (q) { return camera.project(tower.move(q)); });
+  });
+  var chains = {};
+  tower.members.forEach(function (m, mi) {
+    if (!parts[mi] || !m.line) return;
+    var key = parts[mi] + "|" + m.line + "|" + (m.side || 0);
+    (chains[key] = chains[key] || { part: parts[mi], pieces: [] }).pieces.push(mi);
+  });
+  var lineList = Object.keys(chains).map(function (key) {
+    var c = chains[key];
+    // the pieces in order up the line, each from its lower end to its upper
+    c.pieces.sort(function (i, j) { return (straight[i].a[1] + straight[i].b[1]) - (straight[j].a[1] + straight[j].b[1]); });
+    var pts = [], far = 0;
+    c.pieces.forEach(function (i, n) {
+      var up = c.pieces.length === 1 || straight[i].a[1] <= straight[i].b[1];
+      var m = tower.members[i], ends = up ? [m.a, m.b] : [m.b, m.a];
+      if (n === 0) pts.push(camera.project(ends[0]));
+      pts.push(camera.project(ends[1]));
+      far += farOf[i] / c.pieces.length;
+    });
+    return { pts: pts, centre: centres[c.part], far: far };
+  });
+  pen.layer("swell").fill(null).stroke(scene.ink);
+  buildSwells(lineList, streamFor(place.ward, "swell"), load).forEach(function (s) {
+    pen.weight(PEN * (1 - DEPTH.finer * s.far));
+    pen.polyline(s.pts, false);
   });
 
   // the wires: one from every cross-arm tip, fainter than the steel. They
