@@ -234,20 +234,20 @@ export function draw(pen, p, chance, page) {
     pen.layer("traffic").weight(PEN * 2.5);
     var star = TRAFFIC.colour === "white" ? scene.ink
              : TRAFFIC.colour === "ward" ? wardColour(streamFor(place.ward, "people")) : TRAFFIC.colour;
-    buildTraffic(place.people, load, p.media, view, page.margin, streamFor(place.ward, "traffic")).forEach(function (t) {
+    var marks = buildTraffic(place.people, load, p.media, view, page.margin, streamFor(place.ward, "traffic"));
+    // the dropped calls: some stars break up into knots of red noise (noise.js)
+    var knots = LOOK.noise ? buildNoise(marks, p.dropped, streamFor(place.ward, "noise")) : [];
+    marks.forEach(function (t) {
+      if (t.dropped) return;                        // this one broke up: drawn as noise below
       // faint, some brighter than others
       var c = mix(star, scene.paper, TRAFFIC.faint[0] + (TRAFFIC.faint[1] - TRAFFIC.faint[0]) * t.glow);
       if (t.b) pen.fill(null).stroke(c).line(t.a[0], t.a[1], t.b[0], t.b[1]);
       else pen.stroke(c).fill(c).circle(t.a[0], t.a[1], t.r);
     });
-    pen.fill(null);
-  }
-  // the dropped calls: knots of bright red squiggles among the stars (noise.js)
-  if (LOOK.noise) {
-    var stars = Math.round(place.people * (0.2 + 0.8 * load) / TRAFFIC.per);
-    pen.layer("dropped calls").fill(null).stroke(BREAKS.red).weight(PEN * 2);
-    buildNoise(stars, p.dropped, view, page.margin, streamFor(place.ward, "noise")).forEach(function (bundle) {
-      bundle.forEach(function (pts) { pen.polyline(pts, false); });
+    pen.fill(null).layer("dropped calls");
+    knots.forEach(function (k) {
+      pen.weight(PEN * k.weight).stroke(mix(mix(BREAKS.red, BREAKS.orange, k.warm), scene.paper, k.fade));
+      k.lines.forEach(function (pts) { pen.polyline(pts, false); });
     });
   }
 

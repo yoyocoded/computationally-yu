@@ -18,7 +18,7 @@
       "max": 8,
       "step": 0.1,
       "value": 4,
-      "reason": "How thick the most heavily loaded steel is drawn, built up from fine strands. The more Atlas carries, the more of it is steel holding on."
+      "reason": "How thick Atlas's steel is drawn, built up from fine strands. A tower is never off: it is as heavy at 4 a.m. as at 10 p.m., whatever is passing through it."
     },
     {
       "key": "media",
@@ -28,7 +28,7 @@
       "max": 100,
       "step": 1,
       "value": 75,
-      "reason": "Calls and messages are light; media (video, music, games) is heavy, and video alone is about three quarters of all mobile data. A day of texting leaves Atlas upright under the beam; a day of streaming bends it over."
+      "reason": "Calls and messages are light; media (video, music, games) is heavy, and video alone is about three quarters of all mobile data. The more of the day is media, the heavier the wires hang, the further they drag Atlas's arms down, and the more of its stars stretch into long dashes."
     },
     {
       "key": "dropped",
@@ -38,7 +38,7 @@
       "max": 5,
       "step": 0.1,
       "value": 1.2,
-      "reason": "The regulator allows no more than 2% of calls to drop. Each dropped call breaks a stroke away from the figure: the outages. Up to 2% they are orange; past it they turn red, and Atlas is failing."
+      "reason": "The regulator allows no more than 2% of calls to drop (TRAI). A dropped call is a connection that broke up in the air: among the stars it becomes a knot of red noise. Past 2% the sky crowds with them, and Atlas is failing. Starts at 1.2%, Airtel's average reported in the Rajya Sabha."
     },
     {
       "key": "usage",
@@ -48,7 +48,7 @@
       "max": 3,
       "step": 0.1,
       "value": 1,
-      "reason": "An average Indian smartphone uses about 36 GB a month. The people a tower connects are the flesh on Atlas's steel: the more people in the ward, the more strands swell off its limbs. At 1× each person uses the average; each 0.1 more swells the strands a little further out from the bone, until at 3× Atlas is twice as heavy with what its people take."
+      "reason": "An average Indian smartphone uses about 36 GB a month. The people a tower connects hang on its wires as beads; at 1× each person uses the average, and up to 3× every connected bead swells with what its person takes."
     },
     {
       "key": "minute",
