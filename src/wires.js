@@ -1,7 +1,7 @@
 // ---------- the wires ----------
 // Every cross-arm tip carries a wire. The line runs almost straight towards
-// us: each wire comes from far behind the tower, passes through the short
-// insulator hanging under its tip, and carries on out in front, sweeping up
+// us: each wire comes from far behind the tower, passes through its tip,
+// and carries on out in front, sweeping up
 // and off the top of the page over our heads. Behind the tower all the wires
 // run together into one vanishing point, low down near its base (the camera
 // looks steeply up, so the horizon is low). Each sags between towers.
@@ -11,7 +11,8 @@
 //
 // All lengths in drawing units (10 units ≈ 1 metre).
 
-var INSULATOR = 22;    // how far below the tip the wire hangs (about 2 m)
+var INSULATOR = 0;     // how far below the tip the wire hangs: none, the arm tip touches
+                       // the wire directly (Ayush, 8 Dec; it was 22, about 2 m, on an insulator)
 var LINE = 80;         // degrees: how far the line turns from running straight across (0)
                        // towards running straight at us (90); Ayush chose 80: the wires come
                        // from behind the tower, through the arms, and out towards us

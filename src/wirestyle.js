@@ -15,7 +15,7 @@
 // No randomness.
 
 export var WIRESTYLE = {
-  style: "plain",
+  style: "bundle",   // B (Ayush, 8 Dec)
   twist: 14,       // mm along the wire for one full turn of the spiral
   apart: 2.2,      // mm between the lines of a bundle
   spacer: 18,      // mm between the spacers that hold a bundle apart

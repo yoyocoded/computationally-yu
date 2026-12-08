@@ -125,7 +125,6 @@ export function draw(pen, p, chance, page) {
   var wireStrands = 1 + Math.round(p.steel * heavy * WIRE_LOAD / scene.gap);
   pen.layer("wires").fill(null).stroke(scene.ink);
   buildWires(tower, camera, page, null, heavy).forEach(function (w) {
-    pen.weight(PEN * WIRE).line(w.insulator[0][0], w.insulator[0][1], w.insulator[1][0], w.insulator[1][1]);
     w.sides.forEach(function (pts, side) {          // side 0 runs towards us, side 1 away behind the tower
       var count = side ? 1 + Math.round((wireStrands - 1) * (1 - DEPTH.fewer)) : wireStrands;
       pen.weight(PEN * WIRE * (side ? 1 - DEPTH.finer : 1));
