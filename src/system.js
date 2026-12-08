@@ -88,10 +88,13 @@ export var DEPTH = { fewer: 0.5, finer: 0.55, by: "ground" };   // B (Ayush, 8 D
 // thick: steel nearest the camera is drawn with a pen this many times the
 //   usual, the furthest this many (null: as before)
 // lattice: more cross-bracing appears in the panels as the load grows (lattice.js)
+// headBack: the head's back face fades this much further, so its front reads (H1)
+// gaps: where nearer steel crosses further steel, the further one breaks for
+//   this many mm either side, plus the nearer one's width (H2); 0 for none
 export var LOOK = { quiet: 0.2, haze: 0.15, sky: 0.12, skyFrom: 0.7, palette: null, frame: { zoom: 1.3 }, strands: "all",
                     signal: false, traffic: false,
                     tint: 0.35, soak: { strength: 0.7, reach: 0.6 }, faces: 0.5,
-                    thick: { near: 1.5, far: 0.3 }, lattice: true };   // Ayush, 8 Dec: framed on black, haze 0.15
+                    thick: { near: 1.5, far: 0.3 }, lattice: true, headBack: 0, gaps: 0 };   // Ayush, 8 Dec: framed on black, haze 0.15
 var PALETTES = {
   indigo: { paper: hsl(228, 45, 9), ink: hsl(40, 25, 90) },     // a night sky, warm white steel
   sodium: { paper: hsl(22, 40, 8), ink: hsl(38, 55, 86) }       // a street-lamp brown, amber-white steel
@@ -234,6 +237,8 @@ export function draw(pen, p, chance, page) {
   }
 
   pen.layer("tower").fill(null).stroke(scene.ink).weight(PEN);
+  var shoulderH = tower.shape.ground - tower.shape.shoulder;   // the head is the steel above the shoulders
+  var drawn = [];                                   // each member, worked out first, drawn after (for the gaps)
   tower.members.forEach(function (m, mi) {
     // Each member is a hairline (one strand) plus its share of the load:
     //   width = hairline + steel dial × load × share
@@ -256,9 +261,11 @@ export function draw(pen, p, chance, page) {
     var sm = straight[mi], wide = Math.max(1e-6, Math.abs(sm.a[0]), Math.abs(sm.a[2]), Math.abs(sm.b[0]), Math.abs(sm.b[2]));
     var back = (1 - (sm.a[2] + sm.b[2]) / 2 / wide) / 2;
     if (LOOK.faces) quiet *= Math.min(1, 2 * back);  // the near face's lattice is not quiet at all
-    var fade = Math.min(0.9, quiet + LOOK.haze * far + (LOOK.faces || 0) * Math.pow(back, 1.5));
-    if (LOOK.thick) pen.weight(PEN * (LOOK.thick.near + (LOOK.thick.far - LOOK.thick.near) * far) * (1 - 0.5 * quiet));
-    else pen.weight(PEN * (1 - DEPTH.finer * far) * (1 - 0.5 * quiet));      // ...and finer ones
+    var head = m.role !== "arm" && m.role !== "shoulder" && Math.min(sm.a[1], sm.b[1]) >= shoulderH - 0.01;
+    var fade = Math.min(0.9, quiet + LOOK.haze * far + (LOOK.faces || 0) * Math.pow(back, 1.5)
+                             + (head ? (LOOK.headBack || 0) * back : 0));
+    var weight = LOOK.thick ? PEN * (LOOK.thick.near + (LOOK.thick.far - LOOK.thick.near) * far) * (1 - 0.5 * quiet)
+                            : PEN * (1 - DEPTH.finer * far) * (1 - 0.5 * quiet);      // ...and finer ones
     var n = 1 + Math.round(extra / scene.gap);      // the hairline, plus a strand for every gap's worth of load
     var gapA = scene.gap * sa / near, gapB = scene.gap * sb / near;
 
@@ -275,11 +282,21 @@ export function draw(pen, p, chance, page) {
       var soak = LOOK.soak.strength * Math.pow(Math.max(0, 1 - d / (LOOK.soak.reach * tower.height)), 1.5);
       colour = mix(colour, mix(ward, scene.paper, fade), soak);
     }
-    pen.stroke(part ? PART_COLOURS[part] : colour);
     if (quiet) n = 1 + Math.round((n - 1) * (1 - quiet));
-    for (var k = 0; k < n; k++) {
-      var i = k - (n - 1) / 2;
-      pen.line(a[0] + nx * i * gapA, a[1] + ny * i * gapA, b[0] + nx * i * gapB, b[1] + ny * i * gapB);
+    drawn.push({ m: m, a: a, b: b, len: len, n: n, gapA: gapA, gapB: gapB, nx: nx, ny: ny, weight: weight,
+                 stroke: part ? PART_COLOURS[part] : colour, cuts: [] });
+  });
+  // where nearer steel crosses further steel, the further one breaks (H2)
+  if (LOOK.gaps) cutGaps(drawn, camera);
+  drawn.forEach(function (d) {
+    pen.weight(d.weight).stroke(d.stroke);
+    var keep = kept(d.cuts);
+    for (var k = 0; k < d.n; k++) {
+      var i = k - (d.n - 1) / 2;
+      var a = [d.a[0] + d.nx * i * d.gapA, d.a[1] + d.ny * i * d.gapA], b = [d.b[0] + d.nx * i * d.gapB, d.b[1] + d.ny * i * d.gapB];
+      keep.forEach(function (r) {
+        pen.line(a[0] + (b[0] - a[0]) * r[0], a[1] + (b[1] - a[1]) * r[0], a[0] + (b[0] - a[0]) * r[1], a[1] + (b[1] - a[1]) * r[1]);
+      });
     }
   });
 
@@ -349,3 +366,39 @@ function drawBodyLines(pen, lines, camera) {
 }
 
 export { placeFor };
+
+// ---------- gaps where steel crosses steel (H2, Ayush, 8 Dec) ----------
+// For every two members whose lines cross on the page, the one further from
+// the camera at that point is cut either side of the crossing by LOOK.gaps mm
+// plus half the nearer one's width, so you can see which passes in front.
+function cutGaps(drawn, camera) {
+  function at(m, t) { return [m.a[0] + (m.b[0] - m.a[0]) * t, m.a[1] + (m.b[1] - m.a[1]) * t, m.a[2] + (m.b[2] - m.a[2]) * t]; }
+  function half(d, t) { return (d.n - 1) / 2 * (d.gapA + (d.gapB - d.gapA) * t) + d.weight / 2; }
+  for (var i = 0; i < drawn.length; i++) {
+    for (var j = i + 1; j < drawn.length; j++) {
+      var p = drawn[i], q = drawn[j];
+      var rx = p.b[0] - p.a[0], ry = p.b[1] - p.a[1], sx = q.b[0] - q.a[0], sy = q.b[1] - q.a[1];
+      var den = rx * sy - ry * sx;
+      if (Math.abs(den) < 1e-9) continue;               // side by side, never crossing
+      var ex = q.a[0] - p.a[0], ey = q.a[1] - p.a[1];
+      var t = (ex * sy - ey * sx) / den, u = (ex * ry - ey * rx) / den;
+      if (t < 0.02 || t > 0.98 || u < 0.02 || u > 0.98) continue;   // no crossing, or where they meet at a joint
+      var dp = camera.depth(at(p.m, t)), dq = camera.depth(at(q.m, u));
+      var front = dp < dq ? p : q, behind = front === p ? q : p, tb = front === p ? u : t, tf = front === p ? t : u;
+      var g = (LOOK.gaps + half(front, tf) + 0.5 * half(behind, tb)) / behind.len;
+      behind.cuts.push([tb - g, tb + g]);
+    }
+  }
+}
+
+// the stretches of a member left after its cuts, from 0 (one end) to 1 (the other)
+function kept(cuts) {
+  var out = [], from = 0;
+  cuts.slice().sort(function (x, y) { return x[0] - y[0]; }).forEach(function (c) {
+    if (c[0] > from) out.push([from, Math.min(1, c[0])]);
+    from = Math.max(from, c[1]);
+  });
+  if (from < 1) out.push([from, 1]);
+  return out;
+}
+
