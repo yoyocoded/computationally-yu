@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Press · Computationally Yours</title>
-<meta name="description" content="Atlas under load: a mobile tower in each of Bengaluru's 198 wards, carrying its people through the day.">
+<meta name="description" content="Atlas: a mobile tower in each of Bengaluru's 198 wards, carrying its people through the day.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><b id="identity">Atlas</b> <span id="title">/ under load</span></div>
+  <div class="brand"><b id="identity">Atlas</b></div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="press" aria-selected="true">Press</button>
     <button role="tab" data-tab="sheet" aria-selected="false">Sheet</button>
@@ -55,13 +55,12 @@
             <input id="ward" class="ward" list="wards" spellcheck="false" autocomplete="off" placeholder="A ward or a neighbourhood, e.g. Whitefield">
             <datalist id="wards"></datalist>
             <p class="hint" id="ward-hint" aria-live="polite"></p>
-            <p>Which of Bengaluru's 198 wards Atlas stands in. Type a ward or a neighbourhood. The seed is the ward: seed 1 is ward 1, and after 198 it starts again.</p>
           </div>
           <div class="dial">
-            <label for="seed">Seed</label>
+            <label for="seed" title="The seed is the ward: seed 1 is ward 1, and after 198 it starts again.">Seed</label>
             <div class="seedrow">
               <button type="button" id="seed-prev" aria-label="Previous seed">←</button>
-              <input id="seed" type="text" inputmode="numeric" spellcheck="false">
+              <input id="seed" type="text" inputmode="numeric" spellcheck="false" title="The seed is the ward: seed 1 is ward 1, and after 198 it starts again.">
               <button type="button" id="seed-next" aria-label="Next seed">→</button>
               <button type="button" id="seed-rand" aria-label="Random seed" title="Random seed">⚄</button>
             </div>
@@ -72,7 +71,7 @@
           <button type="button" id="rand-all">Randomise all</button>
           <button type="button" id="reset">Reset</button>
         </div>
-        <p class="status" id="status"></p>
+        <p class="status" id="status" title="seed: which ward is drawn · marks: how many lines and shapes are in the drawing · mm: the paper size, A2 · ms: how long the drawing took to make, in thousandths of a second"></p>
       </div>
     </aside>
   </section>

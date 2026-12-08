@@ -1,4 +1,4 @@
-# System · Atlas under load
+# System · Atlas
 
 ## A · Metaphor to rules
 

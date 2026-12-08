@@ -76,6 +76,7 @@ main { min-height: 0; overflow: auto; }
 .drawer .row { display: flex; gap: 8px; margin-top: 16px; }
 .drawer .row button { flex: 1; }
 .status { margin: 14px 0 0; color: var(--ink-3); font-size: 10.5px; }
+#status[title], label[for="seed"] { cursor: help; }   /* hover to read what they mean */
 
 /* ---------- the day, along the bottom ---------- */
 .time { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 12px 22px 14px; border-top: 1px solid var(--rule); }

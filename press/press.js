@@ -212,7 +212,7 @@ function randomiseAll() {
   setSeed(1 + Math.floor(Math.random() * 99999));
 }
 
-function setSeed(s) { seed = String(s); draw(); if (!$("tab-sheet").hidden) sheet(); }
+function setSeed(s) { $("ward-hint").textContent = ""; seed = String(s); draw(); if (!$("tab-sheet").hidden) sheet(); }
 
 // ---------- downloads ----------
 function save(blob, name) {
@@ -288,7 +288,7 @@ function about() {
 function tab(name) {
   document.querySelectorAll(".tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false"); });
   ["press", "sheet", "about"].forEach(function (t) { $("tab-" + t).hidden = t !== name; });
-  $("timeline").hidden = !timeParam || name === "about";
+  $("timeline").hidden = !timeParam || name !== "press";   // the time is set in the press; the sheet uses it
   if (name !== "press") stop();
   if (name === "sheet") sheet();
   if (name === "about") about();
@@ -317,8 +317,6 @@ fetch("config/params.json", { cache: "no-store" }).then(function (r) { return r.
   config.params.forEach(function (p) { if (h[p.key] != null) values[p.key] = coerce(p, h[p.key]); });
   seed = String(h.seed || config.seed || 1);
   $("identity").textContent = config.identity || "Untitled identity";
-  var t = String(config.title || ""), rest = t.toLowerCase().indexOf(String(config.identity || "").toLowerCase()) === 0 ? t.slice(String(config.identity).length) : " · " + t;
-  $("title").textContent = "/" + rest.replace(/^\s*/, " ");
   document.title = (config.identity || "Press") + " · " + (config.title || "Computationally Yours");
   // the ward search: every ward by name, and every neighbourhood by the ward it is in
   var list = "", lookup = [];
@@ -340,8 +338,9 @@ fetch("config/params.json", { cache: "no-store" }).then(function (r) { return r.
     if (!isNaN(n) && n >= 1 && n <= 198) { $("ward-hint").textContent = ""; return setSeed(n); }
     var found = function (i) {   // say where a neighbourhood is, then draw its ward
       var w = lookup[i][1], name = placeFor(w).name;
-      $("ward-hint").textContent = lookup[i][0] === name.toLowerCase() ? "" : $("ward").value.trim() + " is in " + name + ", ward " + w + ".";
-      setSeed(w);
+      var typed = $("ward").value.trim();
+      setSeed(w);   // (this clears the old hint)
+      $("ward-hint").textContent = lookup[i][0] === name.toLowerCase() ? "" : typed + " is in " + name + ", ward " + w + ".";
     };
     for (var i = 0; i < lookup.length; i++) if (lookup[i][0] === q) return found(i);
     for (i = 0; i < lookup.length; i++) if (q && lookup[i][0].indexOf(q) >= 0) return found(i);
