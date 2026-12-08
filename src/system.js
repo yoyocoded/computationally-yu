@@ -69,7 +69,7 @@ export var DEPTH = { fewer: 0.5, finer: 0.55, by: "ground" };   // B (Ayush, 8 D
 // palette: null keeps the scene's own paper and ink, or a name from PALETTES;
 // frame: null, or { zoom } to stand the tower larger, its feet near the
 // bottom of the page.
-export var LOOK = { quiet: 0, haze: 0, sky: 0, palette: null, frame: null };
+export var LOOK = { quiet: 0.2, haze: 0.15, sky: 0.12, palette: null, frame: { zoom: 1.3 } };   // Ayush, 8 Dec: framed on black, haze 0.15
 var PALETTES = {
   indigo: { paper: hsl(228, 45, 9), ink: hsl(40, 25, 90) },     // a night sky, warm white steel
   sodium: { paper: hsl(22, 40, 8), ink: hsl(38, 55, 86) }       // a street-lamp brown, amber-white steel

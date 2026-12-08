@@ -18,7 +18,7 @@ import { mix } from "./breaks.js";
 
 export var BEADS = {
   per: 25,          // people for each bead
-  within: "ward",   // ward: everyone in the ward; reach: only the people living within Atlas's reach (place.js coverage)
+  within: "reach",  // Ayush, 8 Dec. ward: everyone in the ward; reach: only the people living within Atlas's reach (place.js coverage)
   phones: 0.53,     // the share of the ward's people who are adults with a phone, roughly: about 70% are
                     // adults (Census 2011, urban Karnataka, approximate) and about 75% of urban adults own
                     // a phone (NFHS-5, 2019-21: 69% of urban women, more of men). An estimate, not a measurement.
