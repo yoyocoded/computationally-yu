@@ -43,6 +43,25 @@ export var BEND = {
   droop: 0.5       // each cross-arm droops under its wire, the tip lower by this share of the arm's length
 };
 
+// The kneel (step 4): about a third of the wards (figure.js) go down on one
+// knee at the busiest hours. The kneeling leg folds at the knee: its shin
+// runs back along the ground, away from us, so the knee rests just above the
+// ground under the body, and the hips drop and tip towards it. Its foot
+// never moves. (With the shin coming towards us instead, it read as a leg
+// kicked out sideways.)
+export var KNEEL = {
+  from: 0.8,       // the load it starts going down at (1 is the busiest hour)
+  media: 60,       // the media share (%) at which it goes all the way down
+  knee: 0.5,       // where the knee is, as a share of the leg's height
+  rest: 0.07,      // how high the knee rests above the ground, a share of the leg's height
+  out: -0.05,      // how far the knee turns outwards (minus: inwards), a share of the leg's height
+  back: -0.95,     // the shin's length along the ground, as a share of the lower leg (minus: away from us)
+  drop: 0.45,      // how much further the hips drop, a share of the leg's height
+  tip: 0.15        // how far the hips tip down towards the kneeling side
+};
+
+function smooth(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+
 export function bendTower(tower, choice, load, media) {
   var S = tower.shape, B = BEND;
   var e = load * choice.give * media / 100;           // how far, from 0 (straight) up
@@ -55,10 +74,40 @@ export function bendTower(tower, choice, load, media) {
   var arms = [{ h: S.ground - S.beam, reach: S.beamReach, level: 2 }, { h: hsh, reach: S.shoulderReach, level: 1 }]
     .concat(S.extras.map(function (x, n) { return { h: S.ground - x.y, reach: x.reach, level: -n }; }));
 
-  // the hips: sunk, shifted over the weighted leg, tipped
+  // how far down on one knee, 0 (standing) to 1 (knee on the ground), and which knee
+  var ks = choice.kneels === "L" ? -1 : choice.kneels === "R" ? 1 : 0;
+  var kneel = ks ? smooth((load - KNEEL.from) / (1 - KNEEL.from)) * Math.min(1, media / KNEEL.media) : 0;
+
+  // the hips: sunk, shifted over the weighted leg, tipped (and lower still, tipped
+  // towards the kneeling side, for a ward going down on one knee)
   function pelvis(x, z) {
-    return [w * B.shift * hips * e, -B.sink * hs * e + x * w * B.tilt * e, 0];
+    return [w * B.shift * hips * e,
+            -B.sink * hs * e + x * w * B.tilt * e - kneel * (KNEEL.drop * hs + ks * x * KNEEL.tip),
+            0];
   }
+  // where the middle of a leg is across, at a height, as body.js has it
+  function legMiddle(s, h) {
+    var y = S.ground - h, f = (y - S.split) / (S.ground - S.split);
+    return s * (bodyHalf(S, y) + bodyHalf(S, S.ground) * (1 - S.legFoot) * f) / 2;
+  }
+  // a point of the kneeling leg: the leg's middle line folds at the knee
+  // (foot, knee resting on the ground, hip) and every cross-section of the
+  // leg moves with it, kept level, so nothing goes below the ground and the
+  // leg's steel stays joined all along it
+  function kneeling(x, h, z, s) {
+    var K = KNEEL, u = h / hs, uk = K.knee;
+    var foot = [legMiddle(s, 0), 0, 0];
+    var knee = [foot[0] + s * K.out * hs, K.rest * hs, uk * hs * K.back];
+    var top = legMiddle(s, hs), pt = pelvis(top, 0);
+    var hip = [top + pt[0], hs + pt[1], pt[2]];
+    var at = u <= uk ? mix(foot, knee, u / uk) : mix(knee, hip, (u - uk) / (1 - uk));
+    var c = legMiddle(s, h), ox = x - c;
+    var px = pelvis(c + ox, 0), pc = pelvis(c, 0);     // the hips' tip, across the leg's width
+    return [at[0] + ox + (px[0] - pc[0]) * u - x,
+            at[1] + (px[1] - pc[1]) * u - h,
+            at[2] + (px[2] - pc[2]) * u];
+  }
+  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   // the body between the split and the shoulders, t from 0 (split) to 1 (shoulders)
   function trunk(x, z, t) {
     var p = pelvis(x, z), t2 = t * t, a = turn * t;
@@ -71,9 +120,12 @@ export function bendTower(tower, choice, load, media) {
     if (h <= 0.001) return [0, 0, 0];                                 // the feet stay on the ground
     if (h <= hs) {                                                    // a leg
       var u = h / hs, s = x < 0 ? -1 : 1, p = pelvis(x, z), k = Math.sin(Math.PI * u);
-      return [p[0] * u - s * choice.buckle * B.buckle * hs * e * k,
-              p[1] * u,
-              p[2] * u + B.knee * hs * e * (1 - 0.4 * w * s) * k];
+      var stand = [p[0] * u - s * choice.buckle * B.buckle * hs * e * k,
+                   p[1] * u,
+                   p[2] * u + B.knee * hs * e * (1 - 0.4 * w * s) * k + (s !== ks ? kneel * 0.1 * hs * k : 0)];
+      if (s !== ks || !kneel) return stand;            // (the other knee comes up, forward)
+      var down = kneeling(x, h, z, s);
+      return [stand[0] + (down[0] - stand[0]) * kneel, stand[1] + (down[1] - stand[1]) * kneel, stand[2] + (down[2] - stand[2]) * kneel];
     }
     if (h <= hsh) return trunk(x, z, (h - hs) / body);                // the body
     // the neck and head, from the shoulders up, the peak with it: it carries
