@@ -20,20 +20,24 @@
 import { bodyHalf } from "./tower.js";
 
 // how far each part moves at the busiest hour with the media dial at 100%,
-// as a share of that part's own length ("somewhere in between", Ayush, 8 Dec)
+// as a share of that part's own length ("somewhere in between", Ayush, 8 Dec).
+// Most of it is sideways and up and down, which the camera sees; a curl
+// towards us mostly disappears from this low viewpoint ("i want it to read
+// more", Ayush, 8 Dec)
 export var BEND = {
-  sink: 0.22,      // the hips sink, a share of the legs' height
+  sink: 0.3,       // the hips sink, a share of the legs' height
   shift: 0.35,     // the hips shift over the weighted leg, a share of the hips' half-width
-  tilt: 0.12,      // the hip over the weighted leg rides higher
+  tilt: 0.3,       // the hip over the weighted leg rides higher
   knee: 0.16,      // the knees come forward, a share of the legs' height
   buckle: 0.12,    // and buckle inwards
-  lean: 0.28,      // the shoulders lean over, a share of the body's length (split to shoulders)
-  bow: 0.32,       // the back curls forward, towards us
-  drop: 0.12,      // and the shoulders drop as it curls
+  lean: 0.5,       // the shoulders lean over, a share of the body's length (split to shoulders)
+  bow: 0.2,        // the back curls forward, towards us
+  drop: 0.3,       // and the shoulders drop as it curls
   twist: 12,       // degrees the shoulders turn on the hips
-  head: 0.5,       // the head comes forward, a share of the neck's length (shoulders to the top)
-  headDrop: 0.3,   // and down
-  headTilt: 0.3    // and tips to one side
+  head: 0.3,       // the head comes forward, a share of the neck's length (shoulders to the top)
+  headDrop: 0.6,   // and down
+  headTilt: 0.8,   // and falls to one side
+  shrug: 0.25      // the shoulder on the side it leans to drops, the other rises
 };
 
 export function bendTower(tower, choice, load, media) {
@@ -56,7 +60,7 @@ export function bendTower(tower, choice, load, media) {
   function trunk(x, z, t) {
     var p = pelvis(x, z), t2 = t * t, a = turn * t;
     return [p[0] + choice.lean * B.lean * body * e * Math.pow(t, 1.5) + (x * Math.cos(a) - z * Math.sin(a) - x),
-            p[1] - choice.bow * B.drop * body * e * t2,
+            p[1] - choice.bow * B.drop * body * e * t2 - x * choice.lean * B.shrug * e * t2,
             p[2] + choice.bow * B.bow * body * e * t2 + (x * Math.sin(a) + z * Math.cos(a) - z)];
   }
   // how far any point of the body moves
