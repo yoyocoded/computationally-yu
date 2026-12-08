@@ -64,7 +64,7 @@ var SHOW_TARGETS = false;
 var WIRE = 0.4;   // the wires' weight, as a share of the steel's pen
 // C (Ayush, 8 Dec): weight, pressure and snapping onto steel are off, to see
 // what the fan does on its own. One pen; tone comes from how close strands are.
-export var TUNE = { transfer: true, skeleton: false, limbs: true, weight: false, blend: false, pose: null, give: true };
+export var TUNE = { transfer: true, skeleton: false, limbs: true, weight: false, blend: false, pose: null, give: false };   // give off (8 Dec): it tore the tower where the body sinks far
 
 var SHARE = { leg: 1.0, spine: 0.7, shoulder: 0.55, arm: 0.4, brace: 0.18, strut: 0.12, peak: 0.25 };
 

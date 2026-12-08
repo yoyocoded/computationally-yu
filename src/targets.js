@@ -103,12 +103,29 @@ var LIMBS = [
   { name: "arm",   joints: ["shoulderR", "elbowR", "wristR", "handR"], width: 0.042, end: 0 },
   { name: "torso", joints: ["pelvis", "chest", "neck"],               width: 0.085, end: 0.6 }
 ];
+// Feet and hands instead of a taper (Ayush, 8 Dec: "i want to see what it
+// looks like with feet and arms instead of a taper"). The leg stops at the
+// ankle still a little wide, and a foot runs on from the ankle to the toe;
+// the arm stops at the wrist, and a hand runs on to where it grips the beam.
+// ENDS.feet false keeps the tapered points.
+export var ENDS = { feet: false };
+var FEET = [
+  { name: "leg",   joints: ["hipL", "kneeL", "ankleL"],             width: 0.065, end: 0.4 },
+  { name: "leg",   joints: ["hipR", "kneeR", "ankleR"],             width: 0.065, end: 0.4 },
+  { name: "foot",  joints: ["ankleL", "toeL"],                      width: 0.028, end: 0.55 },
+  { name: "foot",  joints: ["ankleR", "toeR"],                      width: 0.028, end: 0.55 },
+  { name: "arm",   joints: ["shoulderL", "elbowL", "wristL"],       width: 0.042, end: 0.45 },
+  { name: "arm",   joints: ["shoulderR", "elbowR", "wristR"],       width: 0.042, end: 0.45 },
+  { name: "hand",  joints: ["wristL", "handL"],                     width: 0.024, end: 0.8 },
+  { name: "hand",  joints: ["wristR", "handR"],                     width: 0.024, end: 0.8 },
+  { name: "torso", joints: ["pelvis", "chest", "neck"],             width: 0.085, end: 0.6 }
+];
 var ROUND = 30;     // how much the bends are rounded off (passes of smoothing)
 var POINT = 0.75;   // how the width falls away: below 1 the limb stays fuller for longer, then comes to its point
 
 export function figureLimbs(sk, camera) {
   var J = sk.joints, H = sk.height, n = 48;
-  return LIMBS.map(function (L) {
+  return (ENDS.feet ? FEET : LIMBS).map(function (L) {
     // the limb's middle line in 3D, n+1 points spaced evenly along it
     var pts3 = [], lens = [0];
     for (var i = 1; i < L.joints.length; i++) lens.push(lens[i - 1] + dist3(J[L.joints[i - 1]], J[L.joints[i]]));
