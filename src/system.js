@@ -15,6 +15,7 @@
 //   tower.js    the tower's proportions and every piece of its steel, in 3D
 //   camera.js   the one fixed viewpoint, looking up at the tower from near its feet
 //   load.js     how busy Atlas is at the time on the dial (no randomness)
+//   body.js     which of the tower's lines of steel are the legs, spine, arms and head
 //   figure.js   each ward's way of standing and slumping (not drawn yet: step 3)
 //   wires.js    the wires through the cross-arm tips, towards us
 //
@@ -30,6 +31,14 @@ import { buildTower } from "./tower.js";
 import { makeCamera } from "./camera.js";
 import { loadAt } from "./load.js";
 import { buildWires } from "./wires.js";
+import { partOf, bodyLines } from "./body.js";
+
+// A guide, not part of the work: GUIDE.body colours each body part's steel
+// and draws its centre line on top (its own layer, so it can't be mistaken
+// for the drawing). Off on the press.
+export var GUIDE = { body: false };
+var PART_COLOURS = { legL: "#4aa3ff", legR: "#2fd1b5", spine: "#ffb030", head: "#ff6fb5",
+                     armL: "#ff5a4a", armR: "#c77dff", beam: "#b8b8b8" };
 
 var WIRE = 0.4;   // the wires' weight, as a share of the steel's pen (Ayush, 8 Dec: fainter)
 
@@ -69,6 +78,8 @@ export function draw(pen, p, chance, page) {
     // lay the strands side by side across the member
     var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
     var nx = -dy / len, ny = dx / len;
+    var part = GUIDE.body ? partOf(m, tower.shape) : null;
+    pen.stroke(part ? PART_COLOURS[part] : scene.ink);
     for (var k = 0; k < n; k++) {
       var i = k - (n - 1) / 2;
       pen.line(a[0] + nx * i * gapA, a[1] + ny * i * gapA, b[0] + nx * i * gapB, b[1] + ny * i * gapB);
@@ -83,6 +94,17 @@ export function draw(pen, p, chance, page) {
     w.sides.forEach(function (pts) { pen.polyline(pts, false); });
   });
 
+  if (GUIDE.body) drawBodyLines(pen, bodyLines(tower), camera);
+}
+
+// the guide: each part's centre line, bold, with a dot at every point
+function drawBodyLines(pen, lines, camera) {
+  pen.layer("body guide").fill(null).weight(1.4);
+  Object.keys(lines).forEach(function (name) {
+    var pts = lines[name].map(camera.project);
+    pen.stroke(PART_COLOURS[name]).polyline(pts, false);
+    pts.forEach(function (q) { pen.circle(q[0], q[1], 1.6); });
+  });
 }
 
 export { placeFor };
