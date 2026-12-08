@@ -1,0 +1,98 @@
+// ---------- the bends: the tower gives way as a body ----------
+// The rebuild, step 3 (8 Dec). Under the hour's weight the tower's own
+// lines bend like a body slumping: the hips sink and shift over the leg
+// taking the weight, the knees buckle forward, the back curls towards us,
+// leans and turns, and the head drops between the arms.
+//
+// Every point of the steel is moved by one smooth rule, so two pieces of
+// steel that meet at a joint always move together there: the tower bends,
+// but it can never tear ("the tower never breaks", Ayush, 8 Dec). Some
+// things never move: the feet on the ground and the tip of every cross-arm.
+// The body hangs between them, the peak bowing with the head.
+//
+// How far it goes: the ward's own choices (figure.js) × the hour's load ×
+// the media dial (Ayush, 8 Dec: "media driving how deep the bends go"). At
+// 4 a.m., or with no media, every line is straight steel.
+//
+// Heights here are above the ground; x is across (minus is left), z is
+// towards the camera.
+
+import { bodyHalf } from "./tower.js";
+
+// how far each part moves at the busiest hour with the media dial at 100%,
+// as a share of that part's own length ("somewhere in between", Ayush, 8 Dec)
+export var BEND = {
+  sink: 0.22,      // the hips sink, a share of the legs' height
+  shift: 0.35,     // the hips shift over the weighted leg, a share of the hips' half-width
+  tilt: 0.12,      // the hip over the weighted leg rides higher
+  knee: 0.16,      // the knees come forward, a share of the legs' height
+  buckle: 0.12,    // and buckle inwards
+  lean: 0.28,      // the shoulders lean over, a share of the body's length (split to shoulders)
+  bow: 0.32,       // the back curls forward, towards us
+  drop: 0.12,      // and the shoulders drop as it curls
+  twist: 12,       // degrees the shoulders turn on the hips
+  head: 0.5,       // the head comes forward, a share of the neck's length (shoulders to the top)
+  headDrop: 0.3,   // and down
+  headTilt: 0.3    // and tips to one side
+};
+
+export function bendTower(tower, choice, load, media) {
+  var S = tower.shape, B = BEND;
+  var e = load * choice.give * media / 100;           // how far, from 0 (straight) up
+  if (e <= 0) return Object.assign({}, tower, { move: function (q) { return q; } });
+  var hs = S.ground - S.split, hsh = S.ground - S.shoulder, htop = S.ground - S.top;
+  var body = hsh - hs, neck = htop - hsh, hips = bodyHalf(S, S.split);
+  var w = choice.weight;
+  var turn = choice.twist * B.twist * e * Math.PI / 180;
+  // the cross-arms, each with the height it sits at and how far it reaches
+  var arms = [{ h: S.ground - S.beam, reach: S.beamReach, level: 2 }, { h: hsh, reach: S.shoulderReach, level: 1 }]
+    .concat(S.extras.map(function (x, n) { return { h: S.ground - x.y, reach: x.reach, level: -n }; }));
+
+  // the hips: sunk, shifted over the weighted leg, tipped
+  function pelvis(x, z) {
+    return [w * B.shift * hips * e, -B.sink * hs * e + x * w * B.tilt * e, 0];
+  }
+  // the body between the split and the shoulders, t from 0 (split) to 1 (shoulders)
+  function trunk(x, z, t) {
+    var p = pelvis(x, z), t2 = t * t, a = turn * t;
+    return [p[0] + choice.lean * B.lean * body * e * Math.pow(t, 1.5) + (x * Math.cos(a) - z * Math.sin(a) - x),
+            p[1] - choice.bow * B.drop * body * e * t2,
+            p[2] + choice.bow * B.bow * body * e * t2 + (x * Math.sin(a) + z * Math.cos(a) - z)];
+  }
+  // how far any point of the body moves
+  function inBody(x, h, z) {
+    if (h <= 0.001) return [0, 0, 0];                                 // the feet stay on the ground
+    if (h <= hs) {                                                    // a leg
+      var u = h / hs, s = x < 0 ? -1 : 1, p = pelvis(x, z), k = Math.sin(Math.PI * u);
+      return [p[0] * u - s * choice.buckle * B.buckle * hs * e * k,
+              p[1] * u,
+              p[2] * u + B.knee * hs * e * (1 - 0.4 * w * s) * k];
+    }
+    if (h <= hsh) return trunk(x, z, (h - hs) / body);                // the body
+    // the neck and head, from the shoulders up, the peak with it: it carries
+    // on from the shoulders and bows further forward and down the higher it is
+    var v = Math.min(1, (h - hsh) / neck), lift = v * v;
+    var d = trunk(x, z, 1);
+    return [d[0] + choice.headTilt * B.headTilt * neck * e * lift,
+            d[1] - choice.head * B.headDrop * neck * e * lift,
+            d[2] + choice.head * B.head * neck * e * lift];
+  }
+  // how far a point moves: out on a cross-arm (level: which one, from the
+  // steel it belongs to), less the further out, none at the tip
+  function moved(q, level) {
+    var x = q[0], h = q[1], z = q[2], edge = bodyHalf(S, S.ground - h), d;
+    if (Math.abs(x) > edge + 0.01 && h > 0) {
+      var arm = arms.filter(function (a) { return a.level === level; })[0] ||
+                arms.reduce(function (a, b) { return Math.abs(b.h - h) < Math.abs(a.h - h) ? b : a; });
+      var f = Math.min(1, (Math.abs(x) - edge) / Math.max(1, arm.reach - edge));
+      d = inBody(Math.sign(x) * edge, h, z).map(function (c) { return c * (1 - f); });
+    } else d = inBody(x, h, z);
+    return [x + d[0], h + d[1], z + d[2]];
+  }
+
+  var members = tower.members.map(function (m) {
+    return Object.assign({}, m, { a: moved(m.a, m.level), b: moved(m.b, m.level) });
+  });
+  var tips = tower.tips.map(function (t) { return Object.assign({}, t, { at: moved(t.at, t.level) }); });
+  return Object.assign({}, tower, { members: members, tips: tips, move: moved });   // move: for the guide
+}

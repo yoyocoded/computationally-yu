@@ -1,12 +1,11 @@
 // ATLAS UNDER LOAD · the rules Atlas's work obeys.
 //
-// The rebuild again, step 1 (8 Dec): "the tower is the body". The figure
-// that was a skeleton posed inside the tower, and every patch that forced
-// the two together, has been taken out (it is in commit 261a8c3). What is
-// left is the lattice tower for the ward the seed chooses, drawn as bundles
-// of thin strands, the busier the hour the more strands, and the wires.
-// Next, the tower's own lines of steel become the body's legs, spine and
-// arms, and the hour bends them.
+// The rebuild again (8 Dec): "the tower is the body". There is no separate
+// figure. The lattice tower for the ward the seed chooses, standing on two
+// split legs, is drawn as bundles of thin strands, the busier the hour the
+// more strands; its own lines of steel are the body's legs, spine, arms and
+// head, and under the hour's weight they bend like a body slumping. The
+// wires run from every cross-arm tip.
 //
 // The drawing is split into parts, each in its own file:
 //   place.js    which ward Atlas stands in (no randomness: it follows from the seed)
@@ -16,7 +15,8 @@
 //   camera.js   the one fixed viewpoint, looking up at the tower from near its feet
 //   load.js     how busy Atlas is at the time on the dial (no randomness)
 //   body.js     which of the tower's lines of steel are the legs, spine, arms and head
-//   figure.js   each ward's way of standing and slumping (not drawn yet: step 3)
+//   figure.js   each ward's way of giving under the weight
+//   bends.js    the tower's lines bend like a body slumping, by the hour and the media dial
 //   wires.js    the wires through the cross-arm tips, towards us
 //
 //   pen    draws in millimetres
@@ -32,6 +32,8 @@ import { makeCamera } from "./camera.js";
 import { loadAt } from "./load.js";
 import { buildWires } from "./wires.js";
 import { partOf, bodyLines } from "./body.js";
+import { figureFor } from "./figure.js";
+import { bendTower } from "./bends.js";
 
 // A guide, not part of the work: GUIDE.body colours each body part's steel
 // and draws its centre line on top (its own layer, so it can't be mistaken
@@ -52,11 +54,16 @@ export function draw(pen, p, chance, page) {
   var tower = buildTower(page, streamFor(place.ward, "tower")); // and another
   var camera = makeCamera(page);                                // the same for every ward
   var load = loadAt(p.minute);                                  // 0 at 4 a.m., 1 at 10 p.m.
+  // the body parts are named on the straight tower (body.js), then the
+  // tower bends as a body under the hour's weight (bends.js)
+  var parts = tower.members.map(function (m) { return partOf(m, tower.shape); });
+  var lines = bodyLines(tower);
+  tower = bendTower(tower, figureFor(streamFor(place.ward, "figure")), load, p.media);
 
   pen.layer("paper").stroke(scene.paper).fill(scene.paper).weight(0).rect(0, 0, page.width, page.height);
   pen.layer("tower").fill(null).stroke(scene.ink).weight(PEN);
 
-  tower.members.forEach(function (m) {
+  tower.members.forEach(function (m, mi) {
     // Each member is a hairline (one strand) plus its share of the load:
     //   width = hairline + steel dial × load × share
     // At 4 a.m. the load is 0 and every member is a single hairline; it is
@@ -78,7 +85,7 @@ export function draw(pen, p, chance, page) {
     // lay the strands side by side across the member
     var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
     var nx = -dy / len, ny = dx / len;
-    var part = GUIDE.body ? partOf(m, tower.shape) : null;
+    var part = GUIDE.body ? parts[mi] : null;
     pen.stroke(part ? PART_COLOURS[part] : scene.ink);
     for (var k = 0; k < n; k++) {
       var i = k - (n - 1) / 2;
@@ -94,7 +101,10 @@ export function draw(pen, p, chance, page) {
     w.sides.forEach(function (pts) { pen.polyline(pts, false); });
   });
 
-  if (GUIDE.body) drawBodyLines(pen, bodyLines(tower), camera);
+  if (GUIDE.body) {
+    Object.keys(lines).forEach(function (k) { lines[k] = lines[k].map(tower.move); });   // bent with the steel
+    drawBodyLines(pen, lines, camera);
+  }
 }
 
 // the guide: each part's centre line, bold, with a dot at every point
