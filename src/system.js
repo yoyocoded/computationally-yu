@@ -42,6 +42,17 @@ export var GUIDE = { body: false };
 var PART_COLOURS = { legL: "#4aa3ff", legR: "#2fd1b5", spine: "#ffb030", head: "#ff6fb5",
                      armL: "#ff5a4a", armR: "#c77dff", beam: "#b8b8b8" };
 
+// Depth (Ayush, 8 Dec: "visual prominence based on closeness to the
+// camera"). The steel nearest the camera is drawn in full; the further
+// away, the fewer strands it has and the finer they are drawn, down to
+// these shares at the furthest steel. The same for the wires: the side
+// running towards us is full, the side running away behind the tower faint.
+// by: "camera" measures straight from the camera, so the top of the tower,
+// high above us, fades too; "ground" measures only across the ground, front
+// to back, so the back of the tower fades but the head stays as strong.
+export var DEPTH = { fewer: 0.5, finer: 0.55, by: "camera" };
+
+var EYE = 17;         // the camera's height (camera.js), for measuring across the ground
 var WIRE = 0.4;       // each wire strand's weight, as a share of the steel's pen (Ayush, 8 Dec: fainter)
 var WIRE_LOAD = 0.5;  // how thick the wires get at their heaviest, as a share of the steel dial
 
@@ -64,6 +75,13 @@ export function draw(pen, p, chance, page) {
   pen.layer("paper").stroke(scene.paper).fill(scene.paper).weight(0).rect(0, 0, page.width, page.height);
   pen.layer("tower").fill(null).stroke(scene.ink).weight(PEN);
 
+  // how far each piece of steel is from the camera, 0 the nearest, 1 the furthest
+  var dist = tower.members.map(function (m) {
+    var h = DEPTH.by === "ground" ? EYE : (m.a[1] + m.b[1]) / 2;
+    return camera.depth([(m.a[0] + m.b[0]) / 2, h, (m.a[2] + m.b[2]) / 2]);
+  });
+  var dNear = Math.min.apply(null, dist), dFar = Math.max.apply(null, dist);
+
   tower.members.forEach(function (m, mi) {
     // Each member is a hairline (one strand) plus its share of the load:
     //   width = hairline + steel dial × load × share
@@ -78,6 +96,9 @@ export function draw(pen, p, chance, page) {
     // end, by exactly as much as the camera shrinks it there.
     var sa = camera.scale(m.a), sb = camera.scale(m.b), near = Math.max(sa, sb);
     var extra = p.steel * load * SHARE[m.role] * near;
+    var far = (dist[mi] - dNear) / Math.max(1e-6, dFar - dNear);
+    extra *= 1 - DEPTH.fewer * far;                 // depth: fewer strands further away...
+    pen.weight(PEN * (1 - DEPTH.finer * far));      // ...and finer ones
     var n = 1 + Math.round(extra / scene.gap);      // the hairline, plus a strand for every gap's worth of load
     var gapA = scene.gap * sa / near, gapB = scene.gap * sb / near;
 
@@ -100,11 +121,13 @@ export function draw(pen, p, chance, page) {
   // by side and sagging deeper, and the heavier they drag its arms (bends.js)
   var heavy = load * p.media / 100;
   var wireStrands = 1 + Math.round(p.steel * heavy * WIRE_LOAD / scene.gap);
-  pen.layer("wires").fill(null).stroke(scene.ink).weight(PEN * WIRE);
+  pen.layer("wires").fill(null).stroke(scene.ink);
   buildWires(tower, camera, page, null, heavy).forEach(function (w) {
-    pen.line(w.insulator[0][0], w.insulator[0][1], w.insulator[1][0], w.insulator[1][1]);
-    w.sides.forEach(function (pts) {
-      for (var k = 0; k < wireStrands; k++) pen.polyline(beside(pts, (k - (wireStrands - 1) / 2) * scene.gap), false);
+    pen.weight(PEN * WIRE).line(w.insulator[0][0], w.insulator[0][1], w.insulator[1][0], w.insulator[1][1]);
+    w.sides.forEach(function (pts, side) {          // side 0 runs towards us, side 1 away behind the tower
+      var count = side ? 1 + Math.round((wireStrands - 1) * (1 - DEPTH.fewer)) : wireStrands;
+      pen.weight(PEN * WIRE * (side ? 1 - DEPTH.finer : 1));
+      for (var k = 0; k < count; k++) pen.polyline(beside(pts, (k - (count - 1) / 2) * scene.gap), false);
     });
   });
 
