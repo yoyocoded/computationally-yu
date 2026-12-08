@@ -40,7 +40,10 @@ var UPRIGHT = {
   headTilt: 0,    // the head tipping sideways, degrees (+ = towards R)
   armBend: 0.85,  // how straight the arms are on the beam (1 = hanging straight from it)
   handsSpread: 1, // how far out along the beam the hands grip (1 = most of the way to the tips)
-  handsShift: 0   // both hands slid sideways along the beam, as a share of its reach (+ = towards R)
+  handsShift: 0,  // both hands slid sideways along the beam, as a share of its reach (+ = towards R)
+  fit: 0.6        // B (Ayush, 8 Dec): how far the body takes the tower's own shape. 0: a person's
+                  // proportions. 1: feet at the tower's feet, hips and shoulders out at the tower's
+                  // sides, so the legs run up the tower's legs and the arms out along the cross-arms
 };
 
 // body shape: multipliers on BODY (1 = the standard proportions)
@@ -76,6 +79,10 @@ function pose3D(H, P, K, underside, S) {
   var thigh = (B.hip - B.knee) * H * K.legs, shin = (B.knee - B.ankle) * H * K.legs;
   var ankleH = B.ankle * H * K.legs;
   var feet = Math.min(B.feetHalf * H * P.stance, S.baseHalf * 0.85);   // the feet stay inside the tower's legs
+  feet += (S.baseHalf * 0.95 - feet) * P.fit;                            // B: out to the tower's feet
+  // B: how far out the tower's side is at a height above the ground, and a
+  // joint's x moved that way by the fit
+  function side(x, h, s) { var edge = s * bodyHalf(S, S.ground - h) * 0.95; return x + (edge - x) * P.fit; }
 
   // the feet
   [-1, 1].forEach(function (s) {
@@ -108,6 +115,7 @@ function pose3D(H, P, K, underside, S) {
   [-1, 1].forEach(function (s) {
     var n = s < 0 ? "L" : "R", w = B.hipHalf * H * K.hips;
     J["hip" + n] = [px + s * w * Math.cos(tilt), ph + s * w * Math.sin(tilt), pz];
+    J["hip" + n][0] = side(J["hip" + n][0], J["hip" + n][1], s);   // B: out to the tower's leg
   });
   // if a leg can't reach its foot from there, the pelvis comes down until it can
   for (var t = 0; t < 30; t++) {
@@ -139,6 +147,7 @@ function pose3D(H, P, K, underside, S) {
   [-1, 1].forEach(function (s) {
     var n = s < 0 ? "L" : "R";
     J["shoulder" + n] = add(J.neck, frame([s * B.shoulderHalf * H * K.shoulders, (B.shoulder - B.neck) * H * K.torso, 0], P.bend + P.slump, P.lean));
+    J["shoulder" + n][0] = side(J["shoulder" + n][0], J["shoulder" + n][1], s);   // B: out to the tower's side
   });
   var headDir = frame([0, 1, 0], P.bend + P.slump + P.headBow, P.lean + P.headTilt);
   var head = add(J.neck, mul(headDir, (B.head - B.neck) * H * K.head));
@@ -165,43 +174,7 @@ function pose3D(H, P, K, underside, S) {
     ["shoulderL", "elbowL"], ["elbowL", "wristL"], ["wristL", "handL"],
     ["shoulderR", "elbowR"], ["elbowR", "wristR"], ["wristR", "handR"]
   ];
-  return { joints: J, bones: bones, head: { at: head, r: B.headRadius * H * K.head }, height: H, shape: K, stretch: stretch, overhead: overhead };
-}
-
-// ---------- the flesh ----------
-// The body around the skeleton, as rounded pieces: each one is a tube from
-// one joint to another, round at both ends, thicker at one end than the
-// other (a thigh is thick at the hip and narrow at the knee). Where pieces
-// overlap they merge into one body. It is never drawn in the work itself:
-// later, the steel inside it gets heavier and the stray strands bend towards it.
-//
-// Each line: from joint, to joint, thickness at each end (as shares of the
-// figure's height, like BODY), and which body-shape multiplier widens it.
-var FLESH = [
-  ["hipL", "kneeL", 0.060, 0.038, "hips"], ["hipR", "kneeR", 0.060, 0.038, "hips"],   // thighs
-  ["kneeL", "ankleL", 0.036, 0.022], ["kneeR", "ankleR", 0.036, 0.022],             // shins
-  ["ankleL", "toeL", 0.022, 0.016], ["ankleR", "toeR", 0.022, 0.016],               // feet
-  ["hipL", "hipR", 0.055, 0.055, "hips"],                                            // pelvis
-  ["pelvis", "chest", 0.075, 0.085],                                                 // belly
-  ["chest", "neck", 0.085, 0.050],                                                   // ribs
-  ["chest", "shoulderL", 0.075, 0.040, "shoulders"], ["chest", "shoulderR", 0.075, 0.040, "shoulders"],  // the width of the chest
-  ["shoulderL", "shoulderR", 0.040, 0.040, "shoulders"],                             // across the shoulders
-  ["neck", "head", 0.035, 0.035],                                                    // neck
-  ["shoulderL", "elbowL", 0.040, 0.030], ["shoulderR", "elbowR", 0.040, 0.030],     // upper arms
-  ["elbowL", "wristL", 0.030, 0.020], ["elbowR", "wristR", 0.030, 0.020],           // forearms
-  ["wristL", "handL", 0.022, 0.018], ["wristR", "handR", 0.022, 0.018]              // hands
-];
-
-// the body for a skeleton: a list of pieces { a, b, ra, rb } in the tower's
-// 3D space, plus the head as a ball { at, r }
-export function buildBody(sk) {
-  var H = sk.height, K = sk.shape, build = K.build || 1;
-  var J = Object.assign({ head: sk.head.at }, sk.joints);
-  var pieces = FLESH.map(function (f) {
-    var widen = (f[4] ? K[f[4]] : 1) * build;
-    return { a: J[f[0]], b: J[f[1]], ra: f[2] * H * widen, rb: f[3] * H * widen };
-  });
-  return { pieces: pieces, head: sk.head };
+  return { joints: J, bones: bones, head: { at: head, r: B.headRadius * H * K.head }, height: H, stretch: stretch, overhead: overhead };
 }
 
 // A two-bone limb (thigh and shin, or upper arm and forearm): the middle
@@ -246,7 +219,7 @@ var SLUMP = {
   weight: 0.6,      // how far the weight moves over onto its leg
   stance: 0.3,      // the feet spread this much wider
   stride: 0.5,      // the stride grows this much
-  kneelAfter: 0.8,  // a kneeling ward goes down on its knee once it is this far slumped
+  kneelAfter: 0.95, // a kneeling ward goes down on its knee only at the peak, once the load is above this (9 and 10 p.m.)
   lean: 0.5,        // the lean grows this much
   bend: 14,         // degrees added to the forward bend
   slump: 20,        // degrees added to the curl of the upper back
@@ -274,7 +247,13 @@ export function figureFor(chance, load) {
   var buckle = side() * R(0.3, 0.8);           // knees buckle in, or (sometimes) bow out
   if (buckle < 0) buckle *= 0.3;                 // bowing out stays slight
 
-  var s = Math.min(1, load * give), e = s * s * (3 - 2 * s);   // eased, so the sinking gathers pace
+  // How far it has slumped follows the hour's load directly (Ayush, 8 Dec:
+  // "there are peak hours"), so the busier the hour, the lower it is, and
+  // the busiest hour (10 p.m.) is the lowest of all. The ward's "give"
+  // makes every movement bigger or smaller, but never stops it at a limit.
+  // (It used to be capped: load × give stopped at 1, so most wards were
+  // fully slumped from late morning, and 2 p.m. looked like 10 p.m.)
+  var e = load * give;
   var M = SLUMP;
   var pose = {
     crouch: Math.min(0.97, fresh.crouch + M.crouch * e),
@@ -282,21 +261,18 @@ export function figureFor(chance, load) {
     weight: fresh.weight + (Math.sign(fresh.weight || 1) - fresh.weight) * M.weight * e,
     stance: fresh.stance * (1 + M.stance * e),
     stride: fresh.stride * (1 + M.stride * e),
-    kneel: kneels && e > M.kneelAfter ? kneels : null,
+    kneel: kneels && load > M.kneelAfter ? kneels : null,
     lean: fresh.lean * (1 + M.lean * e),
     bend: fresh.bend + M.bend * e,
     slump: fresh.slump + M.slump * e,
     headBow: fresh.headBow + M.headBow * e,
     headTilt: fresh.headTilt * (1 + M.headTilt * e),
-    armBend: fresh.armBend + (1 - fresh.armBend) * e,
+    armBend: fresh.armBend + (1 - fresh.armBend) * Math.min(1, e),
     handsSpread: fresh.handsSpread,
     handsShift: fresh.handsShift
   };
   // down on one knee, the body sits upright over it: most of the sideways lean goes
   if (pose.kneel) pose.lean *= 0.3;
-  // how heavily built the body is, from slight to heavy (drawn last, so that
-  // adding it changed nothing about how any ward already stands)
-  shape.build = R(0.85, 1.2);
   return { pose: pose, shape: shape, give: give };
 }
 
