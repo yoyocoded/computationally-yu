@@ -23,7 +23,9 @@ export var NOISE = {
   apart: [0.3, 0.8],  // mm between the squiggles of a knot
   weight: [0.6, 1.4], // × the pen
   fade: [0.3, 0.65],  // how far each knot fades into the paper
-  warm: [0, 0.45]     // how far each knot leans from red towards orange
+  warm: [0, 0.45],    // how far each knot leans from red towards orange
+  red: "#e3261c",
+  orange: "#ff9a1f"
 };
 
 export function buildNoise(marks, dropped, chance) {

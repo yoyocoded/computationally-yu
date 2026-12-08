@@ -18,11 +18,10 @@
 // at a joint always move together: the tower bends, but it never tears
 // ("the tower never breaks"). The feet never leave the ground.
 //
-// The media dial sets how deep it goes (Ayush, 8 Dec: "media driving how
-// deep the bends go"): at 60% the steel takes the figure's pose in full;
-// at 0% it stays straight; above 60% it goes further than the figure, so at
-// the dial's default (75%) the pose is exaggerated by a quarter (Ayush, 8 Dec:
-// "we need to exaggerate it more").
+// The steel goes a quarter further than the figure's pose (BEND.pose;
+// Ayush, 8 Dec: "we need to exaggerate it more"). The media dial used to set
+// how deep it went; since 8 Dec it doesn't (Ayush), and only weighs on the
+// wires, which drag the arm tips down.
 //
 // Heights here are above the ground; x is across (minus is left), z is
 // towards the camera.

@@ -14,8 +14,7 @@
 // view: the part of the page that ends up on the paper { x0, y0, x1, y1 }
 // Returns the beads, each { x, y, r, colour, side } (side 1: the wire runs away behind the tower).
 
-import { hsl } from "./scene.js";
-import { mix } from "./breaks.js";
+import { hsl, mix } from "./scene.js";
 
 export var BEADS = {
   per: 25,          // people for each bead

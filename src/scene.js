@@ -25,3 +25,13 @@ export function hsl(h, s, l) {
   }
   return "#" + f(0) + f(8) + f(4);
 }
+
+// a colour t of the way from colour a to colour b (both "#rrggbb")
+export function mix(a, b, t) {
+  var out = "#";
+  for (var i = 1; i < 7; i += 2) {
+    var x = parseInt(a.substr(i, 2), 16), y = parseInt(b.substr(i, 2), 16);
+    out += Math.round(x + (y - x) * t).toString(16).padStart(2, "0");
+  }
+  return out;
+}
