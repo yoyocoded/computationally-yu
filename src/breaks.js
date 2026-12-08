@@ -3,7 +3,7 @@
 // strands are the people a tower connects (swell.js), so a dropped call
 // cuts one of them: a short gap opens in the strand, and both cut ends peel
 // away from the body. The steel never breaks. The more calls drop and the
-// busier the hour, the more breaks. Each break has its own colour: orange
+// busier the hour, the larger the share of strands cut. Each break has its own colour: orange
 // while dropped calls stay under the regulator's 2%, turning red past it.
 //
 // strands: from buildSwells, each { pts, dir, far }
@@ -13,20 +13,21 @@
 // the unbroken strands in ink, the broken ones cut in two and coloured.
 
 export var BREAKS = {
-  per: 12,          // breaks for each 1% of calls dropped, at the busiest hour
+  times: 15,        // the share of strands cut, as a multiple of the dial: at 2% dropped, 15× cuts 30% of them (at the busiest hour)
   gap: [2, 5],      // how wide each gap is, mm
   peel: [8, 20],    // how much of each cut end peels away, mm
   lift: [2, 6],     // how far the cut end lifts off, mm
   orange: "#ff9a1f",
   red: "#e3261c",
   from: 1.5, to: 2.5,   // the shades: all orange below 1.5% dropped, all red past 2.5%
-  colour: "bleed",  // strand: the whole broken strand is coloured; bleed: strongest at the cut, fading back into ink
+  colour: "bleed",  // Ayush, 8 Dec. strand: the whole broken strand is coloured; bleed: strongest at the cut, fading back into ink
   weight: 2,        // the broken strands are drawn this many times heavier, so the colour carries
   bleed: 25         // bleed: how far the colour runs back along the strand, mm (in ten steps of shade)
 };
 
 export function buildBreaks(strands, chance, load, dropped, ink) {
-  var n = Math.min(strands.length, Math.round(BREAKS.per * dropped * load * load));
+  var share = Math.min(1, BREAKS.times * dropped / 100 * load * load);   // the same share in every ward
+  var n = Math.round(share * strands.length);
   // which strands break: shuffle them and take the first n
   var order = strands.map(function (s, i) { return i; });
   for (var i = order.length - 1; i > 0; i--) {
