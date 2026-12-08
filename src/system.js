@@ -239,8 +239,9 @@ export function draw(pen, p, chance, page) {
     //   width = hairline + steel dial × load × share
     // At 4 a.m. the load is 0 and every member is a single hairline; it is
     // never fewer than one strand, so Atlas is never empty (rule 1). The
-    // width is only ever built from more 0.25 mm strands side by side, never
-    // a thicker pen.
+    // width is built from more 0.25 mm strands side by side. (Until 8 Dec it
+    // was never a thicker pen, a plotter's rule; now LOOK.thick also thickens
+    // the pen for the nearest steel, so depth reads. Not plotted, Ayush, 8 Dec.)
     //
     // Further from the camera, steel looks thinner, so each bundle tapers:
     // the number of strands is set at the end nearest the camera, where they
