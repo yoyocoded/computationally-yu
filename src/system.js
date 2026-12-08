@@ -18,6 +18,7 @@
 //   figure.js   each ward's way of giving under the weight
 //   bends.js    the tower's lines bend like a body slumping, by the hour and the media dial
 //   wires.js    the wires through the cross-arm tips, towards us
+//   wirestyle.js how a wire is drawn, so it stands apart from the steel
 //
 //   pen    draws in millimetres
 //   p      the dials from config/params.json
@@ -34,6 +35,7 @@ import { buildWires } from "./wires.js";
 import { partOf, bodyLines } from "./body.js";
 import { figureFor } from "./figure.js";
 import { bendTower } from "./bends.js";
+import { drawWire } from "./wirestyle.js";
 
 // A guide, not part of the work: GUIDE.body colours each body part's steel
 // and draws its centre line on top (its own layer, so it can't be mistaken
@@ -127,7 +129,7 @@ export function draw(pen, p, chance, page) {
     w.sides.forEach(function (pts, side) {          // side 0 runs towards us, side 1 away behind the tower
       var count = side ? 1 + Math.round((wireStrands - 1) * (1 - DEPTH.fewer)) : wireStrands;
       pen.weight(PEN * WIRE * (side ? 1 - DEPTH.finer : 1));
-      for (var k = 0; k < count; k++) pen.polyline(beside(pts, (k - (count - 1) / 2) * scene.gap), false);
+      drawWire(pen, pts, count, heavy, scene.gap, page);   // in its own style (wirestyle.js)
     });
   });
 
@@ -135,16 +137,6 @@ export function draw(pen, p, chance, page) {
     Object.keys(lines).forEach(function (k) { lines[k] = lines[k].map(tower.move); });   // bent with the steel
     drawBodyLines(pen, lines, camera);
   }
-}
-
-// a line drawn alongside another, a set distance to one side
-function beside(pts, by) {
-  if (!by) return pts;
-  return pts.map(function (q, i) {
-    var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-    var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
-    return [q[0] - dy / len * by, q[1] + dx / len * by];
-  });
 }
 
 // the guide: each part's centre line, bold, with a dot at every point
