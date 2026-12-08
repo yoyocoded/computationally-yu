@@ -2,7 +2,7 @@
 // seeds, a contact sheet, and downloads. You shouldn't need to edit this
 // file; your rules live in src/system.js and your dials in config/params.json.
 import { render, defaults, fileName } from "./core.js";
-import { placeFor } from "../src/system.js";
+import { placeFor, dayFor } from "../src/system.js";
 
 var $ = function (id) { return document.getElementById(id); };
 var config, values, seed, sheetStart = 1, timer;
@@ -89,7 +89,18 @@ function hhmm(minute) {
 function clock(minute) { var t = hhmm(minute); return t[0] === "0" ? t.slice(1) : t; }
 function caption() {
   var place = placeFor(seed), name = String(place.name || "").replace(/</g, "&lt;");
-  $("caption").innerHTML = "Ward " + place.ward + (name ? ", " + name : "") + " · " + clock(values.minute) + " <span>· Bengaluru</span>";
+  $("caption").innerHTML = "Ward " + place.ward + (name ? ", " + name : "") + " · " + clock(values.minute) + " <span>· Bengaluru</span>" +
+    '<p class="day">' + dayNote(place) + "</p>";
+}
+// a line under the caption: where this ward's day comes from (Ayush, 8 Dec)
+function dayNote(place) {
+  var d = dayFor(place.ward), pc = function (x) { return Math.round(x * 100) + "%"; };
+  if (!d.mapped) return "<b>Barely mapped.</b> Only " + d.places + (d.places === 1 ? " place" : " places") +
+    " in this ward " + (d.places === 1 ? "is" : "are") + " on OpenStreetMap, the volunteer map Atlas reads to learn what a ward is made of," +
+    " so it can't tell with accuracy what a typical day in this ward looks like. It follows the city's average day instead: quietest at 4:00, busiest at 22:00.";
+  return "Its own day: quietest at " + clock(d.quietest * 60) + ", busiest at " + clock(d.busiest * 60) +
+    ". Read from the " + d.places.toLocaleString("en-IN") + " places mapped here: " + pc(d.share.home) + " homes, " + pc(d.share.office) +
+    " offices, " + pc(d.share.out) + " shops and places to go out" + (d.share.transport >= 0.005 ? ", " + pc(d.share.transport) + " stations" : "") + ".";
 }
 
 // every dial to a random value along its range (and a random seed)

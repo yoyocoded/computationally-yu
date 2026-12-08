@@ -14,7 +14,7 @@
 //   scene.js    the paper, the ink and the pen
 //   tower.js    the tower's proportions and every piece of its steel, in 3D
 //   camera.js   the one fixed viewpoint, looking up at the tower from near its feet
-//   load.js     how busy Atlas is at the time on the dial (no randomness)
+//   load.js     how busy Atlas is at the time on the dial, in this ward's own day (no randomness)
 //   body.js     which of the tower's lines of steel are the legs, spine, arms and head
 //   figure.js   each ward's skeleton: how it stands, and how the hour slumps it (not drawn)
 //   lattice.js  more cross-bracing in the panels the busier the hour
@@ -37,7 +37,7 @@ import { makeScene, PEN, mix } from "./scene.js";
 import { framed } from "./frame.js";
 import { buildTower } from "./tower.js";
 import { makeCamera } from "./camera.js";
-import { loadAt } from "./load.js";
+import { loadAt, dayFor } from "./load.js";
 import { buildWires } from "./wires.js";
 import { partOf, bodyLines } from "./body.js";
 import { figureFor, buildSkeleton } from "./figure.js";
@@ -111,7 +111,7 @@ export function draw(pen, p, chance, page) {
   var scene = makeScene(streamFor(place.ward, "scene"));      // its own deck of cards
   var tower = buildTower(page, streamFor(place.ward, "tower")); // and another
   var camera = makeCamera(page);                                // the same for every ward
-  var load = loadAt(p.minute);                                  // 0 at 4 a.m., 1 at 10 p.m.
+  var load = loadAt(p.minute, place.ward);                      // 0 at the ward's quietest hour, 1 at its busiest (load.js)
   if (LOOK.lattice) tightenLattice(tower, load, streamFor(place.ward, "lattice"));   // the lattice tightens under load
   var ward = wardColour(streamFor(place.ward, "people"));       // the ward's colour, as its beads have it
   // the body parts are named on the straight tower (body.js), then the
@@ -291,4 +291,4 @@ function drawBodyLines(pen, lines, camera) {
   });
 }
 
-export { placeFor };
+export { placeFor, dayFor };

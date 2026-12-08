@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Atlas press redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0c0e; --panel: #121418; --rule: #23262c; --ink: #e3e8ee; --ink-2: #9aa3ad; --ink-3: #5f6771;
+    --blue: #a9c4e8; --warn: #ff6a2b;
+    --mono: "IBM Plex Mono", ui-monospace, monospace; --display: "Archivo", "Arial Narrow", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 400 13px/1.45 var(--mono); }
+  button { font: inherit; color: inherit; background: none; border: 1px solid var(--rule); padding: 6px 12px; cursor: pointer; }
+  .app { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+
+  /* top bar */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 22px; border-bottom: 1px solid var(--rule); }
+  .brand { font: 800 20px/1 var(--display); font-stretch: 70%; letter-spacing: .06em; text-transform: uppercase; }
+  .brand span { color: var(--ink-3); font-weight: 500; }
+  .tabs { display: flex; gap: 22px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .12em; font-size: 11px; }
+  .tabs b { color: var(--ink); font-weight: 500; border-bottom: 1px solid var(--blue); padding-bottom: 3px; }
+  .acts { display: flex; gap: 8px; }
+  .acts .on { border-color: var(--blue); color: var(--blue); }
+
+  /* middle */
+  .mid { display: grid; grid-template-columns: 280px 1fr auto; min-height: 0; }
+  .side { padding: 26px 22px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--rule); }
+  .where { font: 800 40px/0.95 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: .01em; white-space: nowrap; }
+  .when { margin-top: 10px; color: var(--ink-2); letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+  .when b { color: var(--blue); font-weight: 500; }
+  .readout { border-top: 1px solid var(--rule); }
+  .readout div { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+  .readout dt { color: var(--ink-3); text-transform: uppercase; letter-spacing: .1em; font-size: 10.5px; }
+  .readout dd { margin: 0; text-align: right; font: 600 22px/1 var(--display); font-stretch: 75%; }
+  .readout dd.warn { color: var(--warn); }
+  .readout small { display: block; color: var(--ink-3); font-size: 10.5px; margin-top: 3px; text-align: right; }
+  .stage { display: grid; place-items: center; padding: 20px; min-height: 0; }
+  .stage svg { height: 100%; max-height: calc(100vh - 210px); width: auto; display: block; }
+
+  /* drawer */
+  .drawer { width: 0; overflow: hidden; border-left: 1px solid var(--rule); background: var(--panel); transition: width .2s; }
+  .drawer.open { width: 330px; }
+  .drawer .in { width: 330px; padding: 22px; }
+  .drawer h3 { margin: 0 0 14px; font: 700 13px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; }
+  .gtabs { display: flex; border: 1px solid var(--rule); margin-bottom: 18px; }
+  .gtabs span { flex: 1; text-align: center; padding: 7px 0; color: var(--ink-3); text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+  .gtabs span.on { background: var(--ink); color: var(--bg); }
+  .dial { padding: 12px 0 14px; border-bottom: 1px solid var(--rule); }
+  .dial label { display: flex; justify-content: space-between; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; color: var(--ink-2); }
+  .dial label b { color: var(--ink); font-weight: 500; }
+  .dial input { width: 100%; accent-color: var(--blue); margin: 8px 0 4px; }
+  .dial p { margin: 4px 0 0; color: var(--ink-3); font-size: 11.5px; }
+  .ward { width: 100%; padding: 8px 10px; background: var(--bg); border: 1px solid var(--rule); color: var(--ink); font: inherit; }
+  .drawer .row { display: flex; gap: 8px; margin-top: 16px; }
+  .drawer .row button { flex: 1; }
+
+  /* timeline */
+  .time { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; padding: 14px 22px 16px; border-top: 1px solid var(--rule); }
+  .play { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border-color: var(--ink-2); }
+  .track { position: relative; height: 64px; }
+  .track svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .clock { font: 700 34px/1 var(--display); font-stretch: 75%; min-width: 92px; text-align: right; }
+  .clock small { display: block; font: 400 10.5px/1 var(--mono); color: var(--ink-3); letter-spacing: .1em; text-transform: uppercase; margin-top: 5px; }
+  .note { position: fixed; right: 14px; bottom: 96px; background: var(--warn); color: #000; padding: 4px 8px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">Atlas <span>/ under load</span></div>
+    <nav class="tabs"><b>Press</b><span>Sheet</span><span>About</span></nav>
+    <div class="acts"><button id="adjust">Adjust</button><button>Present</button><button>Download</button></div>
+  </header>
+
+  <main class="mid">
+    <aside class="side">
+      <div>
+        <div class="where" id="where">…</div>
+        <div class="when" id="when">…</div>
+      </div>
+      <dl class="readout" id="readout"></dl>
+    </aside>
+    <div class="stage" id="stage"></div>
+    <aside class="drawer" id="drawer"><div class="in">
+      <h3>Adjust</h3>
+      <div class="gtabs"><span class="on">Place</span><span>Load</span><span>People</span></div>
+      <div class="dial"><label>Ward</label><input class="ward" value="Padarayanapura (135)" aria-label="Ward"><p>Search all 198 wards by name.</p></div>
+      <div class="dial"><label>Steel thickness <b>4 mm</b></label><input type="range" min="0.5" max="8" value="4" step="0.1"><p>A tower is never off: as heavy at 4:00 as at 22:00.</p></div>
+      <div class="dial"><label>Share of media <b>75%</b></label><input type="range" min="0" max="100" value="75"><p>The heavier the wires hang, the more stars stretch into dashes.</p></div>
+      <div class="row"><button>Randomise all</button><button>Reset</button></div>
+    </div></aside>
+  </main>
+
+  <footer class="time">
+    <button class="play" aria-label="Play the day">▶</button>
+    <div class="track"><svg id="track" viewBox="0 0 1000 64" preserveAspectRatio="none"></svg></div>
+    <div class="clock" id="clock">22:00<small>busiest</small></div>
+  </footer>
+</div>
+<div class="note">Mockup</div>
+
+<script type="module">
+import { render, defaults } from "../press/core.js";
+import { placeFor } from "../src/system.js";
+import { loadAt } from "../src/load.js";
+
+const seed = new URLSearchParams(location.search).get("seed") || "135";
+const minute = +(new URLSearchParams(location.search).get("minute") || 1320);
+if (new URLSearchParams(location.search).get("adjust")) document.getElementById("drawer").classList.add("open"), document.getElementById("adjust").classList.add("on");
+document.getElementById("adjust").onclick = e => { document.getElementById("drawer").classList.toggle("open"); e.target.classList.toggle("on"); };
+
+const config = await (await fetch("../config/params.json")).json();
+const values = Object.assign(defaults(config), { minute });
+document.getElementById("stage").innerHTML = render(config, values, seed).svg;
+
+const place = placeFor(seed), load = loadAt(minute, place.ward);
+const now = Math.round(place.people * (0.2 + 0.8 * load)), stars = Math.round(now / 5), knots = Math.round(stars * values.dropped / 100 * 10);
+const hh = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const where = document.getElementById("where"); where.textContent = place.name;
+for (let f = 40; f > 18 && where.scrollWidth > where.clientWidth; f--) where.style.fontSize = f + "px";   // the name always fits on one line
+document.getElementById("when").innerHTML = "Ward " + place.ward + " · Bengaluru · <b>" + hh(minute) + "</b>";
+document.getElementById("readout").innerHTML = [
+  ["Connected now", now.toLocaleString("en-IN"), "of " + place.people.toLocaleString("en-IN") + " at the busiest hour"],
+  ["Stars in the sky", stars, "one for every 5 people"],
+  ["Dropped calls", values.dropped + "%", knots + " stars broken up", values.dropped >= 2],
+  ["Load", Math.round(load * 100) + "%", "of the busiest hour"]
+].map(([t, v, s, w]) => `<div><dt>${t}</dt><dd class="${w ? "warn" : ""}">${v}<small>${s}</small></dd></div>`).join("");
+
+// the day: the load curve along the timeline, the hours, the marked moments, and where we are
+let path = "", W = 1000;
+for (let m = 0; m <= 1440; m += 10) path += (m ? "L" : "M") + (m / 1440 * W).toFixed(1) + "," + (52 - loadAt(m, place.ward) * 40).toFixed(1);
+let ticks = "";
+for (let h = 0; h <= 24; h++) {
+  const x = h / 24 * W, big = h % 6 === 0;
+  ticks += `<line x1="${x}" x2="${x}" y1="${big ? 52 : 56}" y2="60" stroke="#5f6771" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  if (big) ticks += `<text x="${x}" y="72" fill="#5f6771" font-size="11" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" font-family="IBM Plex Mono">${h === 24 ? "0:00" : h + ":00"}</text>`;
+}
+const mark = (m, label) => { const x = m / 1440 * W; return `<line x1="${x}" x2="${x}" y1="4" y2="60" stroke="#a9c4e8" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/><text x="${x + 6}" y="12" fill="#a9c4e8" font-size="11" font-family="IBM Plex Mono">${label}</text>`; };
+const at = minute / 1440 * W;
+document.getElementById("track").innerHTML =
+  `<line x1="0" x2="${W}" y1="56" y2="56" stroke="#23262c" stroke-width="1" vector-effect="non-scaling-stroke"/>` +
+  `<path d="${path}" fill="none" stroke="#e3e8ee" stroke-opacity=".55" stroke-width="1.5" vector-effect="non-scaling-stroke"/>` +
+  ticks + mark(240, "4:00 quietest") + mark(1320, "22:00 busiest") +
+  `<line x1="${at}" x2="${at}" y1="0" y2="60" stroke="#e3e8ee" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+  `<circle cx="${at}" cy="${52 - load * 40}" r="5" fill="#e3e8ee" vector-effect="non-scaling-stroke"/>`;
+</script>
+</body>
+</html>

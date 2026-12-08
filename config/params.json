@@ -17,18 +17,18 @@
       "min": 0.5,
       "max": 8,
       "step": 0.1,
-      "value": 4,
-      "reason": "How thick Atlas's steel is drawn, built up from fine strands. A tower is never off: it is as heavy at 4 a.m. as at 10 p.m., whatever is passing through it."
+      "value": 0.5,
+      "reason": "How thick Atlas's steel is drawn, built up from fine strands. A tower is never \"switched off\". It carries weight at 4 a.m. and 10 p.m., no matter what the weight is."
     },
     {
       "key": "media",
-      "label": "Share of media (%)",
+      "label": "Media (%)",
       "type": "range",
       "min": 0,
       "max": 100,
       "step": 1,
-      "value": 75,
-      "reason": "Calls and messages are light; media (video, music, games) is heavy, and video alone is about three quarters of all mobile data. The more of the day is media, the heavier the wires hang, the further they drag Atlas's arms down, and the more of its stars stretch into long dashes."
+      "value": 0,
+      "reason": "Calls and messages are light and media (video, music, games) is heavy. Video alone is about three quarters of all mobile data. The more media consumed in a day, the heavier the wires hang, the further they drag Atlas's arms down, and the more of its stars stretch into long dashes."
     },
     {
       "key": "dropped",
@@ -37,8 +37,8 @@
       "min": 0,
       "max": 5,
       "step": 0.1,
-      "value": 1.2,
-      "reason": "The regulator allows no more than 2% of calls to drop (TRAI). A dropped call is a connection that broke up in the air: among the stars it becomes a knot of noise, yellow while under 1% drop, orange by the 2% limit, red past it. Past 2% the sky crowds with them, and Atlas is failing. Starts at 1.2%, Airtel's average reported in the Rajya Sabha."
+      "value": 0,
+      "reason": "The regulator allows no more than 2% of calls to drop (TRAI). Among the stars, dropped calls become knots of noise: yellow while under 1% drop, orange by the 2% limit, red past it. Past 2% the sky crowds with them, and Atlas is failing."
     },
     {
       "key": "usage",
@@ -48,7 +48,7 @@
       "max": 3,
       "step": 0.1,
       "value": 1,
-      "reason": "An average Indian smartphone uses about 36 GB a month. The people a tower connects hang on its wires as beads; at 1× each person uses the average, and up to 3× every connected bead swells with what its person takes."
+      "reason": "An average Indian smartphone uses about 36 GB a month. The people a tower connects are represented as beads on its wires. At 1× each person uses the average amount of data, and up to 3× every connected bead swells with how much data its person consumes."
     },
     {
       "key": "minute",
@@ -57,8 +57,8 @@
       "min": 0,
       "max": 1440,
       "step": 1,
-      "value": 1320,
-      "reason": "The regulator judges Atlas at one busy hour, but it carries something in every minute of the day. Starts at 22:00, the busiest."
+      "value": 240,
+      "reason": "The regulator judges Atlas at one busy hour, but it carries something in every minute of the day. Each ward keeps its own day, read from what is mapped in it."
     }
   ]
 }

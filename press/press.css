@@ -50,6 +50,8 @@ main { min-height: 0; }
 .stage-wrap { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; }
 .caption { padding: 10px 16px; border-bottom: 1px solid var(--rule); font: 500 14px/1.4 var(--mono); color: var(--ink); }
 .caption span { color: var(--ink-2); font-weight: 400; }
+.caption .day { margin: 4px 0 0; font: 400 12px/1.45 var(--mono); color: var(--ink-2); max-width: 72ch; }
+.caption .day b { color: var(--ink); font-weight: 500; }
 #rand-all + #reset { margin-top: 8px; }
 .stage { display: grid; place-items: center; padding: 24px; min-height: 0; overflow: hidden; background: var(--paper-2); }
 .stage svg { max-width: 100%; max-height: calc(100vh - 190px); width: auto; height: auto; box-shadow: 0 1px 0 var(--rule), 0 8px 30px rgba(0,0,0,.12); background: #fff; }

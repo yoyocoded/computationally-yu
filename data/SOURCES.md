@@ -29,3 +29,34 @@ For every file in data/: what it is, who published it, where you got it, and the
 - coverage = 200 m × √(118,059 ÷ ward density), where 200 m is how far a tower reaches in a dense Indian city and 118,059 is the densest ward (Padarayanapura)
 
 **The dots.** One dot per 25 people of the ward's 2011 population. The yellow share is people connected × (0.2 + 0.8 × load): a fifth of them at the quietest moment, all of them at the busiest. A simplified model, not a measurement.
+
+## Ward boundaries
+
+**File.** `bbmp-wards-2012.geojson`: the outlines of the same 198 BBMP wards (the 2012 ward map), with ward number, name, area and 2011 population.
+
+**Who published it.** DataMeet, Municipal_Spatial_Data repository, `Bangalore/BBMP_oldWards.geojson`. https://github.com/datameet/Municipal_Spatial_Data/tree/master/Bangalore. Licence: Creative Commons Attribution-ShareAlike 2.5 India (credit DataMeet).
+
+**Downloaded.** 8 December 2026.
+
+## What is in each ward (OpenStreetMap)
+
+**File.** `osm-bengaluru-places.csv`: one row per mapped place in and around Bengaluru (latitude 12.83–13.15, longitude 77.46–77.79): offices, shops, restaurants, cafés, cinemas and other places to go out, railway, metro and bus stations, housing areas and buildings marked as homes. Each row has the place's centre and the OpenStreetMap tags that say what it is.
+
+**Who published it.** © OpenStreetMap contributors, through the Overpass API (https://overpass-api.de). Licence: Open Database License 1.0 (credit OpenStreetMap).
+
+**Downloaded.** 8 December 2026.
+
+**Why.** To sort each ward's places into homes, offices, transport and places to go out, the way Xu et al. sorted mobile towers in Shanghai ("Understanding Mobile Traffic Patterns of Large Scale Cellular Towers in Urban Environment", IMC 2015, https://arxiv.org/abs/1510.04026). Their towers near homes, offices, stations and entertainment each had a differently shaped day.
+
+**Limits.** OpenStreetMap is drawn by volunteers. Bengaluru's centre and its IT districts are mapped in detail; many crowded and poorer wards are barely mapped, and many homes are drawn without being marked as homes. A count of places is not a count of people.
+
+## Each ward's own day
+
+**The four kinds of day.** Read off Figure 6 of Xu et al. (2015): the weekday traffic of towers near homes, offices, stations and places to go out, and their average ("comprehensive") tower. Each curve was read hour by hour from the published picture, averaged over Monday to Friday, and scaled so its busiest hour is 1. Read on 8 December 2026. These are Shanghai in August 2014, not Bengaluru: no study of Bengaluru's towers by hour was found. Their peaks match the paper's Table 5: homes about 21:30, stations 8:00 and 18:00, places to go out 18:00, all quietest around 4:00–5:00.
+
+**How a ward's day is made** (src/load.js; counts by tools/ward-places.py into src/wardplaces.js). A simplified model, not a measurement:
+1. Mix the four kinds of day in the proportions of the ward's mapped places (homes, offices, stations, places to go out). The paper itself reads its average tower as a mix of the four.
+2. Start from the city's measured day (Opensignal, above) and move it by however much that mix differs from the paper's average tower.
+3. Stretch it so the ward's quietest hour is 0 and its busiest is 1.
+
+**Barely mapped wards.** A ward with fewer than 30 places on OpenStreetMap keeps the city's day, and the press says so. In December 2026 that was 37 of the 198 wards, among them Padarayanapura, the densest.
