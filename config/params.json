@@ -38,7 +38,7 @@
       "max": 5,
       "step": 0.1,
       "value": 1.2,
-      "reason": "The regulator allows no more than 2% of calls to drop. Each dropped call breaks a stroke away from the figure: the outages. Up to 2% they are yellow; past it they turn red, and Atlas is failing."
+      "reason": "The regulator allows no more than 2% of calls to drop. Each dropped call breaks a stroke away from the figure: the outages. Up to 2% they are orange; past it they turn red, and Atlas is failing."
     },
     {
       "key": "usage",
