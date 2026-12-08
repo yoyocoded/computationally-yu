@@ -52,13 +52,13 @@
     },
     {
       "key": "minute",
-      "label": "Time (minutes after midnight)",
-      "type": "range",
+      "label": "Time",
+      "type": "time",
       "min": 0,
-      "max": 1439,
-      "step": 15,
+      "max": 1440,
+      "step": 1,
       "value": 1320,
-      "reason": "The regulator judges Atlas at one busy hour, but it carries something in every minute of the day. 1320 is 10 p.m., the busiest."
+      "reason": "The regulator judges Atlas at one busy hour, but it carries something in every minute of the day. Starts at 22:00, the busiest."
     }
   ]
 }

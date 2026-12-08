@@ -15,6 +15,10 @@ function readHash() {
 function coerce(p, raw) {
   if (p.type === "toggle") return raw === true || raw === "true" || raw === "1";
   if (p.type === "range" || p.type === "number") { var n = parseFloat(raw); return isNaN(n) ? p.value : n; }
+  if (p.type === "time") {                       // minutes after midnight, from the slider or "HH:MM"
+    if (/^\d{1,2}:\d{2}/.test(String(raw))) { var t = String(raw).split(":"); return (+t[0]) * 60 + (+t[1]); }
+    var m = parseFloat(raw); return isNaN(m) ? p.value : m;
+  }
   return raw;
 }
 function writeHash() {
@@ -31,6 +35,10 @@ function control(p) {
   var lab = '<label for="' + id + '"><span>' + (p.label || p.key) + "</span>";
   if (p.type === "range") {
     html = lab + "</label><div class=\"row\"><input type=\"range\" id=\"" + id + "\" min=\"" + p.min + "\" max=\"" + p.max + "\" step=\"" + (p.step || 1) + "\" value=\"" + v + "\"><input type=\"number\" aria-label=\"" + (p.label || p.key) + " value\" min=\"" + p.min + "\" max=\"" + p.max + "\" step=\"" + (p.step || 1) + "\" value=\"" + v + "\"></div>";
+  } else if (p.type === "time") {
+    // a slider from midnight to midnight, and the exact time to type in
+    html = lab + '</label><div class="row time"><span class="end">0:00</span><input type="range" id="' + id + '" min="0" max="1440" step="' + (p.step || 1) + '" value="' + v + '"><span class="end">0:00</span></div>' +
+      '<div class="row"><input type="time" aria-label="Exact time" step="60" value="' + hhmm(v) + '"></div>';
   } else if (p.type === "number") {
     html = lab + "</label><div class=\"row\"><input type=\"number\" id=\"" + id + "\" value=\"" + v + "\"" + (p.min != null ? ' min="' + p.min + '"' : "") + (p.max != null ? ' max="' + p.max + '"' : "") + ' step="' + (p.step || 1) + '"></div>';
   } else if (p.type === "toggle") {
@@ -49,7 +57,7 @@ function control(p) {
     inp.addEventListener("input", function () {
       var raw = inp.type === "checkbox" ? inp.checked : inp.value;
       values[p.key] = coerce(p, raw);
-      inputs.forEach(function (o) { if (o !== inp && o.type !== "checkbox") o.value = values[p.key]; });
+      inputs.forEach(function (o) { if (o !== inp && o.type !== "checkbox") o.value = o.type === "time" ? hhmm(values[p.key]) : values[p.key]; });
       schedule();
     });
   });
@@ -74,10 +82,11 @@ function draw() {
   writeHash();
 }
 // which ward and what time are drawn, above the drawing
-function clock(minute) {
-  var h = Math.floor(minute / 60) % 24, m = Math.round(minute % 60);
-  return ((h + 11) % 12 + 1) + ":" + String(m).padStart(2, "0") + (h < 12 ? " a.m." : " p.m.");
+function hhmm(minute) {
+  minute = Math.round(minute) % 1440;
+  return String(Math.floor(minute / 60)).padStart(2, "0") + ":" + String(minute % 60).padStart(2, "0");
 }
+function clock(minute) { var t = hhmm(minute); return t[0] === "0" ? t.slice(1) : t; }
 function caption() {
   var place = placeFor(seed), name = String(place.name || "").replace(/</g, "&lt;");
   $("caption").innerHTML = "Ward " + place.ward + (name ? ", " + name : "") + " · " + clock(values.minute) + " <span>· Bengaluru</span>";
@@ -86,7 +95,7 @@ function caption() {
 // every dial to a random value along its range (and a random seed)
 function randomiseAll() {
   config.params.forEach(function (p) {
-    if (p.type !== "range" && p.type !== "number") return;
+    if (p.type !== "range" && p.type !== "number" && p.type !== "time") return;
     if (p.min == null || p.max == null) return;
     var step = p.step || 1, n = Math.floor((p.max - p.min) / step);
     values[p.key] = +(p.min + step * Math.floor(Math.random() * (n + 1))).toFixed(6);
@@ -158,7 +167,7 @@ function repoURL() {
 }
 function about() {
   var a = $("about");
-  var rows = config.params.map(function (p) { return "<tr><td><code>" + esc(p.key) + "</code></td><td>" + esc(p.label || "") + "</td><td>" + (p.type === "range" ? esc(p.min + "–" + p.max) : esc(p.type)) + "</td><td>" + esc(p.reason || "") + "</td></tr>"; }).join("");
+  var rows = config.params.map(function (p) { return "<tr><td><code>" + esc(p.key) + "</code></td><td>" + esc(p.label || "") + "</td><td>" + (p.type === "range" ? esc(p.min + "–" + p.max) : p.type === "time" ? "0:00–0:00" : esc(p.type)) + "</td><td>" + esc(p.reason || "") + "</td></tr>"; }).join("");
   a.innerHTML = "<h1>" + esc(config.identity || "") + "</h1><p>" + esc(config.title || "") + "</p><h2>Manifesto</h2><div class=\"manifesto\" id=\"manifesto\">…</div><h2>The dials</h2><table><thead><tr><th>Key</th><th>Dial</th><th>Range</th><th>The identity's reason</th></tr></thead><tbody>" + rows + "</tbody></table><h2>How it's made</h2><div id=\"process\">…</div>";
   fetch("manifesto.md", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) { $("manifesto").innerHTML = md(t) || "<p>Not written yet.</p>"; });
   fetch("process.md", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) { $("process").innerHTML = md(t) || "<p>Not written yet.</p>"; });
