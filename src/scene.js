@@ -16,7 +16,7 @@ export function makeScene(chance) {
 }
 
 // a colour from hue (0 to 360), saturation and lightness (0 to 100)
-function hsl(h, s, l) {
+export function hsl(h, s, l) {
   s /= 100; l /= 100;
   var a = s * Math.min(l, 1 - l);
   function f(n) {

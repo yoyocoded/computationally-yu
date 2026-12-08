@@ -71,7 +71,7 @@ function along(pts) {
 function clamp(t) { return Math.max(0, Math.min(1, t)); }
 
 // a colour part way between two "#rrggbb" colours
-function mix(a, b, t) {
+export function mix(a, b, t) {
   var out = "#";
   for (var i = 1; i < 7; i += 2) {
     var x = parseInt(a.substr(i, 2), 16), y = parseInt(b.substr(i, 2), 16);

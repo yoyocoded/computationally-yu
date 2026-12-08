@@ -7,6 +7,8 @@
 // looks steeply up, so the horizon is low). Each sags between towers.
 //
 // heavy (0 to 1): how heavy the wires are; the heavier, the deeper they sag.
+// Each wire's points along it are evenly spaced on the ground (one step is
+// SPAN × 6 / STEPS), so the camera bunches them up into the distance.
 // No randomness: the wires follow from the tower and the weight alone.
 //
 // All lengths in drawing units (10 units ≈ 1 metre).
@@ -27,20 +29,22 @@ export function buildWires(tower, camera, page, line, heavy) {
   var a = (line == null ? LINE : line) * Math.PI / 180, d = [Math.cos(a), 0, -Math.sin(a)];   // the way the line runs, level
   return tower.tips.map(function (tip) {
     var hang = [tip.at[0], tip.at[1] - INSULATOR, tip.at[2]];
+    var scales = [];                                  // how large things look at each point (1 at the tower's foot)
     var sides = [-1, 1].map(function (dir) {          // towards us on the left (-1), away to the right (+1)
-      var pts = [camera.project(hang)];
+      var pts = [camera.project(hang)], sc = [camera.scale(hang)];
+      scales.push(sc);
       for (var i = 1; i <= STEPS; i++) {
         var s = SPAN * 6 * i / STEPS;                 // up to six spans along the line
         var f = (s % SPAN) / SPAN;                    // how far along the current span
         var q = [hang[0] + d[0] * dir * s, hang[1] - sag * 4 * f * (1 - f), hang[2] + d[2] * dir * s];
         if (camera.depth(q) < 20) break;              // it has passed the camera
         var p = camera.project(q);
-        pts.push(p);
+        pts.push(p); sc.push(camera.scale(q));
         if (far(p, page)) break;                      // well off the page: stop
       }
       return pts;
     });
-    return { insulator: [camera.project(tip.at), camera.project(hang)], sides: sides };
+    return { insulator: [camera.project(tip.at), camera.project(hang)], sides: sides, scales: scales };
   });
 }
 

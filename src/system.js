@@ -21,6 +21,7 @@
 //   wirestyle.js how a wire is drawn, so it stands apart from the steel
 //   swell.js    the strands that swell off the body's lines, like muscle
 //   breaks.js   the dropped calls: those strands cut, in orange and red
+//   beads.js    the ward's people, as beads on the wires
 //
 //   pen    draws in millimetres
 //   p      the dials from config/params.json
@@ -39,7 +40,8 @@ import { figureFor, buildSkeleton } from "./figure.js";
 import { bendTower } from "./bends.js";
 import { drawWire } from "./wirestyle.js";
 import { buildSwells } from "./swell.js";
-import { buildBreaks, BREAKS } from "./breaks.js";
+import { buildBreaks, BREAKS, mix } from "./breaks.js";
+import { buildBeads } from "./beads.js";
 
 // A guide, not part of the work: GUIDE.body colours each body part's steel
 // and draws its centre line on top (its own layer, so it can't be mistaken
@@ -60,6 +62,7 @@ export var DEPTH = { fewer: 0.5, finer: 0.55, by: "ground" };   // B (Ayush, 8 D
 
 var EYE = 17;         // the camera's height (camera.js), for measuring across the ground
 var WIRE = 0.4;       // each wire strand's weight, as a share of the steel's pen (Ayush, 8 Dec: fainter)
+var BACK = 0.55;      // the wires running away behind the tower fade this far into the paper (Ayush, 8 Dec: less noise)
 var WIRE_LOAD = 0.5;  // how thick the wires get at their heaviest, as a share of the steel dial
 
 // How much of the weight each kind of member takes. The legs hold the most,
@@ -189,14 +192,29 @@ export function draw(pen, p, chance, page) {
   // by side and sagging deeper, and the heavier they drag its arms (bends.js)
   var heavy = load * p.media / 100;
   var wireStrands = 1 + Math.round(p.steel * heavy * WIRE_LOAD / scene.gap);
-  pen.layer("wires").fill(null).stroke(scene.ink);
-  buildWires(tower, camera, page, null, heavy).forEach(function (w) {
+  var wires = buildWires(tower, camera, page, null, heavy);
+  pen.layer("wires").fill(null);
+  wires.forEach(function (w) {
     w.sides.forEach(function (pts, side) {          // side 0 runs towards us, side 1 away behind the tower
       var count = side ? 1 + Math.round((wireStrands - 1) * (1 - DEPTH.fewer)) : wireStrands;
       pen.weight(PEN * WIRE * (side ? 1 - DEPTH.finer : 1));
+      pen.stroke(side ? mix(scene.ink, scene.paper, BACK) : scene.ink);   // the wires behind fade into the paper
       drawWire(pen, pts, count, heavy, scene.gap, page);   // in its own style (wirestyle.js)
     });
   });
+
+  // the ward's people, as beads on the wires (beads.js): greyed out, and
+  // the ones connected right now in the ward's colour, on top
+  var beads = buildBeads(wires, place, load, p.usage, scene, streamFor(place.ward, "people"), page);
+  pen.layer("people").weight(0);
+  [false, true].forEach(function (on) {
+    beads.forEach(function (b) {
+      if (b.on !== on || b.x < 0 || b.x > page.width || b.y < 0 || b.y > page.height) return;
+      var c = b.side ? mix(b.colour, scene.paper, BACK * 0.6) : b.colour;
+      pen.stroke(c).fill(c).circle(b.x, b.y, b.r);
+    });
+  });
+  pen.fill(null);
 
   if (GUIDE.body) {
     Object.keys(lines).forEach(function (k) { lines[k] = lines[k].map(tower.move); });   // bent with the steel
