@@ -24,7 +24,7 @@ export var TRAFFIC = {
   row: 7,          // rows: mm between lines
   gap: [2, 6],     // rows: mm between marks along a line
   apart: 1.5,      // stars: mm kept clear around every mark, so none touch
-  faint: [0.45, 0.8],  // how far each mark fades into the paper (brightest, faintest)
+  faint: [0.72, 0.92],  // (Ayush, 8 Dec: "fainter still") how far each mark fades into the paper (brightest, faintest)
   colour: "#a9c4e8"  // moonlight blue (Ayush, 8 Dec); or "white", "ward" (the ward's bead colour), or a colour such as "#9fb8d8"
 };
 

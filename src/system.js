@@ -69,7 +69,8 @@ export var DEPTH = { fewer: 0.5, finer: 0.55, by: "ground" };   // B (Ayush, 8 D
 // it was). quiet: the frame that isn't the body (bracing, struts, peak,
 // lower arms) fades this far into the paper and is drawn this much finer;
 // haze: the further steel and flesh fade this far into the paper; sky: the
-// paper glows this much towards the ink near the bottom of the page;
+// paper glows this much towards the ink near the bottom of the page, starting
+// skyFrom of the way down (0.5 is halfway);
 // palette: null keeps the scene's own paper and ink, or a name from PALETTES;
 // frame: null, or { zoom } to stand the tower larger, its feet near the
 // bottom of the page, up to that zoom but only as far as the tower still fits.
@@ -77,7 +78,7 @@ export var DEPTH = { fewer: 0.5, finer: 0.55, by: "ground" };   // B (Ayush, 8 D
 // dropped call cut, the colour bleeding back into ink) or "wound" (only the
 // cut ones, and only their colour, fading into the paper).
 // signal, traffic: what fills the empty sky (signal.js, traffic.js), off or on.
-export var LOOK = { quiet: 0.2, haze: 0.15, sky: 0.12, palette: null, frame: { zoom: 1.3 }, strands: "all",
+export var LOOK = { quiet: 0.2, haze: 0.15, sky: 0.12, skyFrom: 0.5, palette: null, frame: { zoom: 1.3 }, strands: "all",
                     signal: false, traffic: false };   // Ayush, 8 Dec: framed on black, haze 0.15
 var PALETTES = {
   indigo: { paper: hsl(228, 45, 9), ink: hsl(40, 25, 90) },     // a night sky, warm white steel
@@ -113,10 +114,10 @@ export function draw(pen, p, chance, page) {
 
   if (LOOK.palette) { scene.paper = PALETTES[LOOK.palette].paper; scene.ink = PALETTES[LOOK.palette].ink; }
   pen.layer("paper").stroke(scene.paper).fill(scene.paper).weight(0).rect(0, 0, page.width, page.height);
-  if (LOOK.sky) {                                   // the glow, in bands from halfway down the page
+  if (LOOK.sky) {                                   // the glow, in bands from skyFrom down the page
     for (var band = 0; band < 40; band++) {
       var c = mix(scene.paper, scene.ink, LOOK.sky * Math.pow((band + 1) / 40, 2));
-      var y0 = page.height * (0.5 + 0.5 * band / 40);
+      var y0 = page.height * (LOOK.skyFrom + (1 - LOOK.skyFrom) * band / 40);
       pen.stroke(c).fill(c).rect(0, y0, page.width, page.height - y0);
     }
   }
