@@ -20,7 +20,7 @@
 //   of them the more strands: the body carries its people as flesh
 // usage: the data per person dial (1 = the average), the more each person
 //   uses the further the strands swell (Ayush, 8 Dec)
-// Returns the strands, each { pts, far }.
+// Returns the strands, each { pts, dir (which way is outwards at each point), far }.
 
 export var SWELL = {
   style: "belly",  // Ayush, 8 Dec. spindle: nested lenses; belly: fullest near the upper joint; fibre: fanning and crossing
@@ -56,7 +56,8 @@ export function buildSwells(chains, chance, load, people, usage) {
           var b = side * reach * shape((p.d - from) / span);
           return [p.x + p.nx * b, p.y + p.ny * b];
         });
-        out.push({ pts: pts, far: chain.far });
+        var dir = bone.map(function (p) { return [p.nx * side, p.ny * side]; });   // outwards, at each point
+        out.push({ pts: pts, dir: dir, far: chain.far });
       }
     }
   });

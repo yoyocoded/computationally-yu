@@ -20,6 +20,7 @@
 //   wires.js    the wires through the cross-arm tips, towards us
 //   wirestyle.js how a wire is drawn, so it stands apart from the steel
 //   swell.js    the strands that swell off the body's lines, like muscle
+//   breaks.js   the dropped calls: those strands cut, in orange and red
 //
 //   pen    draws in millimetres
 //   p      the dials from config/params.json
@@ -38,6 +39,7 @@ import { figureFor, buildSkeleton } from "./figure.js";
 import { bendTower } from "./bends.js";
 import { drawWire } from "./wirestyle.js";
 import { buildSwells } from "./swell.js";
+import { buildBreaks, BREAKS } from "./breaks.js";
 
 // A guide, not part of the work: GUIDE.body colours each body part's steel
 // and draws its centre line on top (its own layer, so it can't be mistaken
@@ -159,10 +161,26 @@ export function draw(pen, p, chance, page) {
     var joint = hs.map(function (h) { return at.some(function (j) { return Math.abs(h - j) < 0.01; }); });
     return { pts: pts, joint: joint, centre: centres[c.part], far: far };
   });
+  // and the dropped calls cut some of them (breaks.js)
+  var swells = buildSwells(lineList, streamFor(place.ward, "swell"), load, place.people, p.usage);
+  var pieces = buildBreaks(swells, streamFor(place.ward, "breaks"), load, p.dropped, scene.ink);
   pen.layer("swell").fill(null).stroke(scene.ink);
-  buildSwells(lineList, streamFor(place.ward, "swell"), load, place.people, p.usage).forEach(function (s) {
+  pieces.forEach(function (s) {
+    if (s.colours) return;
     pen.weight(PEN * (1 - DEPTH.finer * s.far));
     pen.polyline(s.pts, false);
+  });
+  // the broken ones on top, in their colours: each run of one colour as one line
+  pen.layer("dropped calls").fill(null);
+  pieces.forEach(function (s) {
+    if (!s.colours) return;
+    pen.weight(PEN * BREAKS.weight * (1 - DEPTH.finer * s.far));
+    var start = 0;
+    for (var k = 1; k <= s.pts.length; k++) {
+      if (k < s.pts.length && s.colours[k] === s.colours[start]) continue;
+      pen.stroke(s.colours[start]).polyline(s.pts.slice(start, Math.min(k + 1, s.pts.length)), false);
+      start = k;
+    }
   });
 
   // the wires: one from every cross-arm tip, fainter than the steel. They
