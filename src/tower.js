@@ -10,7 +10,8 @@
 // cross-arms with depth, so the camera (camera.js) can look up at it as you
 // would standing near its feet. Every piece of steel is a "member", a straight
 // line from one joint (a) to another (b), labelled with its role:
-//   leg       the four corner lines from the ground up to the waist
+//   leg       the four corner lines from the ground up to the waist, and
+//             below the split, the inner edges of the two separate legs
 //   spine     the four corner lines from the waist up to the top of the body
 //   shoulder  the second cross-arm
 //   arm       the top cross-arm (the beam) and any cross-arms below the shoulders
@@ -58,14 +59,34 @@ function makeShape(page, chance) {
   for (var e = 1; e <= more; e++) {
     S.extras.push({ y: shoulder + (waist - shoulder) * e / (more + 1) * 0.9, reach: chance.range(0.7, 1.05) * S.shoulderReach });
   }
-  // the legs are split into panels that get shorter as they rise
-  var n = chance.int(F.panels[0], F.panels[1]), r = chance.range(0.78, 0.95), sum = 0, hs = [];
-  for (var k = 0; k < n; k++) { hs.push(Math.pow(r, k)); sum += hs[k]; }
-  var y = ground; S.lower = [ground];
-  hs.forEach(function (h) { y -= (ground - waist) * h / sum; S.lower.push(y); });
-  S.lower[S.lower.length - 1] = waist;
+  // the steel below the waist is split into panels that get shorter as they rise
+  var n = chance.int(F.panels[0], F.panels[1]), r = chance.range(0.78, 0.95);
+
+  // The split (Ayush, 8 Dec, from a photo of a real tower): low down, the
+  // tower's middle opens and each side stands on its own leg, with sky
+  // between them. The split sits 30-45% of the way up the tower (the hips),
+  // never more than 80% of the way up to the waist. Drawn last from the stream, so
+  // the rest of each ward's tower is the same as before.
+  var height = ground - peak;
+  S.split = Math.max(ground - chance.range(0.30, 0.45) * height, ground - (ground - waist) * 0.8);
+  // the same panels as before, shared out between the legs and the hips,
+  // each part's panels getting shorter as they rise
+  function panels(y0, y1, count) {
+    var t = 0, w = [], out = [y0], yy = y0;
+    for (var k = 0; k < count; k++) { w.push(Math.pow(r, k)); t += w[k]; }
+    w.forEach(function (h) { yy -= (y0 - y1) * h / t; out.push(yy); });
+    out[out.length - 1] = y1;
+    return out;
+  }
+  var legs = Math.max(2, Math.round(n * (ground - S.split) / (ground - waist)));
+  S.legPanels = panels(ground, S.split, legs);       // ground up to the split: the legs
+  S.lower = panels(S.split, waist, Math.max(1, n - legs));   // the split up to the waist: the hips and belly
+  S.legFoot = LEG_FOOT;
   return S;
 }
+
+// how wide each leg stands on the ground, as a share of half the tower's base
+var LEG_FOOT = 0.38;
 
 // half the body's width at a height
 export function bodyHalf(S, y) {
@@ -118,8 +139,46 @@ export function buildTower(page, chance) {
     });
   }
 
-  // the legs, from the ground up to the waist
-  FACES.forEach(function (F) { add(F(-1, S.ground), F(1, S.ground), "strut"); });
+  // the legs: below the split each side is its own column. Its outer edge
+  // is the tower's corner; its inner edge runs from the middle of the split
+  // down to a foot of its own, so the two inner edges make an upside-down V
+  // with open sky under it. Each leg is braced on all four of its faces.
+  function outer(s, zs, y) { return P(s * half(y), y, zs * half(y)); }
+  function inner(s, zs, y) {
+    var f = (y - S.split) / (S.ground - S.split);           // 0 at the split, 1 on the ground
+    return P(s * half(S.ground) * (1 - S.legFoot) * f, y, zs * half(y));
+  }
+  var L = S.legPanels;
+  [-1, 1].forEach(function (s) {
+    [-1, 1].forEach(function (zs) {
+      add(outer(s, zs, S.ground), inner(s, zs, S.ground), "strut");   // the foot
+    });
+    add(outer(s, 1, S.ground), outer(s, -1, S.ground), "strut");
+    add(inner(s, 1, S.ground), inner(s, -1, S.ground), "strut");
+    for (var i = 0; i < L.length - 1; i++) {
+      var y0 = L[i], y1 = L[i + 1], top = i === L.length - 2;
+      [-1, 1].forEach(function (zs) {
+        add(outer(s, zs, y0), outer(s, zs, y1), "leg");
+        add(inner(s, zs, y0), inner(s, zs, y1), "leg");
+        // front and back faces of the leg: a zigzag between its two edges
+        if (i % 2) add(outer(s, zs, y0), inner(s, zs, y1), "brace");
+        else add(inner(s, zs, y0), outer(s, zs, y1), "brace");
+        if (!top) add(outer(s, zs, y1), inner(s, zs, y1), "strut");
+      });
+      // the outer face (the tower's own side) keeps the tower's bracing; the inner face a zigzag
+      var side = s < 0 ? FACES[2] : FACES[3];
+      if (S.lowerBrace === "X") { add(side(-1, y0), side(1, y1), "brace"); add(side(1, y0), side(-1, y1), "brace"); }
+      else if (S.lowerBrace === "K") { add(side(-1, y0), side(0, y1), "brace"); add(side(1, y0), side(0, y1), "brace"); }
+      else if (i % 2) add(side(-1, y0), side(1, y1), "brace"); else add(side(1, y0), side(-1, y1), "brace");
+      add(side(-1, y1), side(1, y1), "strut");
+      if (i % 2) add(inner(s, 1, y0), inner(s, -1, y1), "brace"); else add(inner(s, -1, y0), inner(s, 1, y1), "brace");
+      if (!top) add(inner(s, 1, y1), inner(s, -1, y1), "strut");
+    }
+  });
+  // the split itself: a bar across every face, where the two legs meet the body
+  FACES.forEach(function (F) { add(F(-1, S.split), F(1, S.split), "strut"); });
+
+  // the hips and belly, from the split up to the waist
   for (var i = 0; i < S.lower.length - 1; i++) panel(S.lower[i], S.lower[i + 1], "leg", S.lowerBrace, i);
 
   // the body above the waist (the spine), split at every cross-arm,
