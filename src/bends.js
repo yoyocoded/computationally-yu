@@ -19,8 +19,10 @@
 // ("the tower never breaks"). The feet never leave the ground.
 //
 // The media dial sets how deep it goes (Ayush, 8 Dec: "media driving how
-// deep the bends go"): at the dial's default (75%) the steel takes the
-// figure's pose in full; at 0% it stays straight; at 100% it goes further.
+// deep the bends go"): at 60% the steel takes the figure's pose in full;
+// at 0% it stays straight; above 60% it goes further than the figure, so at
+// the dial's default (75%) the pose is exaggerated by a quarter (Ayush, 8 Dec:
+// "we need to exaggerate it more").
 //
 // Heights here are above the ground; x is across (minus is left), z is
 // towards the camera.
@@ -28,7 +30,7 @@
 import { bodyHalf } from "./tower.js";
 
 export var BEND = {
-  full: 75,        // the media share (%) at which the steel takes the pose in full
+  full: 60,        // the media share (%) at which the steel takes the pose in full (above it, further)
   droop: 0.5       // each cross-arm droops under its wire, the tip lower by this
                    // share of the arm's length, at the heaviest
 };
@@ -47,7 +49,7 @@ export function bendTower(tower, rest, posed, load, media) {
   J.head = moveOf(rest.head.at, posed.head.at);
   // where the knee is along each leg, and the chest along the body, on the standing skeleton
   function share(a, b, c) { return Math.max(0.25, Math.min(0.75, (rest.joints[b][1] - rest.joints[a][1]) / ((rest.joints[c][1] - rest.joints[a][1]) || 1))); }
-  var kneeAt = { L: share("ankleL", "kneeL", "hipL"), R: share("ankleR", "kneeR", "hipR") };
+  var kneeAt = { L: (S.ground - S.knee) / hs, R: (S.ground - S.knee) / hs };   // the tower's own knee joint (tower.js)
   var chestAt = share("pelvis", "chest", "neck");
 
   function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }

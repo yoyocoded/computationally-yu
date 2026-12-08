@@ -229,7 +229,8 @@ var SLUMP = {
   bend: 14,         // degrees added to the forward bend
   slump: 20,        // degrees added to the curl of the upper back
   headBow: 70,      // degrees added to the head's drop
-  headTilt: 1.0     // the head's tilt grows this much
+  headTilt: 1.0,    // the head's tilt grows this much
+  curve: 3          // how late in the day the slump gathers (1: as the load; higher: later)
 };
 
 export function figureFor(chance, load) {
@@ -258,7 +259,10 @@ export function figureFor(chance, load) {
   // makes every movement bigger or smaller, but never stops it at a limit.
   // (It used to be capped: load × give stopped at 1, so most wards were
   // fully slumped from late morning, and 2 p.m. looked like 10 p.m.)
-  var e = load * give;
+  // (Ayush, 8 Dec: noon and 10 p.m. looked too alike, because the load is
+  // already 0.73 at noon.) The pose follows the load raised to a power, so
+  // the slump gathers late: noon is about 0.4 of the way, 10 p.m. all of it.
+  var e = Math.pow(load, SLUMP.curve) * give;
   var M = SLUMP;
   var pose = {
     crouch: Math.min(0.97, fresh.crouch + M.crouch * e),

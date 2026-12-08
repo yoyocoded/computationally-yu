@@ -79,7 +79,12 @@ function makeShape(page, chance) {
     return out;
   }
   var legs = Math.max(2, Math.round(n * (ground - S.split) / (ground - waist)));
-  S.legPanels = panels(ground, S.split, legs);       // ground up to the split: the legs
+  // the legs always have a joint halfway up, the knee, so a leg can bend
+  // there and not at whichever panel joint happens to be nearest (Ayush,
+  // 8 Dec: ward 2's knee looked too low)
+  S.knee = ground - KNEE * (ground - S.split);
+  var below = Math.ceil(legs / 2);
+  S.legPanels = panels(ground, S.knee, below).concat(panels(S.knee, S.split, Math.max(1, legs - below)).slice(1));
   S.lower = panels(S.split, waist, Math.max(1, n - legs));   // the split up to the waist: the hips and belly
   S.legFoot = LEG_FOOT;
   return S;
@@ -87,6 +92,8 @@ function makeShape(page, chance) {
 
 // how wide each leg stands on the ground, as a share of half the tower's base
 var LEG_FOOT = 0.38;
+// where the knee is, as a share of the way from the ground up to the split
+var KNEE = 0.5;
 
 // half the body's width at a height
 export function bodyHalf(S, y) {
