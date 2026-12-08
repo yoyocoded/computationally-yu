@@ -1,52 +1,57 @@
-// ---------- the traffic: what Atlas carries, in the empty sky ----------
-// (8 Dec, trying ways to use the negative space.) Tiny marks drift along the
-// wires and through the sky around them, towards the tower: what the wires
-// are carrying right now. Calls and texts are dots; media (video, music,
-// games) are longer dashes, so the media dial changes the mix. How many
-// there are follows the people connected right now, so the busier the hour,
-// the more crowded the sky. Nearer the camera they are larger and spread
-// further from the wire.
+// ---------- the traffic: what Atlas carries, as stars in the empty sky ----------
+// (8 Dec, using the negative space. Ayush: "it's our version of stars".)
+// Small white marks fill the sky behind Atlas: what the wires are carrying
+// right now. Calls and texts are dots; media (video, music, games) are
+// dashes, so the media dial changes the mix. How many there are follows the
+// people connected right now, so the busier the hour, the fuller the sky.
+// Atlas is drawn over them.
 //
-// wires: from buildWires; people: the ward's people connected (place.js)
-// load: 0 to 1; media: the dial (%); view: the part of the page on the paper
+// Two ways to lay them out (TRAFFIC.style), to compare:
+//   "stars": scattered over the sky, like stars
+//   "rows":  read left to right in lines across the top, like a message
+//
+// people: the ward's people connected (place.js); load: 0 to 1
+// media: the dial (%); view: the part of the page on the paper
 // chance: own stream
-// Returns the marks, each { a: [x, y], b: [x, y] or null for a dot, r, fade }.
+// Returns the marks, each { a: [x, y], b: [x, y] or null for a dot, r, glow }.
 
 export var TRAFFIC = {
-  per: 5,         // people for each mark
-  spread: 9,      // mm a mark strays from its wire, at the tower's foot (grows nearer the camera)
-  dash: 5,        // mm long, a media dash at the tower's foot
-  dot: 0.35       // mm, a call's dot at the tower's foot
+  style: "stars",
+  per: 5,          // people for each mark
+  dash: [2, 7],    // mm long, a media dash (shortest, longest)
+  dot: 0.45,       // mm, a call's dot
+  sky: 0.75,       // stars only fill the top part of the paper (share of its height)
+  row: 7,          // rows: mm between lines
+  gap: [2, 6]      // rows: mm between marks along a line
 };
 
-export function buildTraffic(wires, people, load, media, view, chance) {
-  var bits = [], total = 0;
-  wires.forEach(function (w) {
-    w.sides.forEach(function (pts, side) {
-      for (var k = 0; k < pts.length - 1; k++) {
-        var a = pts[k], b = pts[k + 1];
-        if (!inside(a, view) && !inside(b, view)) continue;
-        var len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        bits.push({ a: a, b: b, sa: w.scales[side][k], sb: w.scales[side][k + 1], len: len, side: side });
-        total += len;
-      }
-    });
-  });
-  var out = [], n = Math.round(people * (0.2 + 0.8 * load) / TRAFFIC.per);
-  if (!bits.length) return out;
-  for (var i = 0; i < n; i++) {
-    var u = chance.random() * total, bit = bits[0];
-    for (var j = 0; j < bits.length; j++) { bit = bits[j]; if (u < bit.len) break; u -= bit.len; }
-    var f = bit.len ? Math.min(1, u / bit.len) : 0, s = Math.min(4, bit.sa + (bit.sb - bit.sa) * f);
-    var dx = bit.b[0] - bit.a[0], dy = bit.b[1] - bit.a[1], l = Math.hypot(dx, dy) || 1;
-    var tx = dx / l, ty = dy / l, off = chance.gauss(0, TRAFFIC.spread * s);
-    var x = bit.a[0] + dx * f - ty * off, y = bit.a[1] + dy * f + tx * off;
+export function buildTraffic(people, load, media, view, margin, chance) {
+  var n = Math.round(people * (0.2 + 0.8 * load) / TRAFFIC.per), out = [];
+  var x0 = view.x0 + margin, x1 = view.x1 - margin, y0 = view.y0 + margin;
+  var y1 = view.y0 + (view.y1 - view.y0) * TRAFFIC.sky;
+  function mark(x, y) {
     var isMedia = chance.random() < media / 100;
-    var len = TRAFFIC.dash * s * chance.range(0.6, 1.4);
-    out.push(isMedia ? { a: [x, y], b: [x + tx * len, y + ty * len], r: 0, side: bit.side }
-                     : { a: [x, y], b: null, r: TRAFFIC.dot * s, side: bit.side });
+    var len = chance.range(TRAFFIC.dash[0], TRAFFIC.dash[1]);
+    return isMedia ? { a: [x, y], b: [x + len, y], r: 0, glow: chance.random() }
+                   : { a: [x, y], b: null, r: TRAFFIC.dot, glow: chance.random() };
+  }
+  if (TRAFFIC.style === "rows") {
+    var x = x0, y = y0;
+    for (var i = 0; i < n && y < y1; i++) {
+      var m = mark(x, y);
+      if (m.b && m.b[0] > x1) { x = x0; y += TRAFFIC.row; i--; continue; }
+      out.push(m);
+      x = (m.b ? m.b[0] : x + m.r) + chance.range(TRAFFIC.gap[0], TRAFFIC.gap[1]);
+      if (x > x1) { x = x0; y += TRAFFIC.row; }
+    }
+    return out;
+  }
+  for (var k = 0; k < n; k++) {
+    // more of them higher up, thinning towards the tower
+    var h = Math.pow(chance.random(), 1.6);
+    var m = mark(chance.range(x0, x1), y0 + (y1 - y0) * h);
+    if (m.b && m.b[0] > x1) m.b[0] = x1;
+    out.push(m);
   }
   return out;
 }
-
-function inside(q, v) { return q[0] >= v.x0 && q[0] <= v.x1 && q[1] >= v.y0 && q[1] <= v.y1; }

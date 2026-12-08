@@ -205,9 +205,9 @@ export function draw(pen, p, chance, page) {
     });
   }
   if (LOOK.traffic) {
-    pen.layer("traffic").weight(PEN * 0.6);
-    buildTraffic(wires, place.people, load, p.media, view, streamFor(place.ward, "traffic")).forEach(function (t) {
-      var c = mix(scene.ink, scene.paper, t.side ? 0.65 : 0.35);
+    pen.layer("traffic").weight(PEN * 2.5);
+    buildTraffic(place.people, load, p.media, view, page.margin, streamFor(place.ward, "traffic")).forEach(function (t) {
+      var c = mix(scene.ink, scene.paper, 0.1 + 0.45 * t.glow);   // white, some brighter than others
       if (t.b) pen.fill(null).stroke(c).line(t.a[0], t.a[1], t.b[0], t.b[1]);
       else pen.stroke(c).fill(c).circle(t.a[0], t.a[1], t.r);
     });
