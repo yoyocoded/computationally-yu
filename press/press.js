@@ -8,6 +8,7 @@ import { placeFor, dayFor } from "../src/system.js";
 import { loadAt } from "../src/load.js";
 import { TRAFFIC } from "../src/traffic.js";
 import { NOISE } from "../src/noise.js";
+import { AREAS } from "../src/wardareas.js";   // neighbourhood names, so "Whitefield" finds its ward
 
 var $ = function (id) { return document.getElementById(id); };
 var config, values, seed, sheetStart = 1, timer, group = "Place", playing = null;
@@ -319,16 +320,31 @@ fetch("config/params.json", { cache: "no-store" }).then(function (r) { return r.
   var t = String(config.title || ""), rest = t.toLowerCase().indexOf(String(config.identity || "").toLowerCase()) === 0 ? t.slice(String(config.identity).length) : " · " + t;
   $("title").textContent = "/" + rest.replace(/^\s*/, " ");
   document.title = (config.identity || "Press") + " · " + (config.title || "Computationally Yours");
-  var list = ""; for (var w = 1; w <= 198; w++) { var pl = placeFor(w); list += '<option value="' + esc(pl.name) + '">Ward ' + pl.ward + "</option>"; }
+  // the ward search: every ward by name, and every neighbourhood by the ward it is in
+  var list = "", lookup = [];
+  for (var w = 1; w <= 198; w++) {
+    var pl = placeFor(w); lookup.push([pl.name.toLowerCase(), w]);
+    list += '<option value="' + esc(pl.name) + '" label="' + esc(pl.name) + " · ward " + w + '"></option>';
+    (AREAS[w] || []).forEach(function (a) {
+      if (a.toLowerCase() === pl.name.toLowerCase()) return;
+      lookup.push([a.toLowerCase(), w]);
+      list += '<option value="' + esc(a) + '" label="' + esc(a) + " · in " + esc(pl.name) + ", ward " + w + '"></option>';
+    });
+  }
   $("wards").innerHTML = list;
   buildControls(); draw();
   if (h.adjust) adjust(true);
 
   $("ward").addEventListener("change", function () {
     var q = $("ward").value.trim().toLowerCase(), n = parseInt(q, 10);
-    if (!isNaN(n) && n >= 1 && n <= 198) return setSeed(n);
-    for (var w = 1; w <= 198; w++) if (placeFor(w).name.toLowerCase() === q) return setSeed(w);
-    for (w = 1; w <= 198; w++) if (placeFor(w).name.toLowerCase().indexOf(q) >= 0) return setSeed(w);
+    if (!isNaN(n) && n >= 1 && n <= 198) { $("ward-hint").textContent = ""; return setSeed(n); }
+    var found = function (i) {   // say where a neighbourhood is, then draw its ward
+      var w = lookup[i][1], name = placeFor(w).name;
+      $("ward-hint").textContent = lookup[i][0] === name.toLowerCase() ? "" : $("ward").value.trim() + " is in " + name + ", ward " + w + ".";
+      setSeed(w);
+    };
+    for (var i = 0; i < lookup.length; i++) if (lookup[i][0] === q) return found(i);
+    for (i = 0; i < lookup.length; i++) if (q && lookup[i][0].indexOf(q) >= 0) return found(i);
     $("ward").value = placeFor(seed).name;
   });
   $("ward").addEventListener("focus", function () { $("ward").select(); });

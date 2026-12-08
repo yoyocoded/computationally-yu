@@ -4,12 +4,13 @@
 # Reads data/bbmp-wards-2012.geojson and data/osm-bengaluru-places.csv
 # (data/SOURCES.md says where both come from). Changes nothing in data/.
 #
-# Each place is one of four kinds, as in Xu et al. (2015):
+# Each place is one of four kinds, as in Wang et al. (2015):
 #   home       housing areas and buildings marked as homes
 #   office     offices, office and commercial buildings, commercial land
 #   transport  railway, metro and bus stations
 #   out        shops, restaurants, cafes, bars, cinemas, theatres (their "entertainment")
 import json, csv, collections
+NL = chr(10)
 
 wards = []
 for f in json.load(open("data/bbmp-wards-2012.geojson", encoding="utf-8"))["features"]:
@@ -66,4 +67,19 @@ with open("src/wardplaces.js", "w", encoding="utf-8") as out:
     out.write("// Written by tools/ward-places.py from data/osm-bengaluru-places.csv and\n")
     out.write("// data/bbmp-wards-2012.geojson. Don't edit by hand: run the script again.\n")
     out.write("export var PLACES = {\n" + ",\n".join(rows) + "\n};\n")
+# the neighbourhoods people know (Whitefield, Koramangala...), each in the ward it falls in,
+# so the press can find a ward by a name people actually use
+areas = collections.defaultdict(list)
+for r in csv.DictReader(open("data/osm-bengaluru-areas.csv", encoding="utf-8")):
+    name = (r["name:en"] or r["name"]).strip()
+    w = ward_of(float(r["@lon"]), float(r["@lat"])) if r["@lat"] else None
+    if w and name and name not in areas[w]:
+        areas[w].append(name)
+with open("src/wardareas.js", "w", encoding="utf-8") as out:
+    out.write("// ---------- the neighbourhoods in each ward ----------" + NL)
+    out.write("// Neighbourhood names from OpenStreetMap, each in the ward its centre falls in, so the" + NL)
+    out.write("// press can find a ward by the name people use. Written by tools/ward-places.py from" + NL)
+    out.write("// data/osm-bengaluru-areas.csv. Don't edit by hand: run the script again." + NL)
+    out.write("export var AREAS = " + json.dumps({w: sorted(a) for w, a in sorted(areas.items())}, ensure_ascii=False, indent=0) + ";" + NL)
+print("wrote src/wardareas.js:", sum(len(a) for a in areas.values()), "neighbourhoods in", len(areas), "wards")
 print("wrote src/wardplaces.js:", sum(sum(c.values()) for c in count.values()), "places in", len(count), "wards")

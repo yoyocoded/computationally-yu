@@ -92,3 +92,10 @@ One entry a day: Did, Decided, Image, Stuck.
 **Decided:** No strands. The hour no longer thickens the steel, media no longer bends Atlas, and the steel dial no longer thickens the wires. The pen can thicken with nearness, since this is not plotted. The head is fine as it is. Agree the whole list of changes first, then render once with each one labelled.
 **Image:** outputs/step-look12-dropped-noise.svg, three wards at 10 p.m. with dropped calls at 0, 1.2, 2 and 5%
 **Stuck:** The head's depth: the shoulders read brighter than the head even though they sit behind it. Dimming the head's back face, gaps where steel crosses steel and fading the shoulders all helped a little, and none were kept.
+
+## Tue 8 Dec (late evening): each ward its own day, and a new press
+
+**Did:** Gave every ward its own day, mixed from what OpenStreetMap shows in it (homes, offices, stations, places to go out) with the tower-type days of Wang et al. 2015. Every day is quiet at 4:00 and busiest when its ward is. Barely mapped wards keep the city's day, and the press says so. Redesigned the press as a tower's control panel, with the ward's day as a timeline to drag or play. Made the ward search find neighbourhood names (Whitefield is in Hagadooru, ward 84). Wrote the dial descriptions in a doc and edited them. Checked every doc against the work.
+**Decided:** Every dial starts at its quietest point. Shops count as places to go out. Dropped the ideas not started (more dials, steel colour ideas, the boxy legs, file size). I'll rewrite the identity's "still to find out" questions and the drafted doc changes in my own words.
+**Image:** outputs/step-day1b-ward-days.svg
+**Stuck:** The third rule ("never show the tower as broken") against the dropped-calls text "Atlas is failing". To decide tomorrow.

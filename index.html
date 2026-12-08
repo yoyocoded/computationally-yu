@@ -52,9 +52,10 @@
         <div class="group" data-group="Place">
           <div class="dial">
             <label for="ward">Ward <b id="ward-no"></b></label>
-            <input id="ward" class="ward" list="wards" spellcheck="false" autocomplete="off" placeholder="Search 198 wards by name">
+            <input id="ward" class="ward" list="wards" spellcheck="false" autocomplete="off" placeholder="A ward or a neighbourhood, e.g. Whitefield">
             <datalist id="wards"></datalist>
-            <p>Which of Bengaluru's 198 wards Atlas stands in. The seed is the ward: seed 1 is ward 1, and after 198 it starts again.</p>
+            <p class="hint" id="ward-hint" aria-live="polite"></p>
+            <p>Which of Bengaluru's 198 wards Atlas stands in. Type a ward or a neighbourhood. The seed is the ward: seed 1 is ward 1, and after 198 it starts again.</p>
           </div>
           <div class="dial">
             <label for="seed">Seed</label>

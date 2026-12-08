@@ -46,13 +46,13 @@ For every file in data/: what it is, who published it, where you got it, and the
 
 **Downloaded.** 8 December 2026.
 
-**Why.** To sort each ward's places into homes, offices, transport and places to go out, the way Xu et al. sorted mobile towers in Shanghai ("Understanding Mobile Traffic Patterns of Large Scale Cellular Towers in Urban Environment", IMC 2015, https://arxiv.org/abs/1510.04026). Their towers near homes, offices, stations and entertainment each had a differently shaped day.
+**Why.** To sort each ward's places into homes, offices, transport and places to go out, the way Wang et al. sorted mobile towers in Shanghai ("Understanding Mobile Traffic Patterns of Large Scale Cellular Towers in Urban Environment", IMC 2015, https://arxiv.org/abs/1510.04026). Their towers near homes, offices, stations and entertainment each had a differently shaped day.
 
 **Limits.** OpenStreetMap is drawn by volunteers. Bengaluru's centre and its IT districts are mapped in detail; many crowded and poorer wards are barely mapped, and many homes are drawn without being marked as homes. A count of places is not a count of people.
 
 ## Each ward's own day
 
-**The four kinds of day.** Read off Figure 6 of Xu et al. (2015): the weekday traffic of towers near homes, offices, stations and places to go out, and their average ("comprehensive") tower. Each curve was read hour by hour from the published picture, averaged over Monday to Friday, and scaled so its busiest hour is 1. Read on 8 December 2026. These are Shanghai in August 2014, not Bengaluru: no study of Bengaluru's towers by hour was found. Their peaks match the paper's Table 5: homes about 21:30, stations 8:00 and 18:00, places to go out 18:00, all quietest around 4:00–5:00.
+**The four kinds of day.** Read off Figure 6 of Wang et al. (2015): the weekday traffic of towers near homes, offices, stations and places to go out, and their average ("comprehensive") tower. Each curve was read hour by hour from the published picture, averaged over Monday to Friday, and scaled so its busiest hour is 1. Read on 8 December 2026. These are Shanghai in August 2014, not Bengaluru: no study of Bengaluru's towers by hour was found. Their peaks match the paper's Table 5: homes about 21:30, stations 8:00 and 18:00, places to go out 18:00, all quietest around 4:00–5:00.
 
 **How a ward's day is made** (src/load.js; counts by tools/ward-places.py into src/wardplaces.js). A simplified model, not a measurement:
 1. Mix the four kinds of day in the proportions of the ward's mapped places (homes, offices, stations, places to go out). The paper itself reads its average tower as a mix of the four.
@@ -60,3 +60,9 @@ For every file in data/: what it is, who published it, where you got it, and the
 3. Stretch it so the ward's quietest hour is 0 and its busiest is 1.
 
 **Barely mapped wards.** A ward with fewer than 30 places on OpenStreetMap keeps the city's day, and the press says so. In December 2026 that was 37 of the 198 wards, among them Padarayanapura, the densest.
+
+## Neighbourhood names
+
+**File.** `osm-bengaluru-areas.csv`: every place OpenStreetMap marks as a suburb, quarter or neighbourhood in and around Bengaluru (1,246 of them), with its name and centre. Used only by the press's ward search, so that typing a name people use (Whitefield, Indiranagar) finds the ward its centre falls in on the 2012 ward map. Some neighbourhoods spread over several wards; the search goes to the one holding its centre.
+
+**Who published it.** © OpenStreetMap contributors, through the Overpass API. Licence: Open Database License 1.0. **Downloaded.** 8 December 2026.

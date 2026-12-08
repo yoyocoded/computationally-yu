@@ -10,7 +10,7 @@ var CITY = [0.565, 0.35, 0.149, 0.045, 0.0, 0.083, 0.276, 0.448,
             0.796, 0.821, 0.847, 0.875, 0.904, 0.966, 1.0, 0.772];
 
 // Each ward's own day (Ayush, 8 Dec). Towers near homes, offices, stations
-// and places to go out each have a differently shaped day (Xu et al. 2015,
+// and places to go out each have a differently shaped day (Wang et al. 2015,
 // about 9,600 towers in Shanghai). These are their weekday curves, read hour
 // by hour off the paper's Figure 6, each scaled so its busiest hour is 1.
 // "mixed" is the paper's average tower, a mix of all four.
