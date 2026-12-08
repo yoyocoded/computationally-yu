@@ -68,7 +68,7 @@ export var DEPTH = { fewer: 0.5, finer: 0.55, by: "ground" };   // B (Ayush, 8 D
 // paper glows this much towards the ink near the bottom of the page;
 // palette: null keeps the scene's own paper and ink, or a name from PALETTES;
 // frame: null, or { zoom } to stand the tower larger, its feet near the
-// bottom of the page.
+// bottom of the page, up to that zoom but only as far as the tower still fits.
 export var LOOK = { quiet: 0.2, haze: 0.15, sky: 0.12, palette: null, frame: { zoom: 1.3 } };   // Ayush, 8 Dec: framed on black, haze 0.15
 var PALETTES = {
   indigo: { paper: hsl(228, 45, 9), ink: hsl(40, 25, 90) },     // a night sky, warm white steel
@@ -111,9 +111,6 @@ export function draw(pen, p, chance, page) {
       pen.stroke(c).fill(c).rect(0, y0, page.width, page.height - y0);
     }
   }
-  // the frame: everything after this is drawn larger, its feet near the bottom (frame.js)
-  if (LOOK.frame) pen = framed(pen, page, camera.project([0, 0, 0]), LOOK.frame.zoom);
-  pen.layer("tower").fill(null).stroke(scene.ink).weight(PEN);
 
   // how far each piece of steel is from the camera, 0 the nearest, 1 the furthest
   var dist = tower.members.map(function (m) {
@@ -122,41 +119,6 @@ export function draw(pen, p, chance, page) {
   });
   var dNear = Math.min.apply(null, dist), dFar = Math.max.apply(null, dist);
   var farOf = dist.map(function (d) { return (d - dNear) / Math.max(1e-6, dFar - dNear); });
-
-  tower.members.forEach(function (m, mi) {
-    // Each member is a hairline (one strand) plus its share of the load:
-    //   width = hairline + steel dial × load × share
-    // At 4 a.m. the load is 0 and every member is a single hairline; it is
-    // never fewer than one strand, so Atlas is never empty (rule 1). The
-    // width is only ever built from more 0.25 mm strands side by side, never
-    // a thicker pen.
-    //
-    // Further from the camera, steel looks thinner, so each bundle tapers:
-    // the number of strands is set at the end nearest the camera, where they
-    // sit the scene's gap apart, and they draw closer together towards the far
-    // end, by exactly as much as the camera shrinks it there.
-    var sa = camera.scale(m.a), sb = camera.scale(m.b), near = Math.max(sa, sb);
-    var extra = p.steel * load * SHARE[m.role] * near;
-    var far = farOf[mi];
-    extra *= 1 - DEPTH.fewer * far;                 // depth: fewer strands further away...
-    var quiet = parts[mi] ? 0 : LOOK.quiet;         // the look: the frame that isn't the body goes quiet
-    pen.weight(PEN * (1 - DEPTH.finer * far) * (1 - 0.5 * quiet));      // ...and finer ones
-    var n = 1 + Math.round(extra / scene.gap);      // the hairline, plus a strand for every gap's worth of load
-    var gapA = scene.gap * sa / near, gapB = scene.gap * sb / near;
-
-    // where the member's two ends land on the page
-    var a = camera.project(m.a), b = camera.project(m.b);
-    // lay the strands side by side across the member
-    var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
-    var nx = -dy / len, ny = dx / len;
-    var part = GUIDE.body ? parts[mi] : null;
-    pen.stroke(part ? PART_COLOURS[part] : mix(scene.ink, scene.paper, Math.min(0.85, quiet + LOOK.haze * far)));
-    if (quiet) n = 1 + Math.round((n - 1) * (1 - quiet));
-    for (var k = 0; k < n; k++) {
-      var i = k - (n - 1) / 2;
-      pen.line(a[0] + nx * i * gapA, a[1] + ny * i * gapA, b[0] + nx * i * gapB, b[1] + ny * i * gapB);
-    }
-  });
 
   // the swelling strands (swell.js): each long line of the body's steel,
   // as it lands on the page, with the centre line of its body part
@@ -194,6 +156,69 @@ export function draw(pen, p, chance, page) {
   // and the dropped calls cut some of them (breaks.js)
   var swells = buildSwells(lineList, streamFor(place.ward, "swell"), load, place.people, p.usage);
   var pieces = buildBreaks(swells, streamFor(place.ward, "breaks"), load, p.dropped, scene.ink);
+
+  // the frame: everything after this is drawn larger (frame.js), up to
+  // LOOK.frame.zoom but never past what fits: the whole tower, standing
+  // straight and bent as it is now, with its swelling strands, sits inside
+  // the page's margins, centred across and resting on the bottom margin
+  // (Ayush, 8 Dec: "frame each drawing so the whole tower always fits").
+  // view: the part of the drawing that lands on the paper, before framing
+  var view = { x0: 0, y0: 0, x1: page.width, y1: page.height };
+  if (LOOK.frame) {
+    var edge = page.margin + 2 + p.steel / 2;   // the margin, plus room for the thickest bundles
+    var box = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+    function inBox(q) {
+      box.x0 = Math.min(box.x0, q[0]); box.x1 = Math.max(box.x1, q[0]);
+      box.y0 = Math.min(box.y0, q[1]); box.y1 = Math.max(box.y1, q[1]);
+    }
+    straight.concat(tower.members).forEach(function (m) { inBox(camera.project(m.a)); inBox(camera.project(m.b)); });
+    pieces.forEach(function (s) { s.pts.forEach(inBox); });
+    var zoom = Math.min(LOOK.frame.zoom,
+                        (page.width - 2 * edge) / (box.x1 - box.x0),
+                        (page.height - 2 * edge) / (box.y1 - box.y0));
+    var from = [(box.x0 + box.x1) / 2, box.y1], to = [page.width / 2, page.height - edge];
+    pen = framed(pen, from, to, zoom);
+    view = { x0: from[0] - to[0] / zoom, y0: from[1] - to[1] / zoom,
+             x1: from[0] + (page.width - to[0]) / zoom, y1: from[1] + (page.height - to[1]) / zoom };
+  }
+  pen.layer("tower").fill(null).stroke(scene.ink).weight(PEN);
+  tower.members.forEach(function (m, mi) {
+    // Each member is a hairline (one strand) plus its share of the load:
+    //   width = hairline + steel dial × load × share
+    // At 4 a.m. the load is 0 and every member is a single hairline; it is
+    // never fewer than one strand, so Atlas is never empty (rule 1). The
+    // width is only ever built from more 0.25 mm strands side by side, never
+    // a thicker pen.
+    //
+    // Further from the camera, steel looks thinner, so each bundle tapers:
+    // the number of strands is set at the end nearest the camera, where they
+    // sit the scene's gap apart, and they draw closer together towards the far
+    // end, by exactly as much as the camera shrinks it there.
+    var sa = camera.scale(m.a), sb = camera.scale(m.b), near = Math.max(sa, sb);
+    var extra = p.steel * load * SHARE[m.role] * near;
+    var far = farOf[mi];
+    extra *= 1 - DEPTH.fewer * far;                 // depth: fewer strands further away...
+    var quiet = parts[mi] ? 0 : LOOK.quiet;         // the look: the frame that isn't the body goes quiet
+    pen.weight(PEN * (1 - DEPTH.finer * far) * (1 - 0.5 * quiet));      // ...and finer ones
+    var n = 1 + Math.round(extra / scene.gap);      // the hairline, plus a strand for every gap's worth of load
+    var gapA = scene.gap * sa / near, gapB = scene.gap * sb / near;
+
+    // where the member's two ends land on the page
+    var a = camera.project(m.a), b = camera.project(m.b);
+    // lay the strands side by side across the member
+    var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+    var nx = -dy / len, ny = dx / len;
+    var part = GUIDE.body ? parts[mi] : null;
+    pen.stroke(part ? PART_COLOURS[part] : mix(scene.ink, scene.paper, Math.min(0.85, quiet + LOOK.haze * far)));
+    if (quiet) n = 1 + Math.round((n - 1) * (1 - quiet));
+    for (var k = 0; k < n; k++) {
+      var i = k - (n - 1) / 2;
+      pen.line(a[0] + nx * i * gapA, a[1] + ny * i * gapA, b[0] + nx * i * gapB, b[1] + ny * i * gapB);
+    }
+  });
+
+
+  // draw the swelling strands
   pen.layer("swell").fill(null).stroke(scene.ink);
   pieces.forEach(function (s) {
     if (s.colours) return;
@@ -226,17 +251,17 @@ export function draw(pen, p, chance, page) {
       var count = side ? 1 + Math.round((wireStrands - 1) * (1 - DEPTH.fewer)) : wireStrands;
       pen.weight(PEN * WIRE * (side ? 1 - DEPTH.finer : 1));
       pen.stroke(side ? mix(scene.ink, scene.paper, BACK) : scene.ink);   // the wires behind fade into the paper
-      drawWire(pen, pts, count, heavy, scene.gap, page);   // in its own style (wirestyle.js)
+      drawWire(pen, pts, count, heavy, scene.gap, view);   // in its own style (wirestyle.js)
     });
   });
 
   // the ward's people, as beads on the wires (beads.js): greyed out, and
   // the ones connected right now in the ward's colour, on top
-  var beads = buildBeads(wires, place, load, p.usage, scene, streamFor(place.ward, "people"), page);
+  var beads = buildBeads(wires, place, load, p.usage, scene, streamFor(place.ward, "people"), view);
   pen.layer("people").weight(0);
   [false, true].forEach(function (on) {
     beads.forEach(function (b) {
-      if (b.on !== on || b.x < 0 || b.x > page.width || b.y < 0 || b.y > page.height) return;
+      if (b.on !== on || b.x < view.x0 || b.x > view.x1 || b.y < view.y0 || b.y > view.y1) return;
       var c = b.side ? mix(b.colour, scene.paper, BACK * 0.6) : b.colour;
       pen.stroke(c).fill(c).circle(b.x, b.y, b.r);
     });

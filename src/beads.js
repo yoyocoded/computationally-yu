@@ -11,6 +11,7 @@
 //
 // wires: from buildWires; place: the ward (place.js); load: 0 to 1
 // usage: the data per person dial; scene: paper and ink; chance: own stream
+// view: the part of the page that ends up on the paper { x0, y0, x1, y1 }
 // Returns the beads, each { x, y, r, colour, side } (side 1: the wire runs away behind the tower).
 
 import { hsl } from "./scene.js";
@@ -29,7 +30,7 @@ export var BEADS = {
   hues: [80, 320]   // the ward's colour is somewhere in this range of hues, never the orange and red of the dropped calls
 };
 
-export function buildBeads(wires, place, load, usage, scene, chance, page) {
+export function buildBeads(wires, place, load, usage, scene, chance, view) {
   // the ward's colour
   var colour = hsl(chance.range(BEADS.hues[0], BEADS.hues[1]), chance.range(65, 90), chance.range(55, 68));
   var grey = mix(scene.ink, scene.paper, BEADS.grey);
@@ -39,7 +40,7 @@ export function buildBeads(wires, place, load, usage, scene, chance, page) {
     w.sides.forEach(function (pts, side) {
       for (var k = 0; k < pts.length - 1; k++) {
         var a = pts[k], b = pts[k + 1];
-        if (!onPage(a, page) && !onPage(b, page)) continue;
+        if (!onPage(a, view) && !onPage(b, view)) continue;
         var len = Math.hypot(b[0] - a[0], b[1] - a[1]);
         bits.push({ a: a, b: b, sa: w.scales[side][k], sb: w.scales[side][k + 1], side: side, len: len });
         total += len;
@@ -65,4 +66,4 @@ export function buildBeads(wires, place, load, usage, scene, chance, page) {
   return out;
 }
 
-function onPage(q, page) { return q[0] >= 0 && q[0] <= page.width && q[1] >= 0 && q[1] <= page.height; }
+function onPage(q, view) { return q[0] >= view.x0 && q[0] <= view.x1 && q[1] >= view.y0 && q[1] <= view.y1; }

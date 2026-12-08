@@ -11,7 +11,8 @@
 //
 // pts: the wire's path on the page (mm); count: how many strands it has;
 // heavy: 0 (light) to 1 (heaviest); gap: the space between strands (mm);
-// page: its size, so only what lands on it is drawn.
+// view: the part of the page that ends up on the paper { x0, y0, x1, y1 },
+// so only what lands on it is drawn.
 // No randomness.
 
 export var WIRESTYLE = {
@@ -23,11 +24,11 @@ export var WIRESTYLE = {
   wave: 3.5        // mm from one ripple to the next
 };
 
-export function drawWire(pen, pts, count, heavy, gap, page) {
+export function drawWire(pen, pts, count, heavy, gap, view) {
   var W = WIRESTYLE, s = W.style;
   // only the part on the page (and a little beyond) is drawn
   var line = resample(pts, 0.4).filter(function (p) {
-    return p.x > -10 && p.x < page.width + 10 && p.y > -10 && p.y < page.height + 10;
+    return p.x > view.x0 - 10 && p.x < view.x1 + 10 && p.y > view.y0 - 10 && p.y < view.y1 + 10;
   });
   if (line.length < 2) return;
   if (s === "twist") {
