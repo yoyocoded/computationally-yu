@@ -50,7 +50,7 @@ var PART_COLOURS = { legL: "#4aa3ff", legR: "#2fd1b5", spine: "#ffb030", head: "
 // by: "camera" measures straight from the camera, so the top of the tower,
 // high above us, fades too; "ground" measures only across the ground, front
 // to back, so the back of the tower fades but the head stays as strong.
-export var DEPTH = { fewer: 0.5, finer: 0.55, by: "camera" };
+export var DEPTH = { fewer: 0.5, finer: 0.55, by: "ground" }   // B (Ayush, 8 Dec);
 
 var EYE = 17;         // the camera's height (camera.js), for measuring across the ground
 var WIRE = 0.4;       // each wire strand's weight, as a share of the steel's pen (Ayush, 8 Dec: fainter)
