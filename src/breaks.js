@@ -8,7 +8,8 @@
 //
 // strands: from buildSwells, each { pts, dir, far }
 // chance: this part's own random stream; load: 0 to 1; dropped: the dial (%)
-// ink: the scene's ink
+// ink: the scene's ink (or the paper, for cut strands that fade away)
+// fadeOut: if true, the faintest stretch of each cut strand isn't drawn at all
 // Returns the pieces to draw, each { pts, colours (one for each point), far }:
 // the unbroken strands in ink, the broken ones cut in two and coloured.
 
@@ -25,7 +26,7 @@ export var BREAKS = {
   bleed: 25         // bleed: how far the colour runs back along the strand, mm (in ten steps of shade)
 };
 
-export function buildBreaks(strands, chance, load, dropped, ink) {
+export function buildBreaks(strands, chance, load, dropped, ink, fadeOut) {
   var share = Math.min(1, BREAKS.times * dropped / 100 * load * load);   // the same share in every ward
   var n = Math.round(share * strands.length);
   // which strands break: shuffle them and take the first n
@@ -53,7 +54,8 @@ export function buildBreaks(strands, chance, load, dropped, ink) {
         var fromCut = half ? d[k] - cutB : cutA - d[k];          // how far this point is from its cut
         var f = Math.max(0, 1 - fromCut / peel), up = lift * f * f;
         pts.push([p[0] + s.dir[k][0] * up, p[1] + s.dir[k][1] * up]);
-        colours.push(BREAKS.colour === "strand" ? colour : mix(ink, colour, Math.round(10 * Math.exp(-fromCut / BREAKS.bleed)) / 10));
+        var shade = Math.round(10 * Math.exp(-fromCut / BREAKS.bleed)) / 10;
+        colours.push(BREAKS.colour === "strand" ? colour : fadeOut && shade < 0.2 ? null : mix(ink, colour, shade));
       });
       if (pts.length > 1) out.push({ pts: pts, colours: colours, far: s.far });
     });
