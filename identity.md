@@ -2,7 +2,7 @@
 
 ## A · The condition
 
-**The condition.** A tower carries a different weight every hour. Its load rises and falls all day and night, nearly empty at 4 a.m. and heaviest between 9 p.m. and midnight, and it carries more every year. The regulator judges it only at its busiest hour, by how many calls it drops. Nobody looks at the rest of its day.
+**The condition.** A tower carries a different weight every hour. Its load rises and falls all day and night, with peak hours varying based on area. The regulator judges it only at its busiest hour, by how many calls it drops. Nobody looks at the rest of its day.
 
 **Who lives inside it.** Everyone whose data passes through it, the engineers who maintain it, and the owner whose land it's built on.
 
@@ -39,7 +39,7 @@
 
 **What it attends to.** The transmission of data, as far as it can reach.
 
-**What it refuses.** To leave everything stagnant. It won't let things stop even if to keep them with itself.
+**What it refuses.** To leave everything stagnant. It won't let things stop flowing.
 
 **What it would build.** Bigger networks. The flow of more data.
 
@@ -55,7 +55,7 @@
 
 - Because data is always moving, the work must never be empty.
 - Because the structure is stationary, the work must always be from the same viewpoint.
-- Because people depend on it, the work must never show the tower as broken.
+- Because people depend on it, the work must never show the tower as broken, only straining. 
 
 ## F · The distance
 
@@ -69,8 +69,6 @@
 - How many people are connected to it at its busiest and its quietest.
 - What a transmission tower looks like up close: how many antennas, where they sit, and how the lines attach.
 
-## G · Pair interview
-
-## H · Interlocutor
+## G · Interlocutor
 
 What the coding agent proposed, what was kept and what it got wrong are in [metaphors.md](metaphors.md).

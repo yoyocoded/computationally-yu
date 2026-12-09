@@ -1,6 +1,6 @@
 # References
 
-Every link opened and checked on 1 December 2026.
+Every link opened and checked on 1 December 2026, unless a section says otherwise.
 
 ## The condition
 
@@ -13,9 +13,9 @@ Every link opened and checked on 1 December 2026.
 4. **India Mobile Broadband Index 2026** — Nokia, 2026. https://www.nokia.com/sites/default/files/2026-03/nokia-mbit-2026.pdf
    Why: a second count of the load: more than 27 EB a month, about 31 GB per user.
 5. **India's 4G download speeds are up to 4.5 times faster at night** — Opensignal, 2019. https://opensignal.com/2019/01/23/indias-4g-download-speeds-are-up-to-45-times-faster-at-night
-   Why: the load changes across the day, nearly empty at 4 a.m. and heaviest in the evening.
+   Why: the load changes across the day, nearly empty at 4 a.m. and heaviest in the evening. This is the city's day, which barely mapped wards keep.
 6. **India: 5G download speeds are down, 5G availability is up** — Opensignal, 2024. https://opensignal.com/2024/06/18/india-5g-download-speeds-are-down-5g-availability-is-up
-   Why: the heaviest hours are 9 p.m. to midnight.
+   Why: across Indian cities, the heaviest hours are 9 p.m. to midnight. Each ward's own busiest hour now depends on what is in it (see "Each ward's day").
 7. **TRAI mandates stricter QoS standards for Indian telecom providers** — TelecomTalk, 2024. https://telecomtalk.info/trai-stricter-qos-standards-for-indian-telecom/979780/
    Why: the regulator now measures network availability and call drops cell by cell.
 8. **Draft amendment to the Quality of Service regulations, definitions** — TRAI, 2026. https://www.trai.gov.in/sites/default/files/2026-09/SIDTM_03092026.pdf
@@ -50,7 +50,7 @@ Every link opened and checked on 1 December 2026.
 18. **Atlas (mythology).** https://en.wikipedia.org/wiki/Atlas_(mythology)
     Why: the name: the titan made to bear the sky on his shoulders forever.
 19. **Truss.** https://en.wikipedia.org/wiki/Truss
-    Why: the method: each member of a lattice carries tension or compression, worked out at every joint. Stress is drawn as the thickness of each member.
+    Why: the method: each member of a lattice carries tension or compression, worked out at every joint. (Until 8 Dec, stress was drawn as the thickness of each member; now the load bends the steel instead, and every joint holds.)
 
 ## Manifestos
 
@@ -67,3 +67,18 @@ Opened and checked on 8 December 2026.
     Why: the outlines of the 198 wards, to know which ward each mapped place falls in.
 23. **OpenStreetMap** — OpenStreetMap contributors, through the Overpass API. https://www.openstreetmap.org
     Why: the homes, offices, stations, shops and neighbourhood names in each ward. Mapped by volunteers, so thin where the city is most crowded.
+
+## The dials and the people
+
+Opened and checked on 9 December 2026.
+
+24. **Mobile network traffic Q3 2026** — Ericsson Mobility Report, 2026. https://www.ericsson.com/en/reports-and-papers/mobility-report/dataforecasts/mobile-traffic-update
+    Why: video is about three quarters of all mobile data, expected to reach 77% by the end of 2026. The media dial.
+25. **India dominates global mobile data usage with 36 GB per month** — Business Today, reporting the Ericsson Mobility Report, November 2025. https://www.businesstoday.in/technology/news/story/india-dominates-global-mobile-data-usage-with-36-gb-per-month-503124-2025-11-21
+    Why: an average Indian smartphone uses about 36 GB a month. The data per person dial.
+26. **List of wards in Bangalore (2009–2023)** — Wikipedia, from the 2011 Census. https://en.wikipedia.org/wiki/List_of_wards_in_Bangalore_(2009%E2%80%932023)
+    Why: each of the 198 wards' name, area and population, which set how many people lean on Atlas and how far it reaches.
+27. **What does NFHS-5 data tell us about the state of women's empowerment in India** — Down To Earth, reporting the National Family Health Survey (NFHS-5, 2019–21). https://www.downtoearth.org.in/economy/what-does-nfhs-5-data-tell-us-about-state-of-women-empowerment-in-india-80920
+    Why: 69.4% of urban women have a mobile phone they use themselves (men more). With the share of adults from the 2011 Census, about 53% of a ward's people are adults with a phone: the beads.
+28. **Conductors for transmission lines** — Uttar Pradesh Power Transmission Corporation (UPPTCL). https://www.upptcl.org/upptcl/en/article/conductors-for-trans
+    Why: the conductor the wires are drawn from: ACSR "Zebra", 54 aluminium strands around 7 steel ones, each 3.18 mm, the size used for 220 kV lines in India.

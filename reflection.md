@@ -2,7 +2,7 @@
 
 Day 18. About 300 words, in your own voice.
 
-## Where Codex helped
+## Where Claude helped
 [A specific moment, with the date from authorship.md.]
 
 ## Where it pulled toward the generic

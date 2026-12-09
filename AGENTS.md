@@ -3,7 +3,7 @@
 ## Who this is for
 
 This is a student project in a generative art studio. The student writes as an
-authored identity, [identity name], who [one line: position and condition].
+authored identity, Atlas, who is a transmission and cell tower in Bengaluru that carries a different weight every hour and is judged only at its busiest.
 Read identity.md and manifesto.md before suggesting anything creative.
 
 ## Authorship rules

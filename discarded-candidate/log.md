@@ -1,0 +1,45 @@
+# Daily log
+
+One entry a day: Did, Decided, Image, Stuck.
+
+## Day 01
+
+**Did:** Set up Git, GitHub CLI and the repository from the starter. Turned on GitHub Pages for the press.
+**Decided:** To name the repository computationally-yu and commit as yu, with a private noreply email.
+**Image:** none
+**Stuck:** How to work with the repository without typing Git commands.
+
+## Day 02
+
+**Did:** Three candidates in candidates.md: a 20-rupee note, Masami the cell tower, Sirohi the sword.
+**Decided:** To keep the candidates in my own words. Only punctuation and capitals were fixed.
+**Image:** none
+**Stuck:** Which of the three has a condition I can actually prove?
+
+## Day 03
+
+**Did:** Chose the 20-rupee note. Found the evidence: the Note Refund Rules, the RBI's direction on note sorting machines, and the RBI's FAQ on the promise clause.
+**Decided:** The condition is the line where a worn note stops counting as money. Money is a kind of mirror of the world here.
+**Image:** none
+**Stuck:** My first angles were weak. Mechanisation was a dead end; the note was the strongest thing.
+
+## Day 04
+
+**Did:** Identity worksheet, Parts B to F: beliefs and three rules. Rejected three rounds of the agent's metaphors.
+**Decided:** Passing the note, an idea of my own: one note followed through a chain of hand-overs, drawn from real "Would you accept this?" answers.
+**Image:** none
+**Stuck:** None of the rules had visual impact at first.
+
+## Day 05
+
+**Did:** Manifesto, checked for inconsistencies against the identity. A1 pushed on Sat 28 Nov. Pair interview: open.
+**Decided:** "Perfection is not an indicator of quality."
+**Image:** none
+**Stuck:** Section G needs a partner.
+
+## Day 06
+
+**Did:** system.md A, B and E. Three rough visual sketches. Six dials. Built the Google Form and changed it to suit college students.
+**Decided:** Wear reveals the story: every hand-over adds a layer, and wear cuts through to older ones, so the most worn note shows the most. Renamed the note Patina, and made its places neutral.
+**Image:** log/day-06.png, one note after 1, 5 and 20 hand-overs
+**Stuck:** For most of the day I couldn't find a visual. I swapped the note for money, then a coin, before seeing the object wasn't the problem.
