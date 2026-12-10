@@ -15,6 +15,7 @@
 // Returns the beads, each { x, y, r, colour, side } (side 1: the wire runs away behind the tower).
 
 import { hsl, mix } from "./scene.js";
+import { streamFor } from "./streams.js";
 
 export var BEADS = {
   per: 25,          // people for each bead
@@ -26,12 +27,14 @@ export var BEADS = {
   largest: 4,       // and never larger than this, however near the camera
   smallest: 0.08,   // or smaller than this, however far
   grey: 0.45,       // the people not connected: the ink this far towards the paper
-  hues: [80, 320]   // the ward's colour is somewhere in this range of hues, never the orange and red of the dropped calls
+  hues: [80, 320],  // the ward's colour is somewhere in this range of hues, never the orange and red of the dropped calls
+  deal: 15          // which deal of colours the wards get (Ayush, Day 14: "randomise the colours again").
+                    // Change the number to deal every ward a new colour; nothing else in the drawing changes.
 };
 
 export function buildBeads(wires, place, load, usage, scene, chance, view) {
   // the ward's colour
-  var colour = wardColour(chance);
+  var colour = wardColour(place.ward);
   var grey = mix(scene.ink, scene.paper, BEADS.grey);
   // every stretch of wire on the page, weighted by its length there
   var bits = [], total = 0;
@@ -67,7 +70,9 @@ export function buildBeads(wires, place, load, usage, scene, chance, view) {
 
 // the ward's colour: the first thing drawn from the ward's "people" stream,
 // so anything else that asks for it (the stars, traffic.js) gets the same one
-export function wardColour(chance) {
+// the ward's colour, from its own deck of cards, so a new deal changes nothing else
+export function wardColour(ward) {
+  var chance = streamFor(ward, "colour " + BEADS.deal);
   return hsl(chance.range(BEADS.hues[0], BEADS.hues[1]), chance.range(65, 90), chance.range(55, 68));
 }
 

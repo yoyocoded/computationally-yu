@@ -113,7 +113,7 @@ export function draw(pen, p, chance, page) {
   var camera = makeCamera(page);                                // the same for every ward
   var load = loadAt(p.minute, place.ward);                      // 0 at the ward's quietest hour, 1 at its busiest (load.js)
   if (LOOK.lattice) tightenLattice(tower, load, streamFor(place.ward, "lattice"));   // the lattice tightens under load
-  var ward = wardColour(streamFor(place.ward, "people"));       // the ward's colour, as its beads have it
+  var ward = wardColour(place.ward);       // the ward's colour, as its beads have it
   // the body parts are named on the straight tower (body.js), then the
   // tower bends as a body under the hour's weight (bends.js)
   var parts = tower.members.map(function (m) { return partOf(m, tower.shape); });
@@ -173,7 +173,7 @@ export function draw(pen, p, chance, page) {
   if (LOOK.stars) {
     pen.layer("stars").weight(PEN * 2.5);
     var star = TRAFFIC.colour === "white" ? scene.ink
-             : TRAFFIC.colour === "ward" ? wardColour(streamFor(place.ward, "people")) : TRAFFIC.colour;
+             : TRAFFIC.colour === "ward" ? wardColour(place.ward) : TRAFFIC.colour;
     var marks = buildTraffic(place.people, load, p.media, view, page.margin, streamFor(place.ward, "traffic"));
     // the dropped calls: some stars break up into knots of red noise (noise.js)
     var knots = LOOK.noise ? buildNoise(marks, p.dropped, streamFor(place.ward, "noise")) : [];
