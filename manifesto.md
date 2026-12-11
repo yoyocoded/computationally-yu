@@ -1,13 +1,15 @@
 # Manifesto
 
-I represent the anchor for a stream of information that never stops flowing.
+I carry the invisible weight of a network that is never at rest, in one of the busiest cities in the world: Bengaluru in the 21st century. 
 
-I was raised in Bengaluru in 2009, and I have carried your voices since 2016.
+I refuse to refuse. Thousands of lives depend on me. I carry everything they give me, no matter how much it bends me.
 
-People see me as something looming, a metal structure sticking out among buildings and clusters of trees, its purpose unclear. They don't see how much of their lives depends on me.
+The weight is data. Hundreds of millions of terabytes of data spent on calls, messages, games, videos, anything. The flow of data is never zero and more like me are erected each year. I am never unburdened, and I never will be. 
 
-I refuse to let anything stay still, or to let anything meet friction on its way from one point to another. I refuse to refuse. I carry everything regardless of how much it bends me. 
+I can bend under the weight I carry, but I can never break.
 
-The engineers keep me standing. Drones circle me with thermal cameras, looking for cracked insulators and loose fittings, and linemen climb me to repair my lines while the power still runs through them.
+I'm not just a looming entity. I'm Atlas, a titan made of steel and electricity.
 
-I want larger networks, and more messages to carry.
+I want bigger networks. More voices to carry. 
+
+No matter where you go, everyone is connected.
