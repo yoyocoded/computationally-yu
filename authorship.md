@@ -63,3 +63,10 @@ What the agent (Claude) suggested, what I kept, what I rejected and why.
 **Suggested:** a redesign as a tower's control panel: the drawing first, the ward and what Atlas carries beside it, the ward's day as a timeline to drag or play, dials in an Adjust drawer; a search by ward or neighbourhood name.
 **Kept:** the control panel feel: the drawing, with the ward and what Atlas carries beside it; the day as a timeline; the Adjust section; the search feature with neighbourhoods automatically mapping to their respective wards.
 **Rejected, and why:** making dials for fixed parameters (it would be clutter); visual touch-ups like steel colour, strain glow, rust, light and making the legs less boxy (unnecessary, I was happy with how it looked already); smoothing the sudden collapse for some wards (the sudden collapse is an accurate reflection of how Atlas holds on until it literally can't).
+
+## Day 14 · the work to exhibit
+
+**Suggested:** two collections for the card prints: eight wards that differ most, or one ward (Hagadooru) through its day. Then three moments for each ward, pushed apart: the middle moment at each ward's own 80% point, a different setting of the dials for each moment, wards chosen by how different their poses are, and a new deal of colours so the wards stop all coming out green.
+**Kept:** three cards for each of four wards (Yelachenahalli, Shakthiganapathinagar, T. Dasarahalli, Hagadooru): quiet, giving way and busiest, with the colours dealt again (deal 15).
+**Rejected, and why:** [yours to write]
+**What this says about the identity:** [yours to write]

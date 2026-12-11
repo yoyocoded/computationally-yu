@@ -92,20 +92,29 @@ Every dial starts at its quietest. The descriptions are as Ayush wrote them for 
 
 ## F · Twenty-four variations
 
-**Where it stays itself.** [Day 10]
+Seeds 1 to 24, in order, none thrown away: [outputs/digital/contact-sheet.png](outputs/digital/contact-sheet.png). Every one is drawn at 18:00 with the dials at their defaults (steel 0.5 mm, no media, no dropped calls, data 1×). At 4:00 all twenty-four would be standing straight, because every ward is at its quietest then. At 18:00 each ward is somewhere between 69% (Bagalagunte, busiest at 15:00) and 100% of its busiest hour. Five of the twenty-four are kneeling at this hour.
 
-**Where it breaks.** [Day 9]
+**Where it stays itself.** Every seed is the same tower seen from the same place, and every one is straining: none stands straight and none falls. The pose, the colour and the shape of the tower change from ward to ward, so the sheet reads as one body taking a different weight in each part of the city, not as twenty-four towers.
 
-**The three strongest.** [Day 10]
+**Where it breaks.** Some poses at full load don't read well as a body. In seeds 1, 6 and 12 (Kempegowda Ward, Thanisandra, Shettyhalli) the legs stand apart as two stiff blocks joined by a flat bar. In seed 3 (Attur) the legs cross into an X, and in seed 18 (Radhakrishna Temple) one leg kicks out flat. 
+
+**The three strongest.** Seed 2 (Chowdeshwari Ward), seed 9 (Vidyaranyapura) and seed 22 (Vishwanatha Nagenahalli). In all three the tower lunges with one knee bent and the body still upright, so it reads as holding the wires up under weight rather than collapsing.
 
 ## G · The agent as critic
 
-**Suggested.** [Day 9]
+**Suggested.** On Day 12 the agent said the legs looked too boxy at full load, and offered to smooth the moment some wards drop suddenly into a kneel. On Day 14, looking at the candidates for the cards, it pointed out that two of every three cards looked alike, that the poses it had picked were too similar, and that all four wards had come out green. Looking at the twenty-four variations, it said the default dials leave the sky faint and nearly empty.
 
-**Kept.** [Day 9]
+**Kept.** The cards were made as different as possible. The middle moment is now each ward's own 80% point, each of the three moments has its own setting of the dials, the wards were chosen by how different their poses are, and the colours were dealt again (deal 15) so each ward has its own.
 
-**Rejected.** [Day 9]
+**Rejected.** Making the legs less boxy: I was happy with how it looked already. Smoothing the sudden kneel: it shows how Atlas holds on until it literally can't. See [authorship.md](authorship.md), Day 12.
 
 ## H · Toward a material
 
-[Day 10: a pigment print from the 300 PPI PNG. There is no plotter.]
+- [x] Card-sized pigment prints: twelve cards, four wards at three moments each (hero)
+- [ ] A larger print of one card (alternate, same seed and settings)
+
+There is no plotter, so the line weight can vary with nearness, and the dark sky can be printed solid.
+
+**Why this material carries the rules.** Atlas is a set of moments, not one picture, so it is printed as cards that can be laid out in rows, one row for each ward's day, read from quiet to busiest. Each card is small enough to hold, the way a phone is. A pigment print keeps the hairline steel and the small beads sharp on a dark ground, and the same tower in the same place on every card keeps the viewpoint fixed.
+
+**What the system must output for it.** For each card, the press's own 300 PPI PNG (drawn at A2, so it stays sharp when scaled down to a card) and the SVG as the master file. Card size and paper: [to choose]. A test print of one card comes first, to check that the 0.5 mm lines and the dark sky hold up.
