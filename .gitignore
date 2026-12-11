@@ -16,3 +16,6 @@ __pycache__/
 *.mp4
 *.zip
 raw/
+
+# pictures for the publication team: kept on this computer, not online (Ayush, Day 15)
+outputs/publication/
