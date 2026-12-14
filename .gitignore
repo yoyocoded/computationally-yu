@@ -19,3 +19,8 @@ raw/
 
 # pictures for the publication team: kept on this computer, not online (Ayush, Day 15)
 outputs/publication/
+
+# Day 16 two-ward candidate sheets stay on this computer only (Ayush, 14 Dec)
+outputs/candidates/candidates-two-wards*
+outputs/candidates/candidates-hoodi-partners.*
+outputs/candidates/pairs-side-by-side.*

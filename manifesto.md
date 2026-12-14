@@ -11,3 +11,8 @@ I can bend, but I can never break.
 You see a metal structure looming over the rooftops. I am Atlas, a titan of steel and electricity.
 
 I want bigger networks. More voices to carry. I want everyone to be connected, no matter where you go.
+
+---
+
+*Computationally yours,*  
+*Atlas*
