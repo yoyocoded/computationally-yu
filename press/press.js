@@ -219,20 +219,47 @@ function save(blob, name) {
   var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
 }
+// The caption: the place and the time, small and grey in the bottom-left
+// corner, sized to read at card size. Ticked or not in the Download menu.
+function caption(svg, pg) {
+  if (!$("caption").checked) return svg;
+  var words = placeFor(seed).name + " \u00b7 " + clock(now());
+  words = words.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  var t = '<text x="' + pg.margin + '" y="' + (pg.height - pg.margin * 0.55) + '" font-family="IBM Plex Mono, Consolas, monospace" font-size="9" letter-spacing="0.4" fill="#8f8f8f">' + words + "</text>";
+  var end = svg.lastIndexOf("</svg>");
+  return svg.slice(0, end) + t + "\n" + svg.slice(end);
+}
+// The file's name: the press's usual name, plus the time drawn
+function downloadName() { return fileName(config, values, seed, 1) + "_time-" + hhmm(now()).replace(":", ""); }
 function downloadSVG() {
   var r = render(config, values, seed);
-  save(new Blob([r.plotSVG], { type: "image/svg+xml" }), fileName(config, values, seed, 1) + ".svg");
+  save(new Blob([caption(r.plotSVG, r.page)], { type: "image/svg+xml" }), downloadName() + ".svg");
+}
+// Write the resolution into the PNG (its pHYs chunk), so print software reads it as 300 PPI and not 72
+var CRC = (function () { var t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(bytes) { var c = 0xffffffff; for (var i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function withPPI(blob, ppi, done) {
+  blob.arrayBuffer().then(function (buf) {
+    var png = new Uint8Array(buf), ppm = Math.round(ppi / 0.0254);
+    var chunk = new Uint8Array(21), v = new DataView(chunk.buffer);
+    v.setUint32(0, 9); chunk.set([112, 72, 89, 115], 4);          // length 9, "pHYs"
+    v.setUint32(8, ppm); v.setUint32(12, ppm); chunk[16] = 1;       // pixels per metre, both ways
+    v.setUint32(17, crc32(chunk.subarray(4, 17)));
+    var out = new Uint8Array(png.length + 21);
+    out.set(png.subarray(0, 33)); out.set(chunk, 33); out.set(png.subarray(33), 54);   // straight after the header
+    done(new Blob([out], { type: "image/png" }));
+  });
 }
 function downloadPNG() {
   var r = render(config, values, seed), ppi = +$("ppi").value;
   var w = Math.round(r.page.width / 25.4 * ppi), h = Math.round(r.page.height / 25.4 * ppi);
   if (w * h > 60e6 && !confirm("That's " + Math.round(w * h / 1e6) + " megapixels and may take a while. Continue?")) return;
   var btn = $("dl-png"), old = btn.innerHTML; btn.textContent = "Rendering…";
-  var img = new Image(), url = URL.createObjectURL(new Blob([r.svg], { type: "image/svg+xml" }));
+  var img = new Image(), url = URL.createObjectURL(new Blob([caption(r.svg, r.page)], { type: "image/svg+xml" }));
   img.onload = function () {
     var c = document.createElement("canvas"); c.width = w; c.height = h;
     var cx = c.getContext("2d"); cx.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
-    c.toBlob(function (b) { btn.innerHTML = old; if (b) save(b, fileName(config, values, seed, 1) + "_" + ppi + "ppi.png"); else alert("This browser couldn't make an image that large. Try a lower resolution."); }, "image/png");
+    c.toBlob(function (b) { btn.innerHTML = old; if (b) withPPI(b, ppi, function (f) { save(f, downloadName() + "_" + ppi + "ppi.png"); }); else alert("This browser couldn't make an image that large. Try a lower resolution."); }, "image/png");
   };
   img.onerror = function () { btn.innerHTML = old; alert("Couldn't render the PNG."); };
   img.src = url;

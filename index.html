@@ -28,6 +28,7 @@
         <button type="button" id="dl-svg">SVG <small>lines only</small></button>
         <button type="button" id="dl-png">PNG <small>for printing</small></button>
         <label class="ppi">Resolution <select id="ppi" aria-label="PNG resolution"><option value="72">screen</option><option value="150">150 PPI</option><option value="300" selected>300 PPI</option></select></label>
+        <label class="ppi">Caption <small>place and time</small> <input type="checkbox" id="caption" checked aria-label="Print the place and time on the drawing"></label>
         <button type="button" id="copy-link">Copy link <small>this exact drawing</small></button>
       </div>
     </div>
@@ -97,6 +98,6 @@
   <div class="clock"><input type="time" id="clock" step="60" aria-label="Exact time"><small id="clock-note"></small></div>
 </footer>
 
-<script type="module" src="press/press.js?v=d3fe83a"></script>   <!-- the ?v= makes browsers fetch the new press after a push -->
+<script type="module" src="press/press.js?v=caption1"></script>   <!-- the ?v= makes browsers fetch the new press after a push -->
 </body>
 </html>
