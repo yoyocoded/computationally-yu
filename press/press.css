@@ -139,7 +139,12 @@ body.presenting .where-float { display: block; }
   .drawer { order: 2; width: 100%; height: 0; }
   .drawer.open { width: 100%; height: auto; border-left: 0; border-top: 1px solid var(--rule); }
   .drawer .in { width: 100%; }
-  .time { position: sticky; bottom: 0; background: var(--bg); padding: 10px 14px; gap: 10px; }
+  /* on a phone the day gets the whole width: play and clock sit on a slim row above it */
+  .time { position: sticky; bottom: 0; background: var(--bg); padding: 8px 14px 10px; gap: 4px 10px;
+          grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "play clock" "track track"; }
+  .play { grid-area: play; width: 34px; height: 34px; }
+  .track { grid-area: track; }
+  .clock { grid-area: clock; min-width: 0; }
   .clock input { font-size: 26px; width: 90px; }
   .clock small { display: none; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
