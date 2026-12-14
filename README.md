@@ -13,7 +13,7 @@ Atlas draws a latticed transmission tower in any of Bengaluru's 198 wards, at an
 
 ## Manifesto
 
-[manifesto.md](manifesto.md), 136 words. How it changed: [manifesto-versions.md](manifesto-versions.md).
+[manifesto.md](manifesto.md), 131 words. How it changed: [manifesto-versions.md](manifesto-versions.md).
 
 ## How the system works
 
