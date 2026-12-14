@@ -168,11 +168,14 @@ function timeline() {
   var track = $("track").parentNode, old = track.querySelectorAll(".lbl"); old.forEach(function (o) { o.remove(); });
   var label = function (mm, text, cls) {
     var el = document.createElement("span"); el.className = "lbl " + (cls || ""); el.textContent = text;
-    el.style.left = (mm / 1440 * 100) + "%"; track.appendChild(el);
+    el.style.left = (mm / 1440 * 100) + "%"; track.appendChild(el); return el;
   };
   [0, 6, 12, 18].forEach(function (hr) { label(hr * 60, hr + ":00", "hour"); }); label(1440, "0:00", "hour end");
   label(d.quietest * 60, clock(d.quietest * 60) + " quietest", "moment");
-  label(d.busiest * 60, clock(d.busiest * 60) + " busiest", "moment" + (d.busiest >= 20 ? " left" : ""));
+  var busy = label(d.busiest * 60, clock(d.busiest * 60) + " busiest", "moment" + (d.busiest >= 20 ? " left" : ""));
+  // on a narrow screen the label can run off the right edge: then it sits to the left of its line instead
+  var fit = function () { if (busy.getBoundingClientRect().right > track.getBoundingClientRect().right) busy.classList.add("left"); };
+  fit(); if (document.fonts) document.fonts.ready.then(fit);   // check again once the typeface has loaded
   var dot = document.createElement("span"); dot.className = "lbl dot";
   dot.style.left = (m / 1440 * 100) + "%"; dot.style.top = (base - loadAt(m, place.ward) * h) / 76 * 100 + "%"; track.appendChild(dot);
 
