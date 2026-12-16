@@ -89,6 +89,11 @@ figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
 .press { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px var(--side); align-items: center; }
 .press p { max-width: 46ch; margin: 20px 0 28px; }
 
+/* technical details */
+.specs dl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(20px, 3vw, 48px); margin: 40px 0 0; padding: 0; border: 0; }
+.specs dt { margin-bottom: 4px; }
+.specs dd { font: 500 17px/1.45 var(--font); text-wrap: pretty; }
+
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding: 26px var(--side); border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
 footer p { margin: 0; }
 
@@ -137,4 +142,5 @@ button:hover { border-color: var(--blue); color: var(--blue); }
   dd { font-size: 20px; }
   .v-nav { margin-top: 16px; }
 }
+@media (max-width: 820px) { .specs dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; margin-bottom: 0; } .specs dd { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card img { transition: none; } }
