@@ -62,7 +62,7 @@ Every link opened and checked on 1 December 2026, unless a section says otherwis
 Opened and checked on 8 December 2026.
 
 21. **Understanding Mobile Traffic Patterns of Large Scale Cellular Towers in Urban Environment** — Huandong Wang, Fengli Xu, Yong Li and others, ACM Internet Measurement Conference, 2015. https://arxiv.org/abs/1510.04026
-    Why: about 9,600 towers in Shanghai fall into five kinds of day, by what is around them: homes busiest about 21:30, offices about noon, stations at 8:00 and 18:00, places to go out at 18:00, all quietest at 4:00–5:00. Each ward's day is mixed from these.
+    Why: about 9,600 towers in Shanghai fall into five kinds of day, by what is around them: homes busiest about 21:30, offices about noon, stations at 8:00 and 18:00, recreational spaces at 18:00, all quietest at 4:00–5:00. Each ward's day is mixed from these.
 22. **Municipal Spatial Data, Bangalore ward boundaries (2012 map)** — DataMeet. https://github.com/datameet/Municipal_Spatial_Data/tree/master/Bangalore
     Why: the outlines of the 198 wards, to know which ward each mapped place falls in.
 23. **OpenStreetMap** — OpenStreetMap contributors, through the Overpass API. https://www.openstreetmap.org

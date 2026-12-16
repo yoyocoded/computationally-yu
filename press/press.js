@@ -141,7 +141,7 @@ function dayNote(place) {
     " so it can't tell with accuracy what a typical day in this ward looks like. It follows the city's average day instead: quietest at 4:00, busiest at 22:00.";
   return "<b>Its own day:</b> quietest at " + clock(d.quietest * 60) + ", busiest at " + clock(d.busiest * 60) +
     ". Read from the " + d.places.toLocaleString("en-IN") + " places mapped here: " + pc(d.share.home) + " homes, " + pc(d.share.office) +
-    " offices, " + pc(d.share.out) + " shops and places to go out" + (d.share.transport >= 0.005 ? ", " + pc(d.share.transport) + " stations" : "") + ".";
+    " offices, " + pc(d.share.out) + " shops and recreational spaces" + (d.share.transport >= 0.005 ? ", " + pc(d.share.transport) + " stations" : "") + ".";
 }
 
 // ---------- the day along the bottom ----------

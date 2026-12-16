@@ -17,7 +17,7 @@ Atlas draws a latticed transmission tower in any of Bengaluru's 198 wards, at an
 
 ## How the system works
 
-Each ward has its own day, read from what is mapped in it: homes, offices, stations, places to go out. The time on the dial picks how busy Atlas is. The load bends the tower from standing straight towards a pose that belongs to that ward, adds bracing, and drags the wires down. The ward's people are beads on the wires, and the people connected right now become stars. Dropped calls break stars into knots of noise. The full account is in [process.md](process.md).
+Each ward has its own day, read from what is mapped in it: homes, offices, stations, recreational spaces. The time on the dial picks how busy Atlas is. The load bends the tower from standing straight towards a pose that belongs to that ward, adds bracing, and drags the wires down. The ward's people are beads on the wires, and the people connected right now become stars. Dropped calls break stars into knots of noise. The full account is in [process.md](process.md).
 
 ## Parameters
 
